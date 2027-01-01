@@ -1,16 +1,11 @@
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vitest/config'
 
-// GitHub Pages serves under /<repo>/; Vercel and local dev serve at /.
+// GitHub Pages /<repo>/ altında, Vercel ve yerel geliştirme / altında sunar.
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [vue(), tailwindcss()],
-  resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
-  },
-  build: {
-    chunkSizeWarningLimit: 1500,
-  },
+  plugins: [vue()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  test: { environment: 'jsdom', include: ['test/birim/**/*.test.ts'] },
 })

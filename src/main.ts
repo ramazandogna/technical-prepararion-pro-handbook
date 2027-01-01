@@ -1,24 +1,12 @@
-import { createApp } from 'vue'
+import '@fontsource-variable/inter/index.css'
+import '@fontsource-variable/jetbrains-mono/index.css'
+import 'rei-kit/palettes.css'
+import './stil/temel.css'
+import './stil/kabuk.css'
+import './stil/ekranlar.css'
 import { createPinia } from 'pinia'
-import { setMaterialStorageKey, setPaletteStorageKey, setThemeStorageKey, usePalette, useMaterial, useTheme } from 'rei-kit'
+import { createApp } from 'vue'
 import App from './App.vue'
-import { router } from './app/router'
-import './styles/main.css'
+import { yonlendirici } from './yonlendirici'
 
-// Namespace rei-kit's appearance preferences (localStorage). index.html reads the same keys pre-paint.
-setThemeStorageKey('ios-theme')
-setMaterialStorageKey('ios-material')
-setPaletteStorageKey('ios-palette')
-try {
-  if (!localStorage.getItem('ios-palette')) usePalette().value = 'tokyo-night'
-} catch {
-  /* storage blocked: fall back to rei-kit defaults */
-}
-usePalette()
-useMaterial()
-useTheme()
-
-const app = createApp(App)
-app.use(createPinia())
-app.use(router)
-app.mount('#app')
+createApp(App).use(createPinia()).use(yonlendirici).mount('#app')

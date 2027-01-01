@@ -1,24 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr" data-palette="rei">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Interview OS — Personalized Software Engineering Interview Preparation" />
-    <meta name="theme-color" content="#1a1b26" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Temrin</title>
+    <meta
+      name="description"
+      content="Teknik mülakata yazarak çalıştığın ücretsiz kılavuz. Yolunu seç, cevabını yaz, ipucu al, öğrendiğinde mührü bas."
+    />
+    <meta name="theme-color" content="#091319" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Interview OS</title>
+    <style>
+      html {
+        background: #091319;
+      }
+      .on-sayfa {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1.25rem;
+        color: #e6f0ee;
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+      }
+      .on-sayfa a {
+        color: #8cc4e0;
+      }
+      .on-sayfa pre {
+        overflow-x: auto;
+      }
+      .js .on-sayfa {
+        visibility: hidden;
+      }
+    </style>
     <script>
-      // Apply stored theme before first paint to avoid a light flash (rei-kit useTheme storage).
-      try {
-        var t = localStorage.getItem("ios-theme") || 'system'
-        var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-        if (dark) document.documentElement.classList.add('dark')
-        var p = localStorage.getItem('ios-palette') || 'tokyo-night'
-        if (p !== 'rei') document.documentElement.dataset.palette = p
-      } catch (e) {}
+      document.documentElement.classList.add('js')
     </script>
   </head>
-  <body class="canvas">
+  <body>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

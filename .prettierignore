@@ -1,0 +1,8 @@
+dist
+content
+tasarim
+docs
+src/uretilen
+public
+*.md
+package-lock.json

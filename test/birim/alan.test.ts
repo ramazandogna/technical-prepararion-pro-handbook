@@ -1,0 +1,179 @@
+import 'fake-indexeddb/auto'
+import { openDB } from 'idb'
+import { describe, expect, it, vi } from 'vitest'
+import { indir, kodUret, yukle } from '@/alan/esitleme'
+import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
+import { adGecerli, adSuz, birlestir, bosKayit, kayitOku, type Kayit } from '@/alan/kayit'
+import { renklendir, tamamla } from '@/alan/kod'
+import { KONULAR, SORULAR, soru } from '@/alan/sorular'
+import { temizle } from '@/alan/temizle'
+import { hazirSeviyeler, KILITLI, YOL_IDLER, yolKur, type Seviye, type Seviyeler } from '@/alan/yollar'
+import { gunAnahtari, gunEkle, seriHesapla, sonrakiHedef, vakitBul } from '@/alan/zaman'
+
+describe('içerik', () => {
+  it('her sorunun kimliği tek, başlığı ve konusu dolu', () => {
+    expect(new Set(SORULAR.map((q) => q.id)).size).toBe(SORULAR.length)
+    expect(SORULAR.filter((q) => !q.baslik || !KONULAR.includes(q.konu) || q.dakika <= 0)).toEqual([])
+  })
+})
+
+describe('yollar', () => {
+  const ayarlar = Array.from({ length: 60 }, (_, n): Seviyeler =>
+    Object.fromEntries(KONULAR.map((k, i) => [k, ((i * 7 + n * 3 + ((i * n) >> 2)) % 4) as Seviye])),
+  )
+  it.each(YOL_IDLER)('%s: her ağırlık ayarında tam ve tekrarsız kurulur', (y) => {
+    for (const sev of [hazirSeviyeler(y), ...ayarlar]) {
+      const d = yolKur(y, sev)
+      const ids = d.flatMap((x) => x.ids)
+      expect(new Set(ids).size).toBe(ids.length)
+      expect(ids.every((i) => soru(i))).toBe(true)
+      expect(d.every((x) => x.ids.length)).toBe(true)
+      for (const k of KONULAR) expect(d.some((x) => x.konu === k)).toBe(!!sev[k] || KILITLI.includes(k))
+    }
+  })
+  it('ağırlık azalınca bitmiş soru yoldan düşmez', () => {
+    const sev = hazirSeviyeler('ffs')
+    const react = yolKur('ffs', sev)
+      .filter((d) => d.konu === 'react')
+      .flatMap((d) => d.ids)
+    const bitti = new Set(react.slice(-3))
+    const az = yolKur('ffs', { ...sev, react: 1 }, bitti).flatMap((d) => d.ids)
+    for (const b of bitti) expect(az).toContain(b)
+  })
+  it('"çok" denen konu öne geçer', () => {
+    expect(yolKur('fe', { ...hazirSeviyeler('fe'), react: 2, javascript: 2, spring: 3 })[0]?.konu).toBe('spring')
+  })
+})
+
+describe('kayıt', () => {
+  const q = SORULAR[0]!.id
+  const kur = (f: (k: Kayit) => void) => {
+    const k = bosKayit()
+    f(k)
+    return k
+  }
+  it('iki cihaz her sırada aynı sonuca birleşir', () => {
+    const a = kur((k) => {
+      k.muhurler[`${q}@1`] = { q, t: 1 }
+      k.notlar[q] = { h: 'eski', z: 1 }
+      k.tercih.z = 5
+      k.tercih.ad = 'Ali'
+    })
+    const b = kur((k) => {
+      k.muhurler[`${q}@1`] = { q, t: 1, sil: 9 }
+      k.notlar[q] = { h: 'yeni', z: 2 }
+      k.tercih.z = 2
+    })
+    expect(birlestir(a, b)).toEqual(birlestir(b, a))
+    expect(birlestir(a, b)).toMatchObject({ notlar: { [q]: { h: 'yeni' } }, tercih: { ad: 'Ali' }, muhurler: { [`${q}@1`]: { sil: 9 } } })
+    expect(birlestir(a, a)).toEqual(a)
+  })
+  it('bozuk ve kötü niyetli veriyi ayıklar', () => {
+    expect(kayitOku(null)).toBeNull()
+    expect(kayitOku({ v: 2 })).toBeNull()
+    const k = kayitOku({
+      v: 1,
+      muhurler: { x: { q: 'yok', t: 1 }, y: { q, t: 'a' } },
+      notlar: { [q]: { h: '<img src=x onerror=alert(1)>selam', z: 1 } },
+      planlar: { ffs: { sev: {}, duraklar: [{ konu: 'react', ids: ['silinmis'] }], bas: 0, z: 1 } },
+      tercih: { ad: '<b>', aktif: 'x', palet: '"><script>' },
+    })!
+    expect(k.muhurler).toEqual({})
+    expect(k.notlar[q]?.h).toBe('selam')
+    expect(k.planlar).toEqual({})
+    expect(k.tercih).toMatchObject({ ad: '', aktif: null, palet: 'rei' })
+  })
+  it('kendi yazdığını aynen okur', () => {
+    const k = kur((x) => {
+      x.muhurler[`${q}@5`] = { q, t: 5 }
+      x.planlar.fe = { sev: hazirSeviyeler('fe'), duraklar: yolKur('fe', hazirSeviyeler('fe')), bas: 0, z: 3 }
+      x.tercih.ad = 'Ramazan'
+    })
+    expect(kayitOku(JSON.parse(JSON.stringify(k)))).toEqual(k)
+  })
+  it('ad kuralı', () => {
+    for (const ad of ['Ramazan', 'Şule7', 'a']) expect(adGecerli(ad)).toBe(true)
+    for (const ad of ['', 'Ali Can', 'a-b', 'x'.repeat(16)]) expect(adGecerli(ad)).toBe(false)
+    expect(adSuz('Ra ma-zan!')).toBe('Ramazan')
+  })
+})
+
+describe('not temizliği', () => {
+  it('biçimi korur, gerisini atar', () => {
+    expect(temizle('<b>a</b><mark data-renk="positive" style="x" onclick="y">b</mark>')).toBe('<b>a</b><mark data-renk="positive">b</mark>')
+    expect(temizle('<a href="javascript:alert(1)">bağ</a><script>x</script><svg onload=x></svg>')).toBe('bağ')
+  })
+})
+
+describe('zaman', () => {
+  const b = new Date(2027, 0, 2, 9)
+  it('seri bugün boşken dünden sayılır', () => {
+    const g = new Set([1, 2, 3].map((n) => gunAnahtari(gunEkle(b, -n))))
+    expect(seriHesapla((k) => g.has(k), b)).toBe(3)
+    g.add(gunAnahtari(b))
+    expect(seriHesapla((k) => g.has(k), b)).toBe(4)
+    expect(seriHesapla(() => false, b)).toBe(0)
+  })
+  it('hedef ve vakit', () => {
+    expect([0, 7, 365, 400].map(sonrakiHedef)).toEqual([3, 14, 400, 500])
+    expect([4, 5, 12, 17, 22].map(vakitBul)).toEqual(['gece', 'sabah', 'ogle', 'aksam', 'gece'])
+  })
+})
+
+describe('kod yardımı', () => {
+  it('etiketi kapatır ve girinti verir', () => {
+    expect(tamamla('HTML', '<div>', 5)).toEqual({ metin: '<div></div>', imlec: 5 })
+    expect(tamamla('HTML', '<div>\n</div>', 6)).toEqual({ metin: '<div>\n  \n</div>', imlec: 8 })
+    expect(tamamla('HTML', '<br>', 4).metin).toBe('<br>')
+    expect(tamamla('JS', 'f())', 3)).toEqual({ metin: 'f()', imlec: 3 })
+  })
+  it('kodu HTML olarak çalıştırmaz', () => expect(renklendir('<img src=x onerror=y>')).not.toMatch(/<img/))
+})
+
+describe('eski uygulamadan taşıma', () => {
+  const e = SORULAR.find((q) => q.eski.length)!
+  const yedek = {
+    progress: [
+      { questionId: e.eski[0]!, status: 'mastered', completedAt: '2026-11-20T10:00:00Z' },
+      { questionId: 'yok', status: 'mastered', completedAt: '2026-11-20T10:00:00Z' },
+    ],
+    notes: [{ questionId: e.eski[0]!, body: 'a < b', updatedAt: '2026-11-20T10:00:00Z' }],
+  }
+  it('mühür ve notu çevirir', () => {
+    const k = eskidenCevir(yedek)
+    expect(Object.values(k.muhurler)).toEqual([{ q: e.id, t: Date.parse('2026-11-20T10:00:00Z') }])
+    expect(k.notlar[e.id]?.h).toBe('a &lt; b')
+  })
+  it('eski veritabanını okur, yoksa oluşturmaz', async () => {
+    expect(await eskiVeriOku()).toBeNull()
+    expect(await indexedDB.databases()).toEqual([])
+    const db = await openDB('interview-os', 1, {
+      upgrade(d) {
+        d.createObjectStore('progress', { keyPath: 'questionId' })
+        d.createObjectStore('notes', { keyPath: 'questionId' })
+      },
+    })
+    await db.put('progress', yedek.progress[0])
+    db.close()
+    expect((await eskiVeriOku())?.progress).toHaveLength(1)
+  })
+})
+
+describe('eşitleme', () => {
+  it('şifreli gider, aynı kodla geri gelir, yanlış kod boş döner', async () => {
+    const depo = new Map<string, string>()
+    vi.stubGlobal('fetch', async (u: string, o?: RequestInit) => {
+      if (o?.method === 'POST') depo.set(u, String(o.body))
+      return new Response(depo.get(u) ?? '')
+    })
+    const kod = kodUret('Ramazan')
+    expect(kod).toMatch(/^RAMAZAN(-[A-Z2-9]{4}){3}$/)
+    const k = bosKayit()
+    k.tercih.ad = 'Ramazan'
+    await yukle(kod, k)
+    expect([...depo.values()].join()).not.toContain('Ramazan')
+    expect(await indir(kod, true)).toEqual(k)
+    expect(await indir(kod + 'x', true)).toBeNull()
+    vi.unstubAllGlobals()
+  })
+})

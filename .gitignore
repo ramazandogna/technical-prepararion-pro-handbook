@@ -8,3 +8,10 @@ dist
 # Kişisel: yalnızca bu bilgisayarda
 content/ozel/
 .vscode/
+
+# Üretilen dosyalar
+src/uretilen/
+public/veri/
+public/img/
+test-results/
+playwright-report/

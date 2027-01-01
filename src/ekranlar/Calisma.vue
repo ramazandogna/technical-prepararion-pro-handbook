@@ -1,0 +1,161 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { muhurSvg } from '@/alan/simgeler'
+import { icerikAl, KONU, PUAN, soru, ZORLUK, type Icerik } from '@/alan/sorular'
+import { durakAdi } from '@/alan/yollar'
+import { useKayit } from '@/durum/kayit'
+import { git } from '@/durum/komutlar'
+import { bildir, konum, os, sor } from '@/durum/os'
+import CizimTahtasi from '@/parcalar/CizimTahtasi.vue'
+import Dugme from '@/parcalar/Dugme.vue'
+import KodEditoru from '@/parcalar/KodEditoru.vue'
+import NotEditoru from '@/parcalar/NotEditoru.vue'
+import OynatDugmesi from '@/parcalar/OynatDugmesi.vue'
+import Svg from '@/parcalar/Svg.vue'
+
+const s = useKayit()
+const rota = useRoute()
+const q = computed(() => soru(String(rota.params.id)))
+const icerik = ref<Icerik | null>(null)
+const hata = ref(false)
+const yeni = ref(false)
+const cevap = ref<HTMLElement>()
+/** null: kilitli, 5..1: sayıyor, 0: açılabilir */
+const sayim = ref<number | null>(null)
+let z: ReturnType<typeof setInterval> | undefined
+const muhurlu = computed(() => q.value && s.ogrenildi(q.value.id))
+const acik = computed(() => konum.acik || !!muhurlu.value)
+const durak = computed(() => s.aktif?.duraklar.find((d) => d.ids.includes(q.value?.id ?? '')))
+const ikili = computed(() => konum.arac.not || konum.arac.ciz || konum.arac.kod)
+
+async function yukle() {
+  const id = q.value?.id
+  clearInterval(z)
+  sayim.value = null
+  yeni.value = false
+  hata.value = false
+  if (!id) return
+  if (konum.soru !== id) Object.assign(konum, { soru: id, ipucu: 0, acik: false })
+  icerik.value = null
+  document.querySelector('.govde')?.scrollTo(0, 0)
+  try {
+    const i = await icerikAl(id)
+    if (q.value?.id === id) icerik.value = i
+  } catch {
+    if (q.value?.id === id) hata.value = true
+  }
+}
+watch(() => q.value?.id, yukle, { immediate: true })
+onBeforeUnmount(() => clearInterval(z))
+
+function kilit() {
+  if (sayim.value === 0)
+    return sor({
+      baslik: 'Cevabı şimdi açalım mı?',
+      metin: 'Kendi cevabını yazdıysan bakma zamanı. Yazmadıysan bir ipucu daha dene.',
+      secimler: [{ ad: 'Biraz daha' }, { ad: 'Evet, göster', tur: 'ana', is: () => (konum.acik = true) }],
+    })
+  sayim.value = 5
+  z = setInterval(() => {
+    if (--sayim.value! < 1) clearInterval(z)
+  }, 1000)
+}
+async function muhurle() {
+  const x = q.value!
+  const once = s.seri
+  s.muhurle(x.id)
+  yeni.value = true
+  const d = durak.value
+  if (s.seri > once) os.parla++
+  if (d && d.ids.every((i) => s.bittiMi(s.aktif!, i))) bildir(`${durakAdi(d)} durağı bitti`, `Yolun %${s.yuzde(s.aktif!)} tamam.`)
+  else bildir(`Mühürlendi, +${PUAN[x.zorluk]} puan`, s.seri > once ? `Seri ${s.seri} gün oldu.` : '')
+  await nextTick()
+  cevap.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+}
+function geriAl() {
+  konum.acik = true
+  s.muhurGeriAl(q.value!.id)
+}
+function sonraki() {
+  const p = s.aktif
+  const l = p ? s.adimlar(p) : []
+  const i = l.indexOf(q.value!.id)
+  const n = [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find((x) => !s.bittiMi(p!, x))
+  git(n ? `/soru/${n}` : '/')
+}
+</script>
+<template>
+  <template v-if="q">
+    <div class="iz">
+      <template v-if="durak && s.aktif"
+        ><b>{{ durakAdi(durak) }}</b
+        ><span>{{ durak.ids.indexOf(q.id) + 1 }} / {{ durak.ids.length }}</span>
+        <div class="adimlar"><i v-for="i in durak.ids" :key="i" :class="{ tamam: s.bittiMi(s.aktif, i), simdi: i === q.id }" /></div
+      ></template>
+      <template v-else
+        ><b>{{ KONU[q.konu] }}</b
+        ><span>{{ s.aktif ? 'Kitaplıktan açtın, yolunun dışında' : '' }}</span
+        ><span class="bosluk"
+      /></template>
+      <span>{{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dk</span>
+    </div>
+    <div v-if="hata">
+      <h1>Soru inemedi</h1>
+      <p class="soluk">Bağlantını kontrol edip yeniden dene.</p>
+      <Dugme tur="ana" @click="yukle">Yeniden dene</Dugme>
+    </div>
+    <div v-else class="soru" :class="{ ikili }">
+      <div class="soru-metni">
+        <h1>{{ q.baslik }}</h1>
+        <template v-if="icerik"
+          ><p class="ingilizce" lang="en">{{ icerik.en }}</p>
+          <div class="metin" v-html="icerik.soru"
+        /></template>
+        <div v-else class="iskelet" aria-label="Soru iniyor"><i /><i /><i /></div>
+      </div>
+      <div class="araclar" role="group" aria-label="Cevap araçları">
+        <Dugme simge="not" :secili="konum.arac.not" @click="konum.arac.not = !konum.arac.not">Not yaz</Dugme>
+        <Dugme simge="ciz" :secili="konum.arac.ciz" @click="konum.arac.ciz = !konum.arac.ciz">Çiz</Dugme>
+        <Dugme simge="kod" :secili="konum.arac.kod" @click="konum.arac.kod = !konum.arac.kod">Kod yaz</Dugme>
+      </div>
+      <div v-if="ikili" class="cevaplar">
+        <NotEditoru v-if="konum.arac.not" :id="q.id" /><CizimTahtasi v-if="konum.arac.ciz" :id="q.id" /><KodEditoru
+          v-if="konum.arac.kod"
+          :id="q.id"
+        />
+      </div>
+      <div v-if="icerik" class="yardim">
+        <div v-for="(h, i) in icerik.ipuclari.slice(0, konum.ipucu)" :key="i" class="ipucu">
+          <b>İpucu {{ i + 1 }}</b>
+          <div v-html="h" />
+        </div>
+        <template v-if="!acik">
+          <Dugme v-if="konum.ipucu < icerik.ipuclari.length" simge="ampul" class="genis" @click="konum.ipucu++">{{
+            konum.ipucu ? `Sonraki ipucu (${konum.ipucu} / ${icerik.ipuclari.length})` : `İpucu al (${icerik.ipuclari.length} ipucu var)`
+          }}</Dugme>
+          <Dugme tur="ana" simge="kilit" class="genis kilit" :disabled="!!sayim" @click="kilit">{{
+            sayim === null ? 'Cevabın kilidini aç' : sayim ? `${sayim} saniye sonra açılacak` : 'Cevabı göster'
+          }}</Dugme>
+        </template>
+        <template v-else>
+          <article ref="cevap" class="cevap">
+            <div v-if="muhurlu" class="damga" :class="{ bas: yeni }"><Svg :kod="muhurSvg(96, -10, muhurlu)" /></div>
+            <div class="metin kisa" v-html="icerik.kisa" />
+            <div class="metin" v-html="icerik.cevap" />
+          </article>
+          <div class="son-dugmeler">
+            <template v-if="muhurlu"
+              ><OynatDugmesi kucuk :yuzde="s.aktif ? s.yuzde(s.aktif) : 0" @click="sonraki">Sonraki soru</OynatDugmesi
+              ><Dugme tur="sade" @click="geriAl">Mührü geri al</Dugme></template
+            >
+            <template v-else
+              ><Dugme tur="tehlike" class="ogrendim" @click="muhurle">Öğrendim, mührü bas</Dugme
+              ><Dugme tur="sade" @click="sonraki">Şimdilik geç</Dugme></template
+            >
+          </div>
+        </template>
+      </div>
+    </div>
+  </template>
+</template>
