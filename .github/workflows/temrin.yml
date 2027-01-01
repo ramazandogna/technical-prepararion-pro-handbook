@@ -69,7 +69,8 @@ jobs:
             console.log("### Tarayıcı testleri\n\nSonuç: **${{ job.status }}**\n")
             if (!fs.existsSync(f)) process.exit()
             console.log("| Test | Boyut | Sonuç |\n|---|---|---|")
-            const gez = (s) => { for (const x of s.specs ?? []) for (const t of x.tests) console.log(`| ${x.title} | ${t.projectName} | ${{ expected: "✅", flaky: "⚠️ ikinci denemede", skipped: "atlandı" }[t.status] ?? "❌"} |`); (s.suites ?? []).forEach(gez) }
+            const AD = { expected: "✅", flaky: "⚠️ ikinci denemede", skipped: "atlandı" }
+            const gez = (s) => { for (const x of s.specs ?? []) for (const t of x.tests) console.log(`| ${x.title} | ${t.projectName} | ${AD[t.status] ?? "❌"} |`); (s.suites ?? []).forEach(gez) }
             JSON.parse(fs.readFileSync(f)).suites.forEach(gez)
           ' >> "$GITHUB_STEP_SUMMARY"
       - name: Düşen testlerin görüntüleri
