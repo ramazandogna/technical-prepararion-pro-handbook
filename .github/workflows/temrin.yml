@@ -1,0 +1,107 @@
+# Temrin: her gönderimde denetle, main'e gelirse GitHub Pages'e yayınla.
+# Testlerden biri düşerse yayın adımı çalışmaz, canlı site olduğu gibi kalır.
+name: Temrin
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temrin-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NODE: 24
+  # Site Pages'te /<depo>/ altında durur, testler de aynı adreste koşar
+  VITE_BASE: /${{ github.event.repository.name }}/
+
+jobs:
+  kontrol:
+    name: İçerik, tip ve birim testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE }}', cache: npm }
+      - run: npm ci
+      - name: Soru dosyaları sözleşmeye uyuyor mu
+        run: npm run test:icerik
+      - run: npm run icerik
+      - name: Tip denetimi
+        run: npm run type-check
+      - name: Birim testleri
+        run: npx vitest run --reporter=default --reporter=json --outputFile.json=test-results/birim.json
+      - name: Özet
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs"), f = "test-results/birim.json"
+            const r = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : null
+            console.log("### İçerik, tip ve birim\n\nSonuç: **${{ job.status }}**\n")
+            if (r) console.log(`| Birim testi | Sayı |\n|---|---|\n| Geçti | ${r.numPassedTests} |\n| Düştü | ${r.numFailedTests} |`)
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+  uctan:
+    name: Derle ve tarayıcıda dene
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE }}', cache: npm }
+      - run: npm ci
+      - name: Derle
+        run: npm run build
+      - name: Tarayıcıyı kur
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Masaüstü ve telefon boyutunda baştan sona dene
+        run: npm run test:uctan
+      - name: Özet
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs"), f = "test-results/uctan.json"
+            console.log("### Tarayıcı testleri\n\nSonuç: **${{ job.status }}**\n")
+            if (!fs.existsSync(f)) process.exit()
+            console.log("| Test | Boyut | Sonuç |\n|---|---|---|")
+            const gez = (s) => { for (const x of s.specs ?? []) for (const t of x.tests) console.log(`| ${x.title} | ${t.projectName} | ${{ expected: "✅", flaky: "⚠️ ikinci denemede", skipped: "atlandı" }[t.status] ?? "❌"} |`); (s.suites ?? []).forEach(gez) }
+            JSON.parse(fs.readFileSync(f)).suites.forEach(gez)
+          ' >> "$GITHUB_STEP_SUMMARY"
+      - name: Düşen testlerin görüntüleri
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with: { name: test-raporu, path: playwright-report, retention-days: 7 }
+      # Yayına giden dosyalar, testten geçen dosyaların kendisidir
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+
+  yayin:
+    name: GitHub Pages'e yayınla
+    needs: [kontrol, uctan]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - id: yayin
+        uses: actions/deploy-pages@v5
+      - name: Canlı site açılıyor mu
+        env:
+          ADRES: ${{ steps.yayin.outputs.page_url }}
+        run: |
+          al() { curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors "$1"; }
+          al "$ADRES" | grep '<title>Temrin' > /dev/null
+          yol=$(al "${ADRES}kitaplik/" | grep -o 'soru/[a-z0-9-]*/' | sed -n 1p)
+          al "$ADRES$yol" | grep 'on-sayfa' > /dev/null
+          no=${yol#soru/}
+          al "${ADRES}veri/${no%/}.json" | grep '"cevap"' > /dev/null
+          echo "Canlı: $ADRES" >> "$GITHUB_STEP_SUMMARY"
