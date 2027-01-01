@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /** Görünüm seçimleri. Her dokunuş anında bütün ekrana uygulanır, ayrıca kaydetmek gerekmez. */
-import { BOY, ciftler, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YAZI_NOT, YUZEY } from '@/alan/secenekler'
+import { BOY, ciftler, DOCK, DOCK_NOT, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YAZI_NOT, YUZEY } from '@/alan/secenekler'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
+import Dock from './Dock.vue'
 import Duvar from './Duvar.vue'
 import Secenekler from './Secenekler.vue'
-defineProps<{ bolum: 'renk' | 'duvar' | 'yazi' }>()
+defineProps<{ bolum: 'renk' | 'duvar' | 'dock' | 'yazi' }>()
 const s = useKayit()
 const { koyu } = useGorunum()
 </script>
@@ -43,6 +44,16 @@ const { koyu } = useGorunum()
       </div>
       <h2>Günün vakti</h2>
       <Secenekler ad="Günün vakti" :secenekler="ciftler(VAKIT)" :secili="s.k.tercih.vakit" @sec="s.tercih({ vakit: $event })" />
+    </template>
+    <template v-else-if="bolum === 'dock'">
+      <div class="dock-sahne"><Dock deneme /></div>
+      <div class="yazilar" role="group" aria-label="Dock efekti">
+        <button v-for="[k, a] in ciftler(DOCK)" :key="k" type="button" :aria-pressed="k === s.k.tercih.dock" @click="s.tercih({ dock: k })">
+          <span
+            >{{ a }}<small>{{ DOCK_NOT[k] }}</small></span
+          >
+        </button>
+      </div>
     </template>
     <template v-else>
       <div class="yazilar" role="group" aria-label="Yazı tipi">

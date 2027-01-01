@@ -30,7 +30,7 @@ const perde = ref(true)
 /** Pencere dock simgesinden büyür, oraya küçülür. Masaüstü hep arkada durur. */
 function kaynak(e: Element, kapanis = false) {
   const h = e as HTMLElement
-  const r = document.querySelector(`.dock [data-id="${h.dataset.uyg}"]`)?.getBoundingClientRect()
+  const r = document.querySelector(`.os > .dock [data-id="${h.dataset.uyg}"]`)?.getBoundingClientRect()
   const n =
     !kapanis && os.basilan
       ? os.basilan

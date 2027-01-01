@@ -15,6 +15,15 @@ export const YUZEY = { cam: 'Cam', sade: 'Sade', yumusak: 'Yumuşak', sert: 'Ser
 export const GORUNUM = { sistem: 'Cihaza göre', acik: 'Açık', koyu: 'Koyu' }
 export const VAKIT = { oto: 'Saate göre', sabah: 'Sabah', ogle: 'Gündüz', aksam: 'Akşam', gece: 'Gece' }
 export const DUVAR = { dag: 'Dağlar', deniz: 'Deniz', sehir: 'Şehir', dalga: 'Dalgalar', sade: 'Sade' }
+export const DOCK = { buyutec: 'Büyüteç', dalga: 'Dalga', yay: 'Yay', egil: 'Eğilme', isik: 'Işık', sakin: 'Sakin' }
+export const DOCK_NOT: Record<keyof typeof DOCK, string> = {
+  buyutec: 'Yaklaştıkça büyür, komşular yer açar',
+  dalga: 'Simgeler sırayla yükselir',
+  yay: 'Üstüne gelince yerinden zıplar',
+  egil: 'Simge sana doğru döner',
+  isik: 'Işık seninle gezer, gerisi kararır',
+  sakin: 'Kımıldamaz, yalnızca zemini parlar',
+}
 export const YAZI = { sistem: 'Cihazın yazısı', inter: 'Inter', okunakli: 'Atkinson', kitap: 'Source Serif' }
 export const YAZI_NOT: Record<keyof typeof YAZI, string> = {
   sistem: 'Mac’te San Francisco, en tanıdık olanı',

@@ -1,4 +1,4 @@
-import { BOY, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YUZEY } from './secenekler'
+import { BOY, DOCK, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YUZEY } from './secenekler'
 import { temizle } from './temizle'
 import { soru } from './sorular'
 import { YOL_IDLER, type Durak, type Seviyeler, type YolId } from './yollar'
@@ -31,6 +31,7 @@ export interface Tercih {
   gorunum: keyof typeof GORUNUM
   vakit: keyof typeof VAKIT
   duvar: keyof typeof DUVAR
+  dock: keyof typeof DOCK
   yazi: keyof typeof YAZI
   boy: keyof typeof BOY
   teknik: boolean
@@ -65,6 +66,7 @@ export const bosKayit = (): Kayit => ({
     gorunum: 'sistem',
     vakit: 'oto',
     duvar: 'dag',
+    dock: 'buyutec',
     yazi: 'sistem',
     boy: 'normal',
     teknik: true,
@@ -156,6 +158,7 @@ export function kayitOku(x: unknown): Kayit | null {
       gorunum: secenek(t.gorunum, GORUNUM, e.gorunum),
       vakit: secenek(t.vakit, VAKIT, e.vakit),
       duvar: secenek(t.duvar, DUVAR, e.duvar),
+      dock: secenek(t.dock, DOCK, e.dock),
       yazi: secenek(t.yazi, YAZI, e.yazi),
       boy: secenek(t.boy, BOY, e.boy),
       teknik: t.teknik !== false,

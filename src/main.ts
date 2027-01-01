@@ -1,7 +1,6 @@
 import '@fontsource-variable/inter/index.css'
 import '@fontsource-variable/atkinson-hyperlegible-next/index.css'
 import '@fontsource-variable/source-serif-4/index.css'
-import '@fontsource/borel/latin.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import 'rei-kit/palettes.css'
 import './stil/temel.css'

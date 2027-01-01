@@ -393,8 +393,13 @@ button.kart:hover {
   }
 }
 
+/* Hareket değerlerini (--x --y --s --r --p) Dock.vue her karede yazar, burada yalnızca uygulanır */
 .dock {
   --t: 52px;
+  --sol: 0px;
+  --sag: 0px;
+  --mx: 50%;
+  --guc: 0;
   position: absolute;
   left: 50%;
   bottom: 10px;
@@ -403,6 +408,20 @@ button.kart:hover {
   align-items: flex-end;
   height: 70px;
   padding: 8px 8px 10px;
+  translate: -50% 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.os > .dock {
+  transition: translate 0.35s var(--hareket);
+}
+/* Zemin ayrı durur ki simgeler büyüyünce yalnızca o uzasın */
+.dock::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--sag) * -1) 0 calc(var(--sol) * -1);
   border-radius: 22px;
   background: color-mix(in srgb, var(--yuz) 40%, transparent);
   -webkit-backdrop-filter: blur(28px) saturate(1.8);
@@ -411,31 +430,64 @@ button.kart:hover {
     inset 0 0 0 1px #ffffff3d,
     0 0 0 0.5px #0003,
     0 18px 40px -18px #0009;
-  translate: -50% 0;
-  transition: translate 0.35s var(--hareket);
 }
 .dock button {
+  --x: 0px;
+  --y: 0px;
+  --s: 1;
+  --r: 0deg;
+  --p: 0;
   position: relative;
-  width: calc((var(--t) + 8px) * var(--s));
+  width: calc(var(--t) + 8px);
   height: var(--t);
-  transition: width 0.18s ease-out;
 }
-.dock:hover button {
-  transition-duration: 0.06s;
+.dock button.uzerinde {
+  z-index: 1;
 }
 .dock .svg {
   position: absolute;
-  left: calc(4px * var(--s));
-  right: calc(4px * var(--s));
+  left: 4px;
+  right: 4px;
   bottom: 0;
   display: block;
+  transform: translate(var(--x), var(--y)) perspective(260px) rotateY(var(--r)) scale(var(--s));
+  transform-origin: 50% 100%;
 }
 .app {
   width: 100%;
   height: auto;
   filter: drop-shadow(0 2px 3px #0004);
 }
+.dock[data-efekt='isik'] .svg {
+  opacity: calc(1 - 0.5 * var(--guc) * (1 - var(--p)));
+}
+.os:not(.tam) > .dock[data-efekt='isik']::after,
+.deneme[data-efekt='isik']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: radial-gradient(90px 80px at var(--mx) 100%, color-mix(in srgb, var(--isik) 85%, #fff), transparent);
+  opacity: var(--guc);
+  pointer-events: none;
+}
+.dock[data-efekt='isik'] button {
+  z-index: 1;
+}
+.dock[data-efekt='sakin'] button {
+  isolation: isolate;
+}
+.dock[data-efekt='sakin'] button::before {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  inset: -4px 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--yuz) 75%, transparent);
+  opacity: var(--p);
+}
 .dock hr {
+  position: relative;
   align-self: center;
   width: 1px;
   height: 42px;
@@ -446,7 +498,7 @@ button.kart:hover {
 .d-ad {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--t) * var(--s) + 12px);
+  bottom: calc(var(--t) * var(--s) + 12px - var(--y));
   padding: 3px 12px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--yuz) 96%, transparent);
@@ -455,11 +507,12 @@ button.kart:hover {
     0 6px 16px -6px #0007;
   font-size: var(--f1);
   white-space: nowrap;
-  translate: -50% 0;
+  translate: calc(-50% + var(--x)) 0;
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0.12s;
 }
-.dock button:is(:hover, :focus-visible) .d-ad {
+.dock button.uzerinde .d-ad {
   opacity: 1;
 }
 .dock button::after {
@@ -471,7 +524,7 @@ button.kart:hover {
   height: 4px;
   border-radius: 50%;
   background: var(--yazi);
-  translate: -50% 0;
+  translate: calc(-50% + var(--x)) 0;
   opacity: 0;
 }
 .dock [aria-current]::after {
@@ -494,7 +547,23 @@ button.kart:hover {
     transform: translateY(-6px);
   }
 }
-.kuruluyor :is(.dock, .c-menu, .c-logo, .c-seri, .cubuk > [aria-label='Ara']) {
+/* Kurulum ve ayarlardaki örnek */
+.dock-sahne {
+  display: grid;
+  place-items: end center;
+  padding: 72px 0 16px;
+  border-radius: var(--k3);
+  background: linear-gradient(var(--gok1), var(--gok2));
+}
+.dock.deneme {
+  --t: 44px;
+  position: relative;
+  inset: auto;
+  height: 62px;
+  translate: none;
+}
+.kuruluyor > .dock,
+.kuruluyor :is(.c-menu, .c-logo, .c-seri, .cubuk > [aria-label='Ara']) {
   display: none;
 }
 
@@ -639,17 +708,20 @@ button.kart:hover {
   max-width: none;
   border-radius: 0;
 }
-.tam .dock {
-  translate: -50% 76px;
-}
-.tam .dock:is(:hover, :focus-within) {
-  translate: -50% 0;
-}
-.tam .dock::before {
-  content: '';
-  position: absolute;
-  inset: -24px 0 auto;
-  height: 30px;
+/* Telefonda dock hep yerindedir */
+@media (min-width: 861px) {
+  .tam > .dock {
+    translate: -50% 76px;
+  }
+  .tam > .dock:is(:hover, :focus-within) {
+    translate: -50% 0;
+  }
+  .tam > .dock::after {
+    content: '';
+    position: absolute;
+    inset: -24px 0 auto;
+    height: 30px;
+  }
 }
 
 .teknik {
@@ -979,51 +1051,91 @@ dialog::backdrop {
   padding: 0 24px;
   text-align: center;
 }
-.k-hello h1 {
+.hello {
   display: grid;
-  align-items: end;
-  height: clamp(130px, 21vw, 260px);
+  justify-items: center;
+  gap: clamp(26px, 3.4vw, 44px);
   width: 100%;
 }
-.el-yazisi {
-  display: block;
-  padding: 0.42em 0.2em 0;
-  font:
-    400 clamp(46px, 10.4vw, 148px) / 1.25 'Borel',
-    cursive;
-  letter-spacing: 0;
-  white-space: nowrap;
-  color: transparent;
-  background: var(--isim) 0 0 / 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-mask: linear-gradient(100deg, #000 46%, transparent 54%) 0 0 / 220% 100%;
-  mask: linear-gradient(100deg, #000 46%, transparent 54%) 0 0 / 220% 100%;
+.h-kod {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  width: min(470px, 100%);
+  padding: 12px 18px 16px;
+  border-radius: 16px;
+  background: #0d1b23e6;
+  color: #b9cbd2;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 1px #ffffff1f,
+    0 20px 44px -22px #000a;
 }
-/* Yazı soldan sağa, elle yazılır gibi belirir */
-.el-enter-active {
-  transition:
-    -webkit-mask-position 1.9s cubic-bezier(0.45, 0.1, 0.45, 0.95),
-    mask-position 1.9s cubic-bezier(0.45, 0.1, 0.45, 0.95);
+.h-kod small {
+  color: #8fa6af;
 }
-.el-enter-from {
-  -webkit-mask-position: 100% 0;
-  mask-position: 100% 0;
+.h-kod code {
+  min-height: 1.6em;
+  padding: 0;
+  background: none;
+  font: clamp(13.5px, 3.9vw, 18px) / 1.6 var(--tek);
+  white-space: pre;
 }
-.k-hello .el-yazisi {
-  animation: yazil 1.9s cubic-bezier(0.45, 0.1, 0.45, 0.95) both;
+.h-kod code b {
+  color: #8fd6a8;
+  font-weight: 500;
 }
-@keyframes yazil {
-  from {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
+.h-kod code i {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: #e6f0ee;
+  animation: imlec 1s steps(1) infinite;
+}
+@keyframes imlec {
+  50% {
+    opacity: 0;
   }
 }
-.el-leave-active {
-  transition: opacity 0.35s;
+.hello h1 {
+  position: relative;
+  display: flex;
+  font: 500 clamp(40px, 12.4vw, 148px) / 1.15 var(--tek);
+  letter-spacing: -0.06em;
 }
-.el-leave-to {
+.hello h1 > span:not(.h-muhur) {
   opacity: 0;
+  translate: 0 0.18em;
+}
+.hello h1 > .var:not(.h-muhur) {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 0.12s,
+    translate 0.35s var(--hareket);
+}
+.h-muhur {
+  position: absolute;
+  right: -0.66em;
+  top: -0.5em;
+  width: 0.86em;
+  letter-spacing: normal;
+  opacity: 0;
+  pointer-events: none;
+  --muhur: #d8473b;
+  --muhur-yazi: #fff;
+}
+.h-muhur .svg,
+.h-muhur svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.h-muhur.var {
+  opacity: 1;
+  animation: bas 0.46s cubic-bezier(0.3, 1.4, 0.6, 1);
 }
 .k-hello p,
 .k-merhaba p {
@@ -1366,17 +1478,24 @@ dialog::backdrop {
   .govde {
     padding: 22px 18px calc(116px + env(safe-area-inset-bottom));
   }
-  .dock,
-  .tam .dock {
-    --t: 40px;
+  .os > .dock {
     left: 8px;
     right: 8px;
     bottom: calc(8px + env(safe-area-inset-bottom));
+    translate: none;
+  }
+  .os > .dock,
+  .dock.deneme {
+    --t: 40px;
     justify-content: space-around;
     height: auto;
     padding: 8px 2px 7px;
+  }
+  .dock.deneme {
+    width: 100%;
+  }
+  .dock::before {
     background: color-mix(in srgb, var(--yuz) 90%, transparent);
-    translate: none;
   }
   .dock button {
     width: auto;
@@ -1390,6 +1509,7 @@ dialog::backdrop {
   .dock .svg {
     position: static;
     width: 40px;
+    justify-self: center;
   }
   .dock hr {
     display: none;
@@ -1464,9 +1584,14 @@ dialog::backdrop {
     inset: auto;
     margin: 0 10px 10px;
   }
+  /* Üstten iner: altta dock, ipucu ve parmak var */
   .bildirim {
-    top: auto;
-    bottom: calc(100px + env(safe-area-inset-bottom));
+    left: 12px;
+    width: auto;
+  }
+  .bildirim-enter-from,
+  .bildirim-leave-to {
+    transform: translateY(-40px);
   }
   .bildirim .dugme {
     min-height: 40px;
@@ -1510,6 +1635,40 @@ dialog::backdrop {
   .masa .dugmeler .dugme {
     width: 100%;
     min-height: 52px;
+  }
+}
+/* Yan çevrilmiş telefon */
+@media (max-height: 520px) {
+  .hello {
+    gap: 14px;
+  }
+  .hello h1 {
+    font-size: min(12.4vw, 21vh);
+  }
+  .h-kod {
+    padding-block: 6px 8px;
+  }
+  .k-merhaba {
+    gap: 12px;
+  }
+  .k-merhaba ul {
+    margin: 4px 0;
+  }
+  .k-merhaba li .svg {
+    width: 48px;
+  }
+  .k-ic {
+    padding-top: 18px;
+  }
+  /* Yer kazan: seçeneklerin ucu görünsün ki kaydırılacağı belli olsun */
+  .k-ic > h1 + p {
+    display: none;
+  }
+  .k-ic > h1 {
+    margin-bottom: 14px;
+  }
+  .dock-sahne {
+    padding: 34px 0 6px;
   }
 }
 @media (max-width: 400px) {

@@ -40,6 +40,7 @@ async function kur(page: Page, bicim = /^Full stack \d/) {
   await page.getByRole('button', { name: 'Hazırlayalım' }).click()
   await adim(page, 'Rengini seç')
   await devam(page, 'Arka planını seç')
+  await devam(page, 'Dock nasıl tepki versin?')
   await devam(page, 'Nasıl okumak istersin?')
   await devam(page, 'Nasıl çalışmak istersin?')
   await page.getByRole('button', { name: bicim }).click()
@@ -170,7 +171,8 @@ test('ad ve şifre iki cihazı birleştirir, sunucuya yalnızca şifreli metin g
   await page.getByLabel('Şifre', { exact: true }).fill('mavi-deniz-42')
   await ac.click()
   await expect(page.locator('dd[role=status]')).toContainText('Eşitlendi', { timeout: 10_000 })
-  expect([...depo.values()].join()).not.toContain('Ada')
+  // Tırnak şifreli metinde geçemez, rastgele harfler yanıltmasın
+  expect([...depo.values()].join()).not.toMatch(/\\?"(ad|tercih|muhurler)\\?"/)
 
   const ikinci = await (await browser.newContext({ ...bilgi.project.use })).newPage()
   await sahte(ikinci)
@@ -254,6 +256,8 @@ test('kurulumda seçilen görünüm anında uygulanır ve kalır', async ({ page
   await devam(page, 'Arka planını seç')
   await page.getByRole('button', { name: 'Deniz' }).click()
   await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
+  await devam(page, 'Dock nasıl tepki versin?')
+  await page.getByRole('button', { name: /^Eğilme/ }).click()
   await devam(page, 'Nasıl okumak istersin?')
   await page.getByRole('button', { name: /Source Serif/ }).click()
   await page.getByRole('button', { name: 'Çok büyük' }).click()
@@ -262,7 +266,68 @@ test('kurulumda seçilen görünüm anında uygulanır ve kalır', async ({ page
   await page.reload()
   await hazir(page)
   await expect(kok).toHaveClass(/dark/)
+  await expect(page.locator('.os > .dock')).toHaveAttribute('data-efekt', 'egil')
   await expect(kok).toHaveAttribute('data-yazi', 'kitap')
   await expect(kok).toHaveAttribute('data-boy', 'cokbuyuk')
   await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
+})
+
+test('dock: her efekt tepki verir, titremez ve imleç gidince eski haline döner', async ({ page }, bilgi) => {
+  test.skip(bilgi.project.name !== 'masaüstü', 'fare')
+  // Altı efektin her biri için iki saniye beklenir
+  test.slow()
+  await kur(page)
+  const dock = page.locator('.os > .dock')
+  const k = (await dock.boundingBox())!
+  const hal = () =>
+    dock.locator('button .svg').evaluateAll((l) => l.map((x) => getComputedStyle(x).transform + getComputedStyle(x).opacity).join())
+  // Ayarlar açıkken sırayla denenir, her efekt için sayfa yeniden yüklenmez
+  await page.goto('./ayarlar/gorunum')
+  await hazir(page)
+  const durgun = await hal()
+  for (const ad of ['Büyüteç', 'Dalga', 'Yay', 'Eğilme', 'Işık', 'Sakin']) {
+    await page
+      .getByRole('group', { name: 'Dock efekti' })
+      .getByRole('button', { name: new RegExp(`^${ad}`) })
+      .click()
+    await page.mouse.move(k.x + 150, k.y + 30)
+    await page.mouse.move(k.x + 165, k.y + 32, { steps: 4 })
+    await page.waitForTimeout(900)
+    await expect(dock.locator('.uzerinde')).toHaveCount(1)
+    const bir = await hal()
+    await page.waitForTimeout(250)
+    expect(await hal(), `${ad} imleç dururken kımıldamaz`).toBe(bir)
+    if (ad !== 'Sakin') expect(bir).not.toBe(durgun)
+    await page.mouse.move(700, 300)
+    await page.waitForTimeout(1000)
+    expect(await hal(), `${ad} eski haline döner`).toBe(durgun)
+  }
+})
+
+test('dock: parmak kaydırılıp bırakılınca altındaki uygulama açılır', async ({ page, browserName }, bilgi) => {
+  test.skip(bilgi.project.name !== 'telefon' || browserName !== 'chromium', 'gerçek dokunma yalnızca Chromium’da üretilebiliyor')
+  await kur(page)
+  const yer = async (id: string) => {
+    const r = (await page.locator(`.os > .dock [data-id=${id}]`).boundingBox())!
+    return { x: r.x + r.width / 2, y: r.y + 20 }
+  }
+  const c = await page.context().newCDPSession(page)
+  const dokun = (type: 'touchStart' | 'touchMove' | 'touchEnd', p?: { x: number; y: number }) =>
+    c.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] })
+  const [a, b] = [await yer('calis'), await yer('not')]
+  await dokun('touchStart', a)
+  for (let i = 1; i <= 8; i++) await dokun('touchMove', { x: a.x + ((b.x - a.x) * i) / 8, y: a.y })
+  await expect(page.locator('.os > .dock .uzerinde')).toHaveAttribute('data-id', 'not')
+  await dokun('touchEnd')
+  await expect(page).toHaveURL(/\/notlar/)
+  // Yukarı kaçırıp bırakmak vazgeçmektir
+  const g = await yer('gecmis')
+  await dokun('touchStart', g)
+  await dokun('touchMove', { x: g.x - 20, y: g.y - 200 })
+  await dokun('touchEnd')
+  await page.waitForTimeout(300)
+  await expect(page).toHaveURL(/\/notlar/)
+  // Düz dokunuş çalışmayı sürdürür
+  await page.locator('.os > .dock [data-id=gecmis]').tap()
+  await expect(page).toHaveURL(/\/gecmis/)
 })

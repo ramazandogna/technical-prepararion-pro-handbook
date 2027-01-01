@@ -157,6 +157,10 @@ const sil = () =>
           <GorunumSec bolum="duvar" />
         </section>
         <section class="kutu">
+          <h2>Dock efekti</h2>
+          <GorunumSec bolum="dock" />
+        </section>
+        <section class="kutu">
           <h2>Yazı</h2>
           <GorunumSec bolum="yazi" />
         </section>

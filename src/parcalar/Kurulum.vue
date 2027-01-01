@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { adGecerli, adSuz } from '@/alan/kayit'
 import { SIMGE, type UygulamaId } from '@/alan/simgeler'
 import { KONU, SORULAR } from '@/alan/sorular'
@@ -10,20 +10,21 @@ import { os } from '@/durum/os'
 import AdAlani from './AdAlani.vue'
 import Dugme from './Dugme.vue'
 import GorunumSec from './GorunumSec.vue'
+import HelloWorld from './HelloWorld.vue'
 import KodGir from './KodGir.vue'
 import SifreGir from './SifreGir.vue'
 import Simge from './Simge.vue'
 import Svg from './Svg.vue'
 
-const ADIMLAR = ['hello', 'ad', 'merhaba', 'renk', 'duvar', 'yazi', 'calisma'] as const
+const ADIMLAR = ['hello', 'ad', 'merhaba', 'renk', 'duvar', 'dock', 'yazi', 'calisma'] as const
 type Adim = (typeof ADIMLAR)[number]
 const BASLIK: Partial<Record<Adim, [string, string]>> = {
   renk: ['Rengini seç', 'Dokundukça bütün masa değişir.'],
   duvar: ['Arka planını seç', 'Işığı günün saatine göre kendi değişir.'],
+  dock: ['Dock nasıl tepki versin?', 'Örneğin üstünde gez ya da parmağını kaydır.'],
   yazi: ['Nasıl okumak istersin?', 'Yazı tipi ve boyutu her ekranda geçerli olur.'],
   calisma: ['Nasıl çalışmak istersin?', 'İkisi arasında istediğin zaman geçebilirsin.'],
 }
-const SELAMLAR = ['hello world', 'merhaba dünya', 'hola mundo', 'bonjour le monde']
 const TANIT: [UygulamaId, string][] = [
   ['calis', 'Cevabını önce sen yazarsın'],
   ['yol', 'Adım adım ilerlersin'],
@@ -35,7 +36,6 @@ const yeniden = s.kurulu
 const kok = ref<HTMLElement>()
 const sira = ref(0)
 const adim = computed(() => ADIMLAR[sira.value]!)
-const selam = ref(0)
 const ad = ref(s.k.tercih.ad)
 const ortak = ref(false)
 const eskiKod = ref(false)
@@ -44,9 +44,6 @@ const suruyor = ref(false)
 const sifre = ref<InstanceType<typeof SifreGir>>()
 const secim = ref<YolId | 'serbest'>(s.k.tercih.serbest ? 'serbest' : (s.k.tercih.aktif ?? 'ffs'))
 
-let z: ReturnType<typeof setInterval> | undefined
-onMounted(() => (z = setInterval(() => adim.value === 'hello' && (selam.value = (selam.value + 1) % SELAMLAR.length), 3600)))
-onBeforeUnmount(() => clearInterval(z))
 // Adım değişince klavye ve ekran okuyucu yeni adımın başına gelir
 watch([adim, eskiKod], async () => {
   await nextTick()
@@ -80,12 +77,8 @@ const kapat = () => (os.kurulum = false)
   <section ref="kok" class="kurulum" aria-label="Kurulum">
     <Transition name="adim" mode="out-in">
       <div v-if="adim === 'hello'" key="hello" class="k-hello">
-        <h1 aria-label="Hello world">
-          <Transition name="el" mode="out-in"
-            ><span :key="selam" class="el-yazisi" aria-hidden="true">{{ SELAMLAR[selam] }}</span></Transition
-          >
-        </h1>
-        <p>Teknik mülakata yazarak çalıştığın masa</p>
+        <HelloWorld />
+        <p>Her dilin ilk alıştırması. Gerisi temrin.</p>
         <Dugme tur="ana" simge="ok" class="k-basla" @click="sira = 1">Başlayalım</Dugme>
       </div>
 
@@ -147,7 +140,7 @@ const kapat = () => (os.kurulum = false)
         <div class="k-ic">
           <h1 tabindex="-1">{{ BASLIK[adim]![0] }}</h1>
           <p class="soluk">{{ BASLIK[adim]![1] }}</p>
-          <GorunumSec v-if="adim === 'renk' || adim === 'duvar' || adim === 'yazi'" :bolum="adim" />
+          <GorunumSec v-if="adim !== 'calisma'" :bolum="adim" />
           <div v-else class="k-calisma">
             <button type="button" class="k-serbest" :aria-pressed="secim === 'serbest'" @click="secim = 'serbest'">
               <Svg :kod="SIMGE.kitap()" /><span

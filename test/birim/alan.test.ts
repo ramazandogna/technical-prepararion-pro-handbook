@@ -2,9 +2,11 @@ import 'fake-indexeddb/auto'
 import { openDB } from 'idb'
 import { describe, expect, it, vi } from 'vitest'
 import { indir, kodUret, sifredenKod, sifreSorunu, yukle } from '@/alan/esitleme'
+import { hedef, it as it_, yaylan } from '@/alan/dock'
 import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
 import { adGecerli, adSuz, birlestir, bosKayit, kayitOku, type Kayit } from '@/alan/kayit'
 import { renklendir, tamamla } from '@/alan/kod'
+import { DOCK } from '@/alan/secenekler'
 import { KONULAR, SORULAR, soru } from '@/alan/sorular'
 import { temizle } from '@/alan/temizle'
 import { hazirSeviyeler, KILITLI, YOL_IDLER, yolKur, type Seviye, type Seviyeler } from '@/alan/yollar'
@@ -194,5 +196,33 @@ describe('eşitleme', () => {
     expect(await indir(kod, true)).toEqual(k)
     expect(await indir(kod + 'x', true)).toBeNull()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('dock', () => {
+  const yerler = [0, 1, 2, 3, 4, 5, 6].map((i) => ({ x: 38 + i * 60, en: 60 }))
+  const hepsi = (imlec: number) => yerler.map((y) => hedef('buyutec', imlec - y.x, y.en))
+  it('imlecin altındaki nokta yerinde kalır, hiçbir simge öbürünün üstüne binmez', () => {
+    for (let m = 10; m < 430; m += 3) {
+      const h = hepsi(m)
+      const { kay, sol, sag } = it_(yerler, h, m)
+      const sira = yerler.map((y, i) => ({ sol: y.x + kay[i]! - (h[i]!.s * y.en) / 2, sag: y.x + kay[i]! + (h[i]!.s * y.en) / 2 }))
+      for (let i = 1; i < sira.length; i++) expect(sira[i]!.sol).toBeGreaterThanOrEqual(sira[i - 1]!.sag - 0.01)
+      const alt = yerler.findIndex((y) => Math.abs(m - y.x) <= 30)
+      if (alt >= 0) expect(sira[alt]!.sol <= m + 0.01 && sira[alt]!.sag >= m - 0.01).toBe(true)
+      expect(sira[0]!.sol).toBeCloseTo(8 - sol)
+      expect(sira.at(-1)!.sag).toBeCloseTo(428 + sag)
+    }
+  })
+  it('her efekt uzaktaki simgeyi rahat bırakır ve üstündekine tepki verir', () => {
+    for (const e of Object.keys(DOCK) as (keyof typeof DOCK)[]) {
+      expect(hedef(e, 400, 60)).toMatchObject({ s: 1, y: 0, p: 0 })
+      expect(hedef(e, 0, 60).p).toBe(1)
+    }
+  })
+  it('yaylanma takılan karelerde de hedefe oturur', () => {
+    let [d, h] = [0, 0]
+    for (let i = 0; i < 60; i++) [d, h] = yaylan(d, h, 1, i % 7 ? 0.016 : 0.05, 420, 0.42)
+    expect(d).toBeCloseTo(1, 2)
   })
 })
