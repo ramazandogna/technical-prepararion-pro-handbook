@@ -162,4 +162,6 @@ export function yolKur(y: YolId, sev: Seviyeler, bitti: ReadonlySet<string> = ne
   return [...ilk, ...son]
 }
 
-export const durakAdi = (d: Durak) => (KONU[d.konu] ?? d.konu) + (d.devam ? ', devamı' : '')
+/** Kendi listesiyle çalışanın tek durağı */
+export const LISTE = 'liste'
+export const durakAdi = (d: Durak) => (d.konu === LISTE ? 'Listem' : (KONU[d.konu] ?? d.konu)) + (d.devam ? ', devamı' : '')

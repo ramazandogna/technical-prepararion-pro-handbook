@@ -5,31 +5,18 @@ import { adGecerli } from '@/alan/kayit'
 import { isaret } from '@/alan/simgeler'
 import { SORULAR } from '@/alan/sorular'
 import { saat } from '@/alan/zaman'
-import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
-import { git, kopyala, teknikKapat } from '@/durum/komutlar'
+import { git, kopyala, kurulumuAc, teknikKapat } from '@/durum/komutlar'
 import { bildir, sor } from '@/durum/os'
 import AdAlani from '@/parcalar/AdAlani.vue'
 import Anahtar from '@/parcalar/Anahtar.vue'
 import Dugme from '@/parcalar/Dugme.vue'
+import GorunumSec from '@/parcalar/GorunumSec.vue'
 import KodGir from '@/parcalar/KodGir.vue'
-import Secenekler from '@/parcalar/Secenekler.vue'
+import SifreGir from '@/parcalar/SifreGir.vue'
 import Svg from '@/parcalar/Svg.vue'
 const BOLUM = { kimlik: 'Kimlik ve eşitleme', gorunum: 'Görünüm', davranis: 'Davranış', veri: 'Verilerim', hakkinda: 'Hakkında' }
-const PALET = {
-  rei: 'Rei',
-  nord: 'Nord',
-  dracula: 'Dracula',
-  catppuccin: 'Catppuccin',
-  solarized: 'Solarized',
-  gruvbox: 'Gruvbox',
-  'tokyo-night': 'Tokyo Night',
-  'rose-pine': 'Rosé Pine',
-  sakura: 'Sakura',
-  matcha: 'Matcha',
-}
 const s = useKayit()
-const { koyu } = useGorunum()
 const rota = useRoute()
 const bolum = computed(() => (String(rota.params.bolum) in BOLUM ? (String(rota.params.bolum) as keyof typeof BOLUM) : 'kimlik'))
 const t = computed(() => s.k.tercih)
@@ -59,6 +46,12 @@ async function yukle(e: Event) {
   } catch {
     bildir('Dosya okunamadı', 'Bu bir Temrin ya da Interview OS yedeği değil.')
   }
+}
+const sifre = ref<InstanceType<typeof SifreGir>>()
+const suruyor = ref(false)
+function sifreBagli(geldi: boolean) {
+  ad.value = t.value.ad
+  bildir('Eşitleme açıldı', geldi ? 'Kayıtların birleşti.' : 'Öbür cihazında aynı ad ve şifreyi gir.')
 }
 function kodAl() {
   goster.value = true
@@ -105,7 +98,7 @@ const sil = () =>
         <section class="kutu">
           <h2>Eşitleme kodu</h2>
           <template v-if="s.kod">
-            <p>Öbür cihazında bu kodu gir. Kodu bilen kayıtlarını açabilir, kimseyle paylaşma.</p>
+            <p>Öbür cihazında kurulumda ad ve şifreni ya da buraya bu kodu gir. Kodu bilen kayıtlarını açabilir, kimseyle paylaşma.</p>
             <div class="kod-satiri">
               <code>{{ maske }}</code><Dugme @click="goster = !goster">{{ goster ? 'Gizle' : 'Göster' }}</Dugme
               ><Dugme @click="kopyala(s.kod!, 'Kod kopyalandı')">Kopyala</Dugme>
@@ -136,10 +129,17 @@ const sil = () =>
             </div>
           </template>
           <template v-else
-            ><p>Üyelik, e-posta ya da parola yok. Bir kod alırsın, öbür cihazında girersin.</p>
-            <div class="dugmeler">
-              <Dugme tur="ana" @click="kodAl">Kod al</Dugme>
-            </div></template
+            ><p>Şimdilik kayıtların yalnızca bu cihazda. Bir şifre belirle, öbür cihazında aynı ad ve şifreyle devam et.</p>
+            <form @submit.prevent="sifre?.gonder()">
+              <SifreGir ref="sifre" v-model:suruyor="suruyor" :ad="t.ad" @bagli="sifreBagli" />
+              <div class="dugmeler">
+                <button class="dugme ana" :disabled="suruyor || !t.ad">{{ suruyor ? 'Bakılıyor' : 'Eşitlemeyi aç' }}</button><Dugme
+                  tur="sade"
+                  @click="kodAl"
+                  >Bana kod üret</Dugme
+                >
+              </div>
+            </form></template
           >
         </section>
         <section class="kutu">
@@ -150,56 +150,15 @@ const sil = () =>
       <template v-else-if="bolum === 'gorunum'">
         <section class="kutu">
           <h2>Renk</h2>
-          <div class="paletler">
-            <button
-              v-for="(a, k) in PALET"
-              :key="k"
-              type="button"
-              :class="{ dark: koyu }"
-              :aria-pressed="k === t.palet"
-              @click="s.tercih({ palet: k })"
-            >
-              <span :data-palette="k"><i /><i /><i /></span>{{ a }}
-            </button>
-          </div>
+          <GorunumSec bolum="renk" />
         </section>
         <section class="kutu">
-          <h2>Yüzey</h2>
-          <Secenekler
-            ad="Yüzey"
-            :secenekler="[
-              ['cam', 'Cam'],
-              ['sade', 'Sade'],
-              ['yumusak', 'Yumuşak'],
-              ['sert', 'Sert'],
-            ]"
-            :secili="t.yuzey"
-            @sec="s.tercih({ yuzey: $event })"
-          />
-          <h2>Açık ya da koyu</h2>
-          <Secenekler
-            ad="Açık ya da koyu"
-            :secenekler="[
-              ['sistem', 'Cihaza göre'],
-              ['acik', 'Açık'],
-              ['koyu', 'Koyu'],
-            ]"
-            :secili="t.gorunum"
-            @sec="s.tercih({ gorunum: $event })"
-          />
-          <h2>Günün vakti</h2>
-          <Secenekler
-            ad="Günün vakti"
-            :secenekler="[
-              ['oto', 'Saate göre'],
-              ['sabah', 'Sabah'],
-              ['ogle', 'Gündüz'],
-              ['aksam', 'Akşam'],
-              ['gece', 'Gece'],
-            ]"
-            :secili="t.vakit"
-            @sec="s.tercih({ vakit: $event })"
-          />
+          <h2>Arka plan</h2>
+          <GorunumSec bolum="duvar" />
+        </section>
+        <section class="kutu">
+          <h2>Yazı</h2>
+          <GorunumSec bolum="yazi" />
         </section>
       </template>
       <section v-else-if="bolum === 'davranis'" class="kutu">
@@ -215,6 +174,10 @@ const sil = () =>
           metin="Temrin sekmesini kapatırken tarayıcı onay ister. Metnini tarayıcı belirler."
           @degis="s.tercih({ kapanistaSor: !t.kapanistaSor })"
         />
+        <div class="satir-ayar">
+          <span><b>Kurulum</b><small>Adını, görünümünü ve çalışma biçimini baştan seç. Kayıtların silinmez.</small></span
+          ><Dugme @click="kurulumuAc">Yeniden aç</Dugme>
+        </div>
       </section>
       <template v-else-if="bolum === 'veri'">
         <section class="kutu">

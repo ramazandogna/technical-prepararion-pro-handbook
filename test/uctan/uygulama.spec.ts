@@ -23,15 +23,28 @@ const test = temel.extend<{ temiz: void }>({
 const hazir = (page: Page) => page.waitForFunction(() => document.querySelector('.os.hazir') && !document.querySelector('.perde'))
 const pencere = (page: Page) => page.locator('.pencere:not(.pencere-leave-active)')
 
-async function kur(page: Page, yol = 'Full stack') {
+const adim = (page: Page, baslik: string) => expect(page.getByRole('heading', { name: baslik, level: 1 })).toBeVisible()
+async function devam(page: Page, sonraki: string) {
+  await page.getByRole('button', { name: 'Devam', exact: true }).click()
+  await adim(page, sonraki)
+}
+async function adGir(page: Page) {
   await page.goto('./')
   await hazir(page)
-  await page.getByRole('button', { name: 'Kuruluma başla' }).click()
+  await page.getByRole('button', { name: 'Başlayalım' }).click()
   await page.getByLabel('Adın').fill('Ada')
-  await page.getByRole('button', { name: 'Devam', exact: true }).click()
-  await page.locator('.kurulum .yollar button').filter({ hasText: yol }).first().click()
+}
+async function kur(page: Page, bicim = /^Full stack \d/) {
+  await adGir(page)
+  await devam(page, 'Merhaba, Ada')
+  await page.getByRole('button', { name: 'Hazırlayalım' }).click()
+  await adim(page, 'Rengini seç')
+  await devam(page, 'Arka planını seç')
+  await devam(page, 'Nasıl okumak istersin?')
+  await devam(page, 'Nasıl çalışmak istersin?')
+  await page.getByRole('button', { name: bicim }).click()
   await page.getByRole('button', { name: 'Masamı aç' }).click()
-  await expect(page.locator('.selam')).toContainText('Ada')
+  await expect(page.locator('.kurulum')).toHaveCount(0)
 }
 
 test('kurulumdan mühre kadar bütün akış çalışır ve kayıt kalıcıdır', async ({ page }) => {
@@ -136,7 +149,7 @@ test('çizim kalemle çizilir ve sayfa yenilenince durur', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Çizimi sil' })).toBeEnabled()
 })
 
-test('eşitleme kodu iki cihazı birleştirir, sunucuya yalnızca şifreli metin gider', async ({ page, browser }, bilgi) => {
+test('ad ve şifre iki cihazı birleştirir, sunucuya yalnızca şifreli metin gider', async ({ page, browser }, bilgi) => {
   const depo = new Map<string, string>()
   const sahte = (p: Page) =>
     p.route('https://textdb.dev/**', async (r) => {
@@ -146,23 +159,29 @@ test('eşitleme kodu iki cihazı birleştirir, sunucuya yalnızca şifreli metin
     })
   await sahte(page)
   await kur(page)
+  // Şifresiz kurulan cihaz hiçbir yere bir şey göndermez
+  expect(depo.size).toBe(0)
   await page.goto('./ayarlar/kimlik')
   await hazir(page)
-  await page.getByRole('button', { name: 'Kod al' }).click()
-  const kod = await page.locator('.kod-satiri code').innerText()
-  expect(kod).toMatch(/^ADA-/)
+  const ac = page.getByRole('button', { name: 'Eşitlemeyi aç' })
+  await page.getByLabel('Şifre', { exact: true }).fill('kisa1')
+  await ac.click()
+  await expect(page.locator('#sifre-not')).toHaveText('En az 8 karakter olmalı.')
+  await page.getByLabel('Şifre', { exact: true }).fill('mavi-deniz-42')
+  await ac.click()
   await expect(page.locator('dd[role=status]')).toContainText('Eşitlendi', { timeout: 10_000 })
   expect([...depo.values()].join()).not.toContain('Ada')
 
   const ikinci = await (await browser.newContext({ ...bilgi.project.use })).newPage()
   await sahte(ikinci)
-  await ikinci.goto('./')
-  await hazir(ikinci)
-  await ikinci.getByRole('button', { name: 'Kuruluma başla' }).click()
-  await ikinci.getByRole('button', { name: 'Eşitleme kodum var' }).click()
-  await ikinci.getByLabel('Eşitleme kodu').fill(kod)
-  await ikinci.getByRole('button', { name: 'Bağlan' }).click()
-  await expect(ikinci.locator('.selam')).toContainText('Ada', { timeout: 10_000 })
+  await adGir(ikinci)
+  await ikinci.getByRole('button', { name: /^Bütün cihazlarımda/ }).click()
+  await ikinci.getByLabel('Şifre', { exact: true }).fill('mavi-deniz-42')
+  await ikinci.getByRole('button', { name: 'Devam', exact: true }).click()
+  await ikinci.getByRole('button', { name: 'Evet, benim' }).click({ timeout: 10_000 })
+  await adim(ikinci, 'Yeniden hoş geldin, Ada')
+  await ikinci.getByRole('button', { name: 'Masamı aç' }).click()
+  await expect(ikinci.locator('.kart-yol')).toContainText('Full stack')
   await ikinci.context().close()
 })
 
@@ -186,4 +205,64 @@ test('hazır sayfa JavaScript olmadan da okunur', async ({ browser, baseURL }, b
   await bag.click()
   await expect(p.locator('h1')).toBeVisible()
   await b.close()
+})
+
+test('yol seçmeden, Kitaplık’tan kurulan listeyle çalışılır', async ({ page }) => {
+  await kur(page, /^Kendim seçerim/)
+  await expect(page).toHaveURL(/\/kitaplik/)
+  await page
+    .getByRole('button', { name: /^Listeye ekle/ })
+    .nth(2)
+    .click()
+  await page
+    .getByRole('button', { name: /^Listeye ekle/ })
+    .nth(4)
+    .click()
+  await page.locator('.dock [data-id=masa]').click()
+  await expect(page.locator('.kart-yol')).toContainText('0 / 2 soru')
+  await page.getByRole('button', { name: 'Başla', exact: true }).click()
+  await expect(page.locator('.iz')).toContainText('Listem')
+  await page.locator('.dock [data-id=yol]').click()
+  await expect(page.locator('.satirlar li')).toHaveCount(2)
+  await page
+    .getByRole('button', { name: /^Listeden çıkar/ })
+    .first()
+    .click()
+  await expect(page.locator('.satirlar li')).toHaveCount(1)
+  // Hazır yola geçmek listeyi silmez
+  const kartlar = page.locator('.yollar button')
+  await kartlar.nth(3).click()
+  await page.getByRole('button', { name: 'Bu yolla devam et' }).first().click()
+  await expect(kartlar.nth(3)).toContainText('Bu yoldasın')
+  await expect(kartlar.first()).toContainText('1 soru')
+})
+
+test('kurulumda seçilen görünüm anında uygulanır ve kalır', async ({ page }) => {
+  const kok = page.locator('html')
+  await page.route('https://textdb.dev/**', (r) =>
+    r.fulfill({ status: 200, contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: '' }),
+  )
+  await adGir(page)
+  // İlk kez şifre belirleyen de aynı akışta sürer
+  await page.getByRole('button', { name: /^Bütün cihazlarımda/ }).click()
+  await page.getByRole('button', { name: 'Güçlü bir şifre öner' }).click()
+  await devam(page, 'Merhaba, Ada')
+  await page.getByRole('button', { name: 'Hazırlayalım' }).click()
+  await page.getByRole('button', { name: 'Sakura' }).click()
+  await page.getByRole('button', { name: 'Koyu', exact: true }).click()
+  await expect(kok).toHaveAttribute('data-palette', 'sakura')
+  await devam(page, 'Arka planını seç')
+  await page.getByRole('button', { name: 'Deniz' }).click()
+  await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
+  await devam(page, 'Nasıl okumak istersin?')
+  await page.getByRole('button', { name: /Source Serif/ }).click()
+  await page.getByRole('button', { name: 'Çok büyük' }).click()
+  await devam(page, 'Nasıl çalışmak istersin?')
+  await page.getByRole('button', { name: 'Masamı aç' }).click()
+  await page.reload()
+  await hazir(page)
+  await expect(kok).toHaveClass(/dark/)
+  await expect(kok).toHaveAttribute('data-yazi', 'kitap')
+  await expect(kok).toHaveAttribute('data-boy', 'cokbuyuk')
+  await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
 })

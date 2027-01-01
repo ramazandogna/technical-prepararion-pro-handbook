@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { openDB } from 'idb'
 import { describe, expect, it, vi } from 'vitest'
-import { indir, kodUret, yukle } from '@/alan/esitleme'
+import { indir, kodUret, sifredenKod, sifreSorunu, yukle } from '@/alan/esitleme'
 import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
 import { adGecerli, adSuz, birlestir, bosKayit, kayitOku, type Kayit } from '@/alan/kayit'
 import { renklendir, tamamla } from '@/alan/kod'
@@ -67,6 +67,17 @@ describe('kayıt', () => {
     expect(birlestir(a, b)).toEqual(birlestir(b, a))
     expect(birlestir(a, b)).toMatchObject({ notlar: { [q]: { h: 'yeni' } }, tercih: { ad: 'Ali' }, muhurler: { [`${q}@1`]: { sil: 9 } } })
     expect(birlestir(a, a)).toEqual(a)
+  })
+  it('listeden çıkarılan soru öbür cihazdan geri gelmez', () => {
+    const a = kur((k) => (k.liste[q] = { var: true, z: 1 }))
+    const b = kur((k) => (k.liste[q] = { var: false, z: 2 }))
+    expect(birlestir(a, b).liste[q]?.var).toBe(false)
+    expect(birlestir(b, a)).toEqual(birlestir(a, b))
+  })
+  it('bu sürümden önceki kaydı eksik alanları tamamlayarak okur', () => {
+    const k = kayitOku({ v: 1, tercih: { ad: 'Ali', aktif: 'fe', z: 1 } })!
+    expect(k.liste).toEqual({})
+    expect(k.tercih).toMatchObject({ ad: 'Ali', aktif: 'fe', serbest: false, duvar: 'dag', yazi: 'sistem', boy: 'normal' })
   })
   it('bozuk ve kötü niyetli veriyi ayıklar', () => {
     expect(kayitOku(null)).toBeNull()
@@ -160,6 +171,14 @@ describe('eski uygulamadan taşıma', () => {
 })
 
 describe('eşitleme', () => {
+  it('şifre kuralı', () => {
+    for (const s of ['kisa1', 'hepsiharf', '12345678', 'aaaaaaa1', 'ramazan123']) expect(sifreSorunu('Ramazan', s)).not.toBe('')
+    for (const s of ['mavi-deniz-42', 'AB2C-9XKM-P3QR']) expect(sifreSorunu('Ramazan', s)).toBe('')
+  })
+  it('ad büyük küçük yazılsa da aynı kod çıkar, şifrede ayrım sürer', () => {
+    expect(sifredenKod('ali', 'Mavi-42x')).toBe(sifredenKod('Ali', ' Mavi-42x '))
+    expect(sifredenKod('ali', 'Mavi-42x')).not.toBe(sifredenKod('ali', 'mavi-42x'))
+  })
   it('şifreli gider, aynı kodla geri gelir, yanlış kod boş döner', async () => {
     const depo = new Map<string, string>()
     vi.stubGlobal('fetch', async (u: string, o?: RequestInit) => {

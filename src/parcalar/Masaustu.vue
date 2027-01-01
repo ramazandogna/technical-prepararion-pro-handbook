@@ -5,21 +5,25 @@ import { KONU, soru, ZORLUK } from '@/alan/sorular'
 import { duzMetin } from '@/alan/temizle'
 import { durakAdi } from '@/alan/yollar'
 import { SELAM } from '@/alan/zaman'
-import { devamEt, devamYolu, git, yolAdi } from '@/durum/komutlar'
+import { devamEt, devamYolu, git, rastgele, yolAdi } from '@/durum/komutlar'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { konum } from '@/durum/os'
+import Dugme from './Dugme.vue'
 import OynatDugmesi from './OynatDugmesi.vue'
 import SeriKart from './SeriKart.vue'
 import Svg from './Svg.vue'
 
 const s = useKayit()
 const { vakit } = useGorunum()
-const q = computed(() => (s.aktifSirada ? soru(devamYolu().replace('/soru/', '')) : undefined))
+const serbest = computed(() => s.k.tercih.serbest)
+const q = computed(() => soru(devamYolu().split('/soru/')[1] ?? ''))
 const no = computed(() => s.aktif?.duraklar.findIndex((d) => d.ids.includes(q.value?.id ?? '')) ?? -1)
 const durak = computed(() => s.aktif?.duraklar[no.value])
+/** İlerleme çizgisi: yolda durak durak, listede soru soru */
+const parcalar = computed(() => (serbest.value ? s.liste.map((i) => [i]) : (s.aktif?.duraklar.map((d) => d.ids) ?? [])))
 const yuzde = computed(() => (s.aktif ? s.yuzde(s.aktif) : 0))
-const basladi = computed(() => !!s.aktif && (s.biten(s.aktif) > 0 || (konum.soru === q.value?.id && (konum.ipucu > 0 || konum.acik))))
+const basladi = computed(() => (!!s.aktif && s.biten(s.aktif) > 0) || (konum.soru === q.value?.id && (konum.ipucu > 0 || konum.acik)))
 const sonNot = computed(() => {
   const [id, n] =
     Object.entries(s.k.notlar)
@@ -31,7 +35,7 @@ const sonNot = computed(() => {
 <template>
   <div class="masa">
     <header>
-      <p class="selam">
+      <p class="selam" :style="{ '--n': s.k.tercih.ad.length }">
         {{ SELAM[vakit]
         }}<template v-if="s.k.tercih.ad"
           >, <span class="isim">{{ s.k.tercih.ad }}</span></template
@@ -42,11 +46,28 @@ const sonNot = computed(() => {
         <p class="alt">{{ yolAdi() }}, %{{ yuzde }} tamam.</p>
         <OynatDugmesi :yuzde="yuzde" @click="devamEt">Yola dön</OynatDugmesi></template
       >
-      <template v-else-if="q && durak">
+      <template v-else-if="q">
         <h1>{{ q.baslik }}</h1>
-        <p class="alt">{{ durakAdi(durak) }}, {{ durak.ids.indexOf(q.id) + 1 }}. adım. {{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dakika.</p>
-        <OynatDugmesi :yuzde="yuzde" @click="devamEt">{{ basladi ? 'Devam et' : 'Başla' }}</OynatDugmesi>
+        <p class="alt">
+          {{ durak ? `${durakAdi(durak)}, ${durak.ids.indexOf(q.id) + 1}. ${serbest ? 'soru' : 'adım'}` : KONU[q.konu] }}.
+          {{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dakika.
+        </p>
+        <div class="dugmeler">
+          <OynatDugmesi :yuzde="yuzde" @click="devamEt">{{ basladi ? 'Devam et' : 'Başla' }}</OynatDugmesi><Dugme
+            simge="kitap"
+            @click="git('/kitaplik')"
+            >{{ serbest ? 'Başka soru seç' : 'Kendim seçeyim' }}</Dugme
+          >
+        </div>
       </template>
+      <template v-else-if="serbest"
+        ><h1>{{ s.aktif ? 'Listendeki sorular bitti' : 'Bugün ne çalışmak istersin?' }}</h1>
+        <p class="alt">İstediğin soruyu aç ya da artıyla listene ekle.</p>
+        <div class="dugmeler">
+          <OynatDugmesi :yuzde="yuzde" @click="git('/kitaplik')">Soru seç</OynatDugmesi
+          ><Dugme simge="zar" @click="rastgele">Rastgele bir soru</Dugme>
+        </div></template
+      >
       <template v-else-if="s.aktif"
         ><h1>Yol bitti</h1>
         <p class="alt">Bütün duraklar mühürlü.</p>
@@ -61,16 +82,18 @@ const sonNot = computed(() => {
         >
         <span class="hat"
           ><i
-            v-for="(d, i) in s.aktif.duraklar"
+            v-for="(ids, i) in parcalar"
             :key="i"
-            :class="{ simdi: i === no }"
-            :style="{ '--o': `${(d.ids.filter((x) => s.bittiMi(s.aktif!, x)).length / d.ids.length) * 100}%` }"
+            :class="{ simdi: ids.includes(q?.id ?? '') }"
+            :style="{ '--o': `${(ids.filter((x) => s.bittiMi(s.aktif!, x)).length / ids.length) * 100}%` }"
         /></span>
         <small
-          >{{ s.biten(s.aktif) }} / {{ s.adimlar(s.aktif).length }} adım<template v-if="s.aktif.duraklar[no + 1]"
-            >, sonra {{ KONU[s.aktif.duraklar[no + 1]!.konu] }}</template
-          ></small
+          >{{ s.biten(s.aktif) }} / {{ s.adimlar(s.aktif).length }} {{ serbest ? 'soru' : 'adım'
+          }}<template v-if="s.aktif.duraklar[no + 1]">, sonra {{ KONU[s.aktif.duraklar[no + 1]!.konu] }}</template></small
         >
+      </button>
+      <button v-else type="button" class="kart kart-yol" @click="git('/yollar')">
+        <b>Kendi listem</b><span>Henüz boş. Kitaplık’tan ekledikçe burada ilerlemeni görürsün.</span>
       </button>
       <section class="kart"><SeriKart /></section>
       <button type="button" class="kart" @click="git('/gecmis')">

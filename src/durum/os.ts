@@ -64,7 +64,7 @@ export const os = reactive({
   kapali: false,
   tamEkran: false,
   arama: false,
-  tanitim: false,
+  kurulum: false,
   menu: null as string | null,
   kucultulen: null as UygulamaId | null,
   bildirim: null as Bildirim | null,

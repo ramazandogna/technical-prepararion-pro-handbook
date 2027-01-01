@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GRADYAN, isaret } from '@/alan/simgeler'
 import { icerikAl, soru } from '@/alan/sorular'
@@ -20,7 +20,11 @@ const s = useKayit()
 const rota = useRoute()
 const yon = useRouter()
 const uyg = computed(() => rota.meta.uygulama ?? 'masa')
-const kurulsun = computed(() => uyg.value === 'masa' && (!s.k.tercih.ad || !s.k.tercih.aktif))
+const kurulsun = computed(() => uyg.value === 'masa' && os.kurulum)
+// Soru bağlantıları kurulumsuz okunur, kurulum masaüstüne gelince başlar
+watch([() => os.hazir, uyg, () => s.kurulu], ([hazir, u, kurulu]) => {
+  if (hazir && u === 'masa' && !kurulu) os.kurulum = true
+})
 const perde = ref(true)
 
 /** Pencere dock simgesinden büyür, oraya küçülür. Masaüstü hep arkada durur. */
@@ -40,7 +44,7 @@ async function ac() {
   const sade = matchMedia('(prefers-reduced-motion: reduce)').matches
   const [tasinan] = await Promise.all([s.ac(), yon.isReady(), bekle(sade ? 150 : 1100)])
   // Masaüstünden girildiyse son açık pencere geri gelir
-  if (rota.path === '/' && s.k.tercih.aktif && sonEkran !== '/') await yon.replace(sonEkran)
+  if (rota.path === '/' && s.kurulu && sonEkran !== '/') await yon.replace(sonEkran)
   const q = soru(String(rota.params.id ?? ''))
   if (q) await Promise.race([icerikAl(q.id).catch(() => null), bekle(2500)])
   os.hazir = true
@@ -76,7 +80,7 @@ onMounted(() => {
     true,
   )
   addEventListener('beforeunload', (e) => {
-    if (s.k.tercih.kapanistaSor && s.k.tercih.aktif && !os.kapali) e.preventDefault()
+    if (s.k.tercih.kapanistaSor && s.kurulu && !os.kapali) e.preventDefault()
   })
 })
 </script>
@@ -88,17 +92,17 @@ onMounted(() => {
     :data-uyg="uyg"
     :inert="!os.hazir || os.kapali"
   >
-    <Duvar />
+    <Duvar :tur="s.k.tercih.duvar" />
     <main>
-      <Masaustu v-if="!kurulsun" :class="{ arkada: uyg !== 'masa' }" :inert="uyg !== 'masa' || os.tanitim" />
+      <Masaustu v-if="!kurulsun" :class="{ arkada: uyg !== 'masa' }" :inert="uyg !== 'masa'" />
       <div class="pencereler">
         <RouterView v-slot="{ Component }">
           <Transition name="pencere" mode="out-in" appear @before-enter="kaynak($event)" @before-leave="kaynak($event, true)">
             <Pencere v-if="uyg !== 'masa'" :id="uyg" :key="uyg" :data-uyg="uyg"><component :is="Component" /></Pencere>
           </Transition>
         </RouterView>
-        <Transition name="pencere"><Kurulum v-if="kurulsun || os.tanitim" :yalniz-tanitim="!kurulsun" /></Transition>
       </div>
+      <Transition name="kurulum"><Kurulum v-if="kurulsun && os.hazir" /></Transition>
     </main>
     <MenuCubugu /><Dock />
     <Transition name="bildirim"

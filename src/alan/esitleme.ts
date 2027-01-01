@@ -26,11 +26,23 @@ const coz64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 export const EN_AZ_KOD = 6
 const HARF = 'ABCDEFGHJKMNPQRSTVWXYZ23456789'
-/** AD-XXXX-XXXX-XXXX. Rastgele kısım 58 bit, ad yalnızca tanımak için. */
-export function kodUret(ad: string): string {
+/** XXXX-XXXX-XXXX, 58 bit */
+export function sifreUret(): string {
   let r = ''
   while (r.length < 12) for (const x of crypto.getRandomValues(new Uint8Array(24))) if (x < 240 && r.length < 12) r += HARF[x % HARF.length]
-  return [ad.toLocaleUpperCase('tr'), r.slice(0, 4), r.slice(4, 8), r.slice(8)].join('-')
+  return [r.slice(0, 4), r.slice(4, 8), r.slice(8)].join('-')
+}
+/** Ad ile şifre tek bir eşitleme koduna döner. Aynı ikili her cihazda aynı kopyayı açar. */
+export const sifredenKod = (ad: string, sifre: string) => `${ad.normalize('NFC').toLocaleUpperCase('tr')}-${sifre.normalize('NFC').trim()}`
+export const kodUret = (ad: string) => sifredenKod(ad, sifreUret())
+/** Şifre hem adres hem anahtar olduğu için kolay tahmin edilen kabul edilmez. Sorun yoksa boş döner. */
+export function sifreSorunu(ad: string, sifre: string): string {
+  const s = sifre.trim()
+  if (s.length < 8) return 'En az 8 karakter olmalı.'
+  if (!/\p{L}/u.test(s) || !/\d/.test(s)) return 'Hem harf hem sayı içermeli.'
+  if (new Set(s).size < 5) return 'Aynı karakterleri çok tekrarlama.'
+  if (ad.length > 2 && s.toLocaleLowerCase('tr').includes(ad.toLocaleLowerCase('tr'))) return 'Adını içermesin.'
+  return ''
 }
 export const kodDuzelt = (k: string) => k.trim()
 

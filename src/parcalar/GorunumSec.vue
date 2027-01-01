@@ -1,0 +1,68 @@
+<script setup lang="ts">
+/** Görünüm seçimleri. Her dokunuş anında bütün ekrana uygulanır, ayrıca kaydetmek gerekmez. */
+import { BOY, ciftler, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YAZI_NOT, YUZEY } from '@/alan/secenekler'
+import { useGorunum } from '@/durum/gorunum'
+import { useKayit } from '@/durum/kayit'
+import Duvar from './Duvar.vue'
+import Secenekler from './Secenekler.vue'
+defineProps<{ bolum: 'renk' | 'duvar' | 'yazi' }>()
+const s = useKayit()
+const { koyu } = useGorunum()
+</script>
+<template>
+  <div class="gorunum-sec">
+    <template v-if="bolum === 'renk'">
+      <div class="paletler" role="group" aria-label="Renk">
+        <button
+          v-for="[k, a] in ciftler(PALET)"
+          :key="k"
+          type="button"
+          :class="{ dark: koyu }"
+          :aria-pressed="k === s.k.tercih.palet"
+          @click="s.tercih({ palet: k })"
+        >
+          <span :data-palette="k"><i /><i /><i /></span>{{ a }}
+        </button>
+      </div>
+      <h2>Açık ya da koyu</h2>
+      <Secenekler ad="Açık ya da koyu" :secenekler="ciftler(GORUNUM)" :secili="s.k.tercih.gorunum" @sec="s.tercih({ gorunum: $event })" />
+      <h2>Pencerelerin yüzeyi</h2>
+      <Secenekler ad="Yüzey" :secenekler="ciftler(YUZEY)" :secili="s.k.tercih.yuzey" @sec="s.tercih({ yuzey: $event })" />
+    </template>
+    <template v-else-if="bolum === 'duvar'">
+      <div class="duvarlar" role="group" aria-label="Arka plan">
+        <button
+          v-for="[k, a] in ciftler(DUVAR)"
+          :key="k"
+          type="button"
+          :aria-pressed="k === s.k.tercih.duvar"
+          @click="s.tercih({ duvar: k })"
+        >
+          <span><Duvar :tur="k" /></span>{{ a }}
+        </button>
+      </div>
+      <h2>Günün vakti</h2>
+      <Secenekler ad="Günün vakti" :secenekler="ciftler(VAKIT)" :secili="s.k.tercih.vakit" @sec="s.tercih({ vakit: $event })" />
+    </template>
+    <template v-else>
+      <div class="yazilar" role="group" aria-label="Yazı tipi">
+        <button
+          v-for="[k, a] in ciftler(YAZI)"
+          :key="k"
+          type="button"
+          :data-yazi="k"
+          :aria-pressed="k === s.k.tercih.yazi"
+          @click="s.tercih({ yazi: k })"
+        >
+          <b aria-hidden="true">Ağ</b
+          ><span
+            >{{ a }}<small>{{ YAZI_NOT[k] }}</small></span
+          >
+        </button>
+      </div>
+      <h2>Yazı boyutu</h2>
+      <Secenekler ad="Yazı boyutu" :secenekler="ciftler(BOY)" :secili="s.k.tercih.boy" @sec="s.tercih({ boy: $event })" />
+      <p class="ornek">Event loop önce <mark data-renk="warning">mikro görevleri</mark> bitirir, sonra sıradaki makro göreve geçer.</p>
+    </template>
+  </div>
+</template>

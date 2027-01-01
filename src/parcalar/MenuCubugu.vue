@@ -6,7 +6,7 @@ import { UYGULAMALAR, uygulama } from '@/alan/uygulamalar'
 import { AY_KISA, GUN_KISA, saat } from '@/alan/zaman'
 import { simdi, useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
-import { devamEt, duraklat, git, kapat, teknikKapat } from '@/durum/komutlar'
+import { devamEt, duraklat, git, kapat, kurulumuAc, listeyleCalis, teknikKapat } from '@/durum/komutlar'
 import { os } from '@/durum/os'
 import SeriKart from './SeriKart.vue'
 import Simge from './Simge.vue'
@@ -31,15 +31,16 @@ const MENULER = computed((): Record<string, (Oge | null)[]> => ({
     null,
     { ad: 'Ayarlar', is: () => git('/ayarlar') },
     { ad: 'Eşitleme', is: () => git('/ayarlar/kimlik') },
-    { ad: 'Temrin’i tanı', is: () => (os.tanitim = true) },
+    { ad: 'Kurulumu yeniden aç', is: kurulumuAc },
     null,
     { ad: 'Temrin’i kapat', is: kapat },
   ],
   git: UYGULAMALAR.map((u) => ({ ad: u.ad, is: () => git(u.yol), secili: u.id === id.value })),
   yol: [
     { ad: t.value.durdu ? 'Yola dön' : 'Devam et', is: devamEt },
-    { ad: 'Duraklat', is: duraklat, kapali: t.value.durdu || !t.value.aktif },
+    { ad: 'Duraklat', is: duraklat, kapali: t.value.durdu || t.value.serbest || !t.value.aktif },
     null,
+    { ad: 'Kendim seçeyim', is: listeyleCalis, secili: t.value.serbest },
     { ad: 'Yolları aç', is: () => git('/yollar') },
   ],
   gorunum: [

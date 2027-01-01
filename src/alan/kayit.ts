@@ -1,3 +1,4 @@
+import { BOY, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YUZEY } from './secenekler'
 import { temizle } from './temizle'
 import { soru } from './sorular'
 import { YOL_IDLER, type Durak, type Seviyeler, type YolId } from './yollar'
@@ -22,11 +23,16 @@ export interface Plan {
 export interface Tercih {
   ad: string
   aktif: YolId | null
+  /** yol izlemeden, sorularını kendi seçerek çalışıyor */
+  serbest: boolean
   durdu: boolean
-  palet: string
-  yuzey: 'cam' | 'sade' | 'yumusak' | 'sert'
-  gorunum: 'sistem' | 'acik' | 'koyu'
-  vakit: 'oto' | 'sabah' | 'ogle' | 'aksam' | 'gece'
+  palet: keyof typeof PALET
+  yuzey: keyof typeof YUZEY
+  gorunum: keyof typeof GORUNUM
+  vakit: keyof typeof VAKIT
+  duvar: keyof typeof DUVAR
+  yazi: keyof typeof YAZI
+  boy: keyof typeof BOY
   teknik: boolean
   kapanistaSor: boolean
   z: number
@@ -37,6 +43,8 @@ export interface Kayit {
   notlar: Record<string, { h: string; z: number }>
   kodlar: Record<string, { d: string; k: Record<string, string>; z: number }>
   planlar: Partial<Record<YolId, Plan>>
+  /** Kitaplıktan seçilen sorular. Çıkarılan soru iz bırakır ki öbür cihazdan geri gelmesin. */
+  liste: Record<string, { var: boolean; z: number }>
   tercih: Tercih
 }
 
@@ -46,14 +54,19 @@ export const bosKayit = (): Kayit => ({
   notlar: {},
   kodlar: {},
   planlar: {},
+  liste: {},
   tercih: {
     ad: '',
     aktif: null,
+    serbest: false,
     durdu: false,
     palet: 'rei',
     yuzey: 'cam',
     gorunum: 'sistem',
     vakit: 'oto',
+    duvar: 'dag',
+    yazi: 'sistem',
+    boy: 'normal',
     teknik: true,
     kapanistaSor: true,
     z: 0,
@@ -81,13 +94,14 @@ export function birlestir(a: Kayit, b: Kayit): Kayit {
     notlar: yeniOlan(a.notlar, b.notlar),
     kodlar: yeniOlan(a.kodlar, b.kodlar),
     planlar: yeniOlan(a.planlar as Record<string, Plan>, b.planlar as Record<string, Plan>),
+    liste: yeniOlan(a.liste, b.liste),
     tercih: b.tercih.z > a.tercih.z ? b.tercih : a.tercih,
   }
 }
 
 const nesne = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 const sayi = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
-const secenek = <T extends string>(x: unknown, s: readonly T[], y: T) => (s.includes(x as T) ? (x as T) : y)
+const secenek = <T extends string>(x: unknown, s: Record<T, string>, y: T) => (typeof x === 'string' && Object.hasOwn(s, x) ? (x as T) : y)
 
 export const adGecerli = (ad: string) => /^[\p{L}\p{N}]{1,15}$/u.test(ad)
 export const adSuz = (ad: string) =>
@@ -127,17 +141,23 @@ export function kayitOku(x: unknown): Kayit | null {
       })
       if (duraklar.length) k.planlar[y] = { sev: p.sev as Seviyeler, duraklar, bas: p.bas, z: p.z }
     }
+  if (nesne(x.liste))
+    for (const [id, n] of Object.entries(x.liste)) if (soru(id) && nesne(n) && sayi(n.z)) k.liste[id] = { var: n.var === true, z: n.z }
   if (nesne(x.tercih)) {
     const t = x.tercih
     const e = k.tercih
     k.tercih = {
       ad: typeof t.ad === 'string' && adGecerli(t.ad) ? t.ad : '',
       aktif: YOL_IDLER.includes(t.aktif as YolId) ? (t.aktif as YolId) : null,
+      serbest: t.serbest === true,
       durdu: t.durdu === true,
-      palet: typeof t.palet === 'string' && /^[a-z-]{1,20}$/.test(t.palet) ? t.palet : e.palet,
-      yuzey: secenek(t.yuzey, ['cam', 'sade', 'yumusak', 'sert'], e.yuzey),
-      gorunum: secenek(t.gorunum, ['sistem', 'acik', 'koyu'], e.gorunum),
-      vakit: secenek(t.vakit, ['oto', 'sabah', 'ogle', 'aksam', 'gece'], e.vakit),
+      palet: secenek(t.palet, PALET, e.palet),
+      yuzey: secenek(t.yuzey, YUZEY, e.yuzey),
+      gorunum: secenek(t.gorunum, GORUNUM, e.gorunum),
+      vakit: secenek(t.vakit, VAKIT, e.vakit),
+      duvar: secenek(t.duvar, DUVAR, e.duvar),
+      yazi: secenek(t.yazi, YAZI, e.yazi),
+      boy: secenek(t.boy, BOY, e.boy),
       teknik: t.teknik !== false,
       kapanistaSor: t.kapanistaSor !== false,
       z: sayi(t.z) ? t.z : 0,

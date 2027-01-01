@@ -7,9 +7,9 @@ Teknik mülakata yazarak çalıştıran, işletim sistemi gibi davranan ücretsi
 **Aç:** https://ramazandogna.github.io/technical-prepararion-pro-handbook/
 
 - 26 konuda 561 soru, her birinde ipuçları ve açıklamalı cevap
-- Düzenlenebilir beş hazır yol
-- Üyelik yok. Kayıtların tarayıcında durur, istersen bir kodla cihazların arasında şifreli taşınır
-- On renk paleti, dört yüzey, günün vaktine göre değişen masaüstü
+- Düzenlenebilir beş hazır yol ya da sorularını kendin seçtiğin liste
+- Üyelik yok. Kayıtların tarayıcında durur, istersen bir şifre belirler, bütün cihazlarında şifreli olarak sürdürürsün
+- On renk paleti, dört yazı tipi, günün vaktine göre ışığı değişen beş arka plan
 
 ## Çalıştırma
 

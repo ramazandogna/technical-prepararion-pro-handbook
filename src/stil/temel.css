@@ -16,11 +16,14 @@
   --dolgu-koyu: color-mix(in srgb, var(--yazi) 11%, transparent);
 
   /* Dört yazı boyutu. Başka boyut kullanılmaz. */
-  --f1: 13px;
-  --f2: 15px;
-  --f3: 22px;
-  --f4: 42px;
-  --okuma: 16px;
+  --f1: calc(13px * var(--olcek));
+  --f2: calc(15px * var(--olcek));
+  --f3: calc(22px * var(--olcek));
+  --f4: calc(42px * var(--olcek));
+  /* Karşılama: masaüstünün en büyük yazısı */
+  --f5: calc(clamp(52px, 5.4vw, 80px) * var(--olcek));
+  --olcek: 1;
+  --okuma: calc(16px * var(--olcek));
   --sistem: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
   --tek: ui-monospace, 'SF Mono', 'JetBrains Mono Variable', Menlo, monospace;
 
@@ -43,11 +46,36 @@
     95deg,
     var(--vurgu),
     color-mix(in srgb, var(--olumsuz) 82%, var(--vurgu)) 34%,
-    color-mix(in srgb, var(--uyari) 62%, var(--yazi)) 64%,
+    color-mix(in srgb, color-mix(in srgb, var(--uyari) 62%, var(--olumsuz)) 84%, var(--yazi)) 64%,
     var(--vurgu)
   );
   --golge: color-mix(in srgb, var(--dag) 55%, #00060a);
   --cam: color-mix(in srgb, color-mix(in srgb, var(--yuz) 90%, var(--isik)) 66%, transparent);
+}
+/* Yazı seçimi. Kurulumdaki düğmeler de kendi yazılarını bu kurallardan alır. */
+[data-yazi] {
+  font-family: var(--sistem);
+}
+[data-yazi='sistem'] {
+  --sistem: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+}
+[data-yazi='inter'] {
+  --sistem: 'Inter Variable', system-ui, sans-serif;
+}
+[data-yazi='okunakli'] {
+  --sistem: 'Atkinson Hyperlegible Next Variable', 'Inter Variable', system-ui, sans-serif;
+}
+[data-yazi='kitap'] {
+  --sistem: 'Source Serif 4 Variable', Georgia, serif;
+}
+[data-boy='kucuk'] {
+  --olcek: 0.92;
+}
+[data-boy='buyuk'] {
+  --olcek: 1.1;
+}
+[data-boy='cokbuyuk'] {
+  --olcek: 1.22;
 }
 :root.dark {
   --muhur: #f0766b;
@@ -101,15 +129,17 @@
 }
 @media (max-width: 860px) {
   :root {
-    --f1: 14px;
-    --f2: 16px;
-    --okuma: 17px;
-    --f4: 33px;
+    --f1: calc(14px * var(--olcek));
+    --f2: calc(16px * var(--olcek));
+    --okuma: calc(17px * var(--olcek));
+    --f4: calc(33px * var(--olcek));
+    --f5: calc(clamp(40px, 11.5vw, 56px) * var(--olcek));
   }
 }
 @media (max-height: 760px) and (min-width: 861px) {
   :root {
-    --f4: 34px;
+    --f4: calc(34px * var(--olcek));
+    --f5: calc(52px * var(--olcek));
   }
 }
 
@@ -319,7 +349,7 @@ a {
   border-radius: var(--hap);
   background: var(--vurgu);
   color: var(--vurgu-ustu);
-  font-size: 17px;
+  font-size: calc(17px * var(--olcek));
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;

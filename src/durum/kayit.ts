@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
-import { indir, kodDuzelt, kodUret, yukle, EN_AZ_KOD } from '@/alan/esitleme'
+import { indir, kodDuzelt, kodUret, sifredenKod, yukle, EN_AZ_KOD } from '@/alan/esitleme'
 import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
 import { birlestir, bosKayit, kayitOku, type Kayit, type Muhur, type Plan, type Tercih } from '@/alan/kayit'
 import { PUAN, soru } from '@/alan/sorular'
-import { hazirSeviyeler, yolKur, type Seviyeler, type YolId } from '@/alan/yollar'
+import { hazirSeviyeler, LISTE, yolKur, type Seviyeler, type YolId } from '@/alan/yollar'
 import { gunAnahtari, hafta, seriHesapla } from '@/alan/zaman'
 import { bildir } from './os'
 
@@ -86,7 +86,18 @@ export const useKayit = defineStore('kayit', () => {
   const biten = (p: Plan) => adimlar(p).filter((i) => bittiMi(p, i)).length
   const yuzde = (p: Plan) => Math.floor((biten(p) / adimlar(p).length) * 100)
   const sirada = (p: Plan) => adimlar(p).find((i) => !bittiMi(p, i))
-  const aktif = computed(() => (k.tercih.aktif ? plan(k.tercih.aktif) : null))
+  /** Seçilen sorular, eklenme sırasıyla. Yol gibi davranır: sıradaki soru ve yüzde buradan da hesaplanır. */
+  const liste = computed(() =>
+    Object.entries(k.liste)
+      .filter(([, n]) => n.var)
+      .sort((a, b) => a[1].z - b[1].z)
+      .map(([id]) => id),
+  )
+  const listePlani = computed<Plan | null>(() =>
+    liste.value.length ? { sev: {}, duraklar: [{ konu: LISTE, ids: liste.value }], bas: 0, z: 0 } : null,
+  )
+  const aktif = computed(() => (k.tercih.serbest ? listePlani.value : k.tercih.aktif ? plan(k.tercih.aktif) : null))
+  const kurulu = computed(() => !!k.tercih.ad && (k.tercih.serbest || !!k.tercih.aktif))
   const aktifSirada = computed(() => aktif.value && sirada(aktif.value))
   /** Soru öğrenildiyse mühür zamanı. Yürünen yoldaki soru, yol baştan başladıysa yeniden açılır. */
   function ogrenildi(id: string): number | null {
@@ -117,8 +128,10 @@ export const useKayit = defineStore('kayit', () => {
   function yolSec(y: YolId) {
     // Seçilen yol dondurulur: içerik güncellense bile adımları değişmez
     if (!k.planlar[y]) k.planlar[y] = { ...plan(y), z: Date.now() }
-    tercih({ aktif: y, durdu: false })
+    tercih({ aktif: y, serbest: false, durdu: false })
   }
+  const serbestSec = () => tercih({ serbest: true, durdu: false })
+  const listeDegistir = (id: string) => (k.liste[id] = { var: !k.liste[id]?.var, z: Date.now() })
   const bastanBaslat = (y: YolId) => (k.planlar[y] = { ...plan(y), bas: Date.now(), z: Date.now() })
 
   // ---- cihazda saklama ----
@@ -176,17 +189,25 @@ export const useKayit = defineStore('kayit', () => {
     depo.yaz(KOD, kod.value)
     await esitle()
   }
+  function bagla(c: string, uzak: Kayit | null) {
+    // Kurulum bitmeden bağlanan cihazda öbür cihazın adı, yolu ve görünümü geçerli olsun
+    if (!kurulu.value) k.tercih.z = 0
+    if (uzak) koy(birlestir(k, uzak))
+    kod.value = c
+    gonderilen = ''
+    depo.yaz(KOD, c)
+    return esitle()
+  }
+  /** Bu ad ve şifreyle daha önce kayıt açılmış mı */
+  const sifreyeBak = (ad: string, sifre: string) => indir(sifredenKod(ad, sifre), false)
+  const sifreyleBagla = (ad: string, sifre: string, uzak: Kayit | null) => bagla(sifredenKod(ad, sifre), uzak)
   /** Başka cihazın kodunu bağlar. Kopya yoksa kod yanlış demektir, sessizce yeni kopya açmaz. */
   async function kodBagla(ham: string) {
     const c = kodDuzelt(ham)
     if (c.length < EN_AZ_KOD) throw new Error(`Kod en az ${EN_AZ_KOD} karakter olmalı.`)
     const uzak = await indir(c, true)
     if (!uzak) throw new Error('Bu kodla kayıtlı bir kopya yok. Kodu kontrol et.')
-    koy(birlestir(k, uzak))
-    kod.value = c
-    gonderilen = ''
-    depo.yaz(KOD, c)
-    await esitle()
+    await bagla(c, uzak)
   }
   function kodAyir() {
     clearTimeout(esitZaman)
@@ -293,6 +314,13 @@ export const useKayit = defineStore('kayit', () => {
     sirada,
     aktif,
     aktifSirada,
+    liste,
+    listePlani,
+    listeDegistir,
+    serbestSec,
+    kurulu,
+    sifreyeBak,
+    sifreyleBagla,
     ogrenildi,
     tercih,
     muhurle,

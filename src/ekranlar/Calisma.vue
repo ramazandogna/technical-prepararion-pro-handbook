@@ -2,16 +2,17 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { muhurSvg } from '@/alan/simgeler'
-import { icerikAl, KONU, PUAN, soru, ZORLUK, type Icerik } from '@/alan/sorular'
+import { icerikAl, KONU, PUAN, soru, SORULAR, ZORLUK, type Icerik } from '@/alan/sorular'
 import { durakAdi } from '@/alan/yollar'
 import { useKayit } from '@/durum/kayit'
-import { git } from '@/durum/komutlar'
+import { git, listeyeKoy } from '@/durum/komutlar'
 import { bildir, konum, os, sor } from '@/durum/os'
 import CizimTahtasi from '@/parcalar/CizimTahtasi.vue'
 import Dugme from '@/parcalar/Dugme.vue'
 import KodEditoru from '@/parcalar/KodEditoru.vue'
 import NotEditoru from '@/parcalar/NotEditoru.vue'
 import OynatDugmesi from '@/parcalar/OynatDugmesi.vue'
+import Simge from '@/parcalar/Simge.vue'
 import Svg from '@/parcalar/Svg.vue'
 
 const s = useKayit()
@@ -27,6 +28,7 @@ let z: ReturnType<typeof setInterval> | undefined
 const muhurlu = computed(() => q.value && s.ogrenildi(q.value.id))
 const acik = computed(() => konum.acik || !!muhurlu.value)
 const durak = computed(() => s.aktif?.duraklar.find((d) => d.ids.includes(q.value?.id ?? '')))
+const listede = computed(() => !!s.k.liste[q.value?.id ?? '']?.var)
 const ikili = computed(() => konum.arac.not || konum.arac.ciz || konum.arac.kod)
 
 async function yukle() {
@@ -68,7 +70,8 @@ async function muhurle() {
   yeni.value = true
   const d = durak.value
   if (s.seri > once) os.parla++
-  if (d && d.ids.every((i) => s.bittiMi(s.aktif!, i))) bildir(`${durakAdi(d)} durağı bitti`, `Yolun %${s.yuzde(s.aktif!)} tamam.`)
+  if (d && d.ids.every((i) => s.bittiMi(s.aktif!, i)))
+    bildir(s.k.tercih.serbest ? 'Listen bitti' : `${durakAdi(d)} durağı bitti`, `%${s.yuzde(s.aktif!)} tamam.`)
   else bildir(`Mühürlendi, +${PUAN[x.zorluk]} puan`, s.seri > once ? `Seri ${s.seri} gün oldu.` : '')
   await nextTick()
   cevap.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
@@ -82,7 +85,12 @@ function sonraki() {
   const l = p ? s.adimlar(p) : []
   const i = l.indexOf(q.value!.id)
   const n = [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find((x) => !s.bittiMi(p!, x))
-  git(n ? `/soru/${n}` : '/')
+  if (n) return git(`/soru/${n}`)
+  // Kendi seçenin listesi yoksa ya da bittiyse aynı konudan sürer
+  const x = q.value!
+  const ayni = s.k.tercih.serbest ? SORULAR.filter((y) => y.konu === x.konu && y.id !== x.id && !s.ogrenildi(y.id)) : []
+  const yeni = ayni.find((y) => SORULAR.indexOf(y) > SORULAR.indexOf(x)) ?? ayni[0]
+  git(yeni ? `/soru/${yeni.id}` : '/')
 }
 </script>
 <template>
@@ -95,9 +103,12 @@ function sonraki() {
       ></template>
       <template v-else
         ><b>{{ KONU[q.konu] }}</b
-        ><span>{{ s.aktif ? 'Kitaplıktan açtın, yolunun dışında' : '' }}</span
+        ><span>{{ s.aktif && !s.k.tercih.serbest ? 'Kitaplıktan açtın, yolunun dışında' : '' }}</span
         ><span class="bosluk"
       /></template>
+      <button type="button" class="iz-liste" :aria-pressed="listede" @click="listeyeKoy(q.id)">
+        <Simge :ad="listede ? 'tik' : 'arti'" />{{ listede ? 'Listemde' : 'Listeme ekle' }}
+      </button>
       <span>{{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dk</span>
     </div>
     <div v-if="hata">
