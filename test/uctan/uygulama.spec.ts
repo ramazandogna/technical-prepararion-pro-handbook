@@ -292,15 +292,20 @@ test('dock: her efekt tepki verir, titremez ve imleç gidince eski haline döner
       .click()
     await page.mouse.move(k.x + 150, k.y + 30)
     await page.mouse.move(k.x + 165, k.y + 32, { steps: 4 })
-    await page.waitForTimeout(900)
     await expect(dock.locator('.uzerinde')).toHaveCount(1)
-    const bir = await hal()
-    await page.waitForTimeout(250)
-    expect(await hal(), `${ad} imleç dururken kımıldamaz`).toBe(bir)
-    if (ad !== 'Sakin') expect(bir).not.toBe(durgun)
+    // Yavaş makinede yay geç durur: süre değil, durması beklenir
+    await expect
+      .poll(
+        async () => {
+          const once = await hal()
+          await page.waitForTimeout(250)
+          return (await hal()) === once && (ad === 'Sakin' || once !== durgun)
+        },
+        { message: `${ad} tepki verir ve imleç dururken kımıldamaz` },
+      )
+      .toBe(true)
     await page.mouse.move(700, 300)
-    await page.waitForTimeout(1000)
-    expect(await hal(), `${ad} eski haline döner`).toBe(durgun)
+    await expect.poll(hal, { message: `${ad} eski haline döner` }).toBe(durgun)
   }
 })
 
@@ -327,6 +332,11 @@ test('dock: parmak kaydırılıp bırakılınca altındaki uygulama açılır', 
   await dokun('touchEnd')
   await page.waitForTimeout(300)
   await expect(page).toHaveURL(/\/notlar/)
+  // Uzun basıp bırakmak da açar
+  await dokun('touchStart', a)
+  await page.waitForTimeout(900)
+  await dokun('touchEnd')
+  await expect(page).toHaveURL(/\/soru\//)
   // Düz dokunuş çalışmayı sürdürür
   await page.locator('.os > .dock [data-id=gecmis]').tap()
   await expect(page).toHaveURL(/\/gecmis/)

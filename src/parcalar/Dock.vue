@@ -103,13 +103,12 @@ onBeforeUnmount(() => {
 
 // ---- fare, parmak, klavye ----
 const yerel = (e: PointerEvent) => e.clientX - kok.value!.getBoundingClientRect().left
-let basladi: number | null = null
-let kaydi = false
+let parmakta = false
+let birakildi = -Infinity
 function bas(e: PointerEvent) {
   clearInterval(gosteri)
   if (e.pointerType === 'mouse') return
-  basladi = e.clientX
-  kaydi = false
+  parmakta = true
   gel(yerel(e), true)
 }
 function surdur(e: PointerEvent) {
@@ -117,23 +116,21 @@ function surdur(e: PointerEvent) {
     clearInterval(gosteri)
     return gel(yerel(e), false)
   }
-  if (basladi === null) return
-  if (Math.abs(e.clientX - basladi) > 10) kaydi = true
-  gel(yerel(e), true)
+  if (parmakta) gel(yerel(e), true)
 }
-/** Parmak kaydırılıp bırakılırsa altındaki uygulama açılır, dock'tan uzaklaşıp bırakmak vazgeçmektir. */
+/** Parmak nerede kalkarsa oradaki uygulama açılır, dock'tan uzaklaşıp bırakmak vazgeçmektir. */
 function birak(e: PointerEvent) {
-  if (e.pointerType === 'mouse' || basladi === null) return
-  basladi = null
+  if (e.pointerType === 'mouse' || !parmakta) return
+  parmakta = false
+  birakildi = e.timeStamp
   const r = kok.value!.getBoundingClientRect()
   const u = uzerinde.value === null ? undefined : UYGULAMALAR[uzerinde.value]
   ayril()
-  if (kaydi && u && e.type === 'pointerup' && e.clientY > r.top - 70) ac(u.id, u.yol)
+  if (u && e.type === 'pointerup' && e.clientY > r.top - 70) ac(u.id, u.yol)
 }
 function tikla(id: UygulamaId, yol: string, e: MouseEvent) {
-  // Kaydırmanın ardından gelen tıklama ilk basılan simgeye aittir, sayılmaz
-  if (kaydi && e.detail) kaydi = false
-  else ac(id, yol)
+  // Dokunuşu birak() açar. Tıklama beklenmez, hızlı kaydırmanın ardından hiç gelmeyebilir; gelirse ikinci kez sayılmaz. Klavyede detail 0'dır.
+  if (!e.detail || e.timeStamp - birakildi > 700) ac(id, yol)
 }
 function odak(e: FocusEvent) {
   const b = e.target as HTMLElement
