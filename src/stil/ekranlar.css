@@ -924,7 +924,7 @@ dt {
   display: grid;
   align-items: center;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 7px 14px;
   border-radius: var(--k2);
   background: #10222b;
   color: #e6f0ee;
@@ -1198,6 +1198,9 @@ dt {
     flex: none;
     min-height: 44px;
     padding: 0 14px;
+  }
+  .kod-satiri code {
+    flex-basis: 100%;
   }
   .kod-satiri .dugme {
     flex: 1;

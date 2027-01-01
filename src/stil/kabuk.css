@@ -693,6 +693,7 @@ button.kart:hover {
   line-height: 1.3;
 }
 .kunye nav {
+  flex: none;
   display: flex;
   gap: 20px;
   margin-left: auto;
@@ -1152,5 +1153,16 @@ dialog::backdrop {
   .tanit {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+}
+@media (max-width: 400px) {
+  .d-ad {
+    font-size: 10px;
+  }
+  .kunye {
+    font-size: var(--f1);
+  }
+  .kunye small {
+    font-size: 12px;
   }
 }

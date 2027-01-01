@@ -247,6 +247,7 @@ a {
 /* Düğmeler: düz yüzey, hap biçimi, basınca hafifçe içeri girer */
 .dugme {
   display: inline-flex;
+  min-width: max-content;
   align-items: center;
   justify-content: center;
   gap: 8px;
