@@ -187,6 +187,23 @@ test('menü: logo ve ad tek düğme, görünüm ayarlarına götürür', async (
   await expect(page).toHaveURL(/\/ayarlar\/gorunum$/)
 })
 
+test.describe('tablet', () => {
+  test.use({ viewport: { width: 1112, height: 834 }, hasTouch: true })
+  test('yatayda kartlar dock’un üstünde kalır, düğmeler parmakla tutulacak kadar büyüktür', async ({ page }, bilgi) => {
+    test.skip(bilgi.project.name.includes('telefon'), 'tek kez yeter')
+    await kayitla(page)
+    await page.goto('./')
+    await hazir(page)
+    const dock = (await page.locator('.os > .dock').boundingBox())!
+    for (const k of await page.locator('.kartlar .kart').all()) {
+      const r = (await k.boundingBox())!
+      expect(r.y + r.height).toBeLessThanOrEqual(dock.y)
+    }
+    if (!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches))) return
+    for (const d of await page.locator('.cubuk > button:visible').all()) expect((await d.boundingBox())!.height).toBeGreaterThanOrEqual(38)
+  })
+})
+
 test('künye ayarlarda ekranda kalır', async ({ page }) => {
   await kur(page)
   // Telefonda bölümler tam ekrandır, künye bölüm listesinin altındadır

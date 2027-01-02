@@ -126,7 +126,7 @@ const sonNot = computed(() => {
         <b>{{ t('Kendi listem') }}</b><span>{{ t('Henüz boş. Kitaplık’tan ekledikçe burada ilerlemeni görürsün.') }}</span>
       </button>
       <section class="kart kart-seri"><SeriKart mozaik /></section>
-      <button type="button" class="kart" :title="t('Geçmişini aç')" @click="git('/gecmis')">
+      <button type="button" class="kart kart-bugun" :title="t('Geçmişini aç')" @click="git('/gecmis')">
         <b>{{ t('Bugün') }}</b>
         <span class="muhurler"
           ><template v-for="i in 4" :key="i"

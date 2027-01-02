@@ -500,12 +500,111 @@
     transform: translateY(100%);
   }
 }
+/* Yatay tablet: bütün kartlar tek sırada kalır, dock’un arkasına inmez */
 @media (max-width: 1240px) and (min-width: 861px) {
   .kartlar {
-    grid-template-columns: 1.5fr 1.1fr 1fr 1fr;
+    grid-template-columns: 1.3fr 1.3fr 0.9fr 0.9fr 1.1fr;
+    gap: 12px;
   }
-  .kart-ikili {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 1000px) and (min-width: 861px) {
+  .kartlar {
+    grid-template-columns: 1.2fr 1.3fr 0.9fr 1.1fr;
+  }
+  .kart-bugun {
+    display: none;
+  }
+}
+/* Dik tablet: düğmeler ekranı boydan boya kaplamaz, yol ve seri yan yana durur */
+@media (max-width: 860px) and (min-width: 600px) {
+  .masa {
+    padding-inline: 32px;
+  }
+  .masa .oynat {
+    width: auto;
+    min-width: 280px;
+  }
+  .masa .dugmeler .dugme {
+    width: auto;
+    min-height: 60px;
+  }
+  .kartlar > :is(.kart-yol, section.kart) {
+    grid-column: auto;
+  }
+  .govde {
+    padding-inline: 32px;
+  }
+  .dugme.zar {
+    width: auto;
+    padding: 0 18px;
+  }
+  .dugme.zar span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+/* Parmakla ya da kalemle kullanılan ekranda her düğme rahat tutulur */
+@media (pointer: coarse) {
+  .secenekler button,
+  .soru-dili .secenekler button,
+  details.kutu > summary,
+  .teknik > button,
+  .iz-liste,
+  .isiklar button::after {
+    min-height: 40px;
+  }
+  .bag {
+    position: relative;
+  }
+  .bag::after {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: 50%;
+    translate: 0 -50%;
+    width: calc(100% + 8px);
+    height: 40px;
+  }
+  dd:has(> .bag) {
+    padding-block: 4px;
+  }
+  .teknik > button {
+    min-width: 40px;
+  }
+}
+@media (pointer: coarse) and (min-width: 861px) {
+  .os {
+    --ust: 40px;
+  }
+  .cubuk > button {
+    height: 38px;
+    min-width: 40px;
+  }
+  .isiklar {
+    gap: 18px;
+  }
+  .isiklar button {
+    width: 15px;
+    height: 15px;
+  }
+  .isiklar button::after {
+    inset: -13px -9px;
+  }
+  .gezinti button,
+  .arac-cubugu button {
+    min-width: 40px;
+    min-height: 38px;
+  }
+  .ayarlar > nav button,
+  .menu button {
+    min-height: 42px;
+  }
+  .yer :is(li button, li b) {
+    min-height: 38px;
+  }
+  .kart-haber > button {
+    min-height: 38px;
   }
 }

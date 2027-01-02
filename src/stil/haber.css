@@ -97,8 +97,11 @@
   .kartlar .kart-ikili {
     grid-template-columns: 1fr;
   }
+  .kart-haber {
+    gap: 0;
+  }
   .kart-haber a {
-    padding: 5px 0;
+    padding: 9px 0;
     font-size: var(--f1);
   }
   .kart-haber > button {

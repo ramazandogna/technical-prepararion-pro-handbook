@@ -196,7 +196,7 @@ const dalga = (h: number) =>
 
       <template v-else-if="duvar === 'sehir'">
         <i v-for="n in 2" :key="`h${n}`" class="sp c-huzme" :style="{ '--x': n === 1 ? 560 : 1020, '--y': 130, '--w': 90, '--n': n }" />
-        <div class="sp c-ucak" style="--x: -80; --y: 250; --w: 40">
+        <div class="sp c-ucak" style="--x: -80; --y: 178; --w: 40">
           <svg viewBox="0 0 40 16"><path d="M2 9l6-1L4 1h3l8 6 15-1c4 0 8 1 8 2s-4 2-8 2l-15-1-6 6h-3l3-6-7 1z" /></svg><i />
         </div>
         <svg class="sp c-isiklar" style="--x: 0; --y: 0; --w: 1440" viewBox="0 0 1440 900">

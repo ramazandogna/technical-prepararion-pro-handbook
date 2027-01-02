@@ -2,6 +2,20 @@
 
 Written by `npm run surum` from `content/surumler.json`. Edit that file, not this one.
 
+## 1.4.0 (2027-01-02)
+
+Comfortable on every screen
+
+### Added
+
+- Tablet layout: all cards in one row in landscape, path and streak side by side in portrait
+
+### Changed
+
+- On touch screens the menu, window buttons, tools and links are easy to hit with a finger or a pen
+- Difficulty labels are easy to read in all ten themes
+- The welcome text stands clear of the scenery, and the plane no longer crosses the question text
+
 ## 1.3.0 (2027-01-02)
 
 Faster and tidier

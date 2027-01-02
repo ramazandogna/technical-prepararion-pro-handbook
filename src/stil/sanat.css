@@ -19,7 +19,7 @@
   --z: color-mix(in oklab, var(--olumsuz) 40%, #d92f2f);
 }
 :is(.z-kolay, .z-orta, .z-zor) {
-  --z-yazi: color-mix(in srgb, var(--z) 52%, var(--yazi));
+  --z-yazi: color-mix(in srgb, var(--z) 24%, var(--yazi));
 }
 .amblem {
   width: 1.25em;
@@ -846,7 +846,7 @@
   min-height: 38px;
   padding: 0 14px 0 10px;
   border-radius: var(--hap);
-  background: color-mix(in srgb, var(--z) 36%, var(--yuz));
+  background: color-mix(in srgb, var(--z) 30%, var(--yuz));
   font-weight: 600;
   color: var(--z-yazi);
 }
@@ -898,6 +898,7 @@
   height: 26px;
   border-radius: 50%;
   background: var(--dolgu-koyu);
+  color: color-mix(in srgb, var(--yazi) 78%, transparent);
   font-size: var(--f1);
   font-style: normal;
   font-weight: 650;
