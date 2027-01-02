@@ -14,7 +14,13 @@ describe('sürüm', () => {
   it('sürümler yeniden eskiye gider, her notun iki dili var', () => {
     const nolar = surumler.map((s) => s.no.split('.').reduce((a, n) => a * 1000 + Number(n), 0))
     expect(nolar).toEqual([...nolar].sort((a, b) => b - a))
-    for (const s of surumler) for (const m of [s.ad, ...s.yeni, ...s.degisen, ...s.giden]) expect(m.filter(Boolean)).toHaveLength(2)
+    for (const s of surumler) {
+      expect(s.ad.filter(Boolean)).toHaveLength(2)
+      for (const [tur, ...m] of s.notlar) {
+        expect(['yeni', 'iyilestirme', 'duzeltme', 'kaldirildi']).toContain(tur)
+        expect(m.filter(Boolean)).toHaveLength(2)
+      }
+    }
   })
 })
 describe('seri', () => {

@@ -41,7 +41,7 @@ export const TEKNIK: Partial<Record<UygulamaId, [string, string, string]>> = {
     t('Seri ve puan ayrıca saklanmaz, hep mühürlerle tutarlı kalır.'),
   ],
   haber: [
-    t('Kaynakları üç saatte bir Rust ile yazılmış bir toplayıcı okur, son 100 haberi tek dosyaya yazar.'),
+    t('Kaynakları altı saatte bir Rust ile yazılmış bir toplayıcı okur, açık kaynak bir model Türkçeye çevirir.'),
     t('Dosya tarayıcına iner ve saklanır, süzgeç cihazında çalışır (CSR).'),
     t('Yeni haber için site yeniden yayınlanmaz, bağlantı yoksa son liste görünür.'),
   ],

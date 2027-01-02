@@ -65,7 +65,7 @@ onBeforeUnmount(() => {
       </button>
       <ul v-if="acik" class="projeler">
         <li v-for="[id, ad, ne, adres] in PROJELER" :key="id">
-          <a :href="adres" target="_blank" rel="noopener" :title="t('{0} sitesini yeni sekmede aç', ad)" @click="acik = false">
+          <a :href="adres" target="_blank" rel="noopener" :title="t('{0} sitesini aç', ad)" @click="acik = false">
             <img :src="`${TABAN}uygulamalar/${id}.svg`" alt="" width="34" height="34" /><span
               ><b>{{ ad }}</b
               ><small>{{ ne }}</small></span

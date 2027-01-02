@@ -246,13 +246,6 @@
   .selam {
     margin-bottom: 22px;
   }
-  .kart-ikili {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr 1fr;
-  }
-  .kart-mini {
-    padding: 14px;
-  }
 
   /* Kitaplık: arama ve zar tek satır, süzgeçler üçe bölünür */
   .ekran-basi .dugmeler:has(> input) {
@@ -602,9 +595,6 @@
     min-height: 42px;
   }
   .yer :is(li button, li b) {
-    min-height: 38px;
-  }
-  .kart-haber > button {
     min-height: 38px;
   }
 }

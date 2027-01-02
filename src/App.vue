@@ -7,10 +7,13 @@ import { gunAnahtari } from '@/alan/zaman'
 import { gorunumuBaslat } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { agiIzle, cevrimdisiHazirla } from '@/durum/ag'
+import { defteriIzle } from '@/durum/defter'
+import { haberleriIzle } from '@/durum/haber'
 import { bildir, os, sonEkran } from '@/durum/os'
 import { muzik } from '@/durum/muzik'
 import { sekmeBasliginiIzle } from '@/durum/sekme'
 import Acilis from '@/parcalar/Acilis.vue'
+import DefterKulp from '@/parcalar/DefterKulp.vue'
 import Centik from '@/parcalar/Centik.vue'
 import Dock from '@/parcalar/Dock.vue'
 import CanliDuvar from '@/parcalar/CanliDuvar.vue'
@@ -31,11 +34,13 @@ const SONRA = {
   menu: () => import('@/parcalar/MenuSayfasi.vue'),
   muzik: () => import('@/parcalar/MuzikPenceresi.vue'),
   rehber: () => import('@/parcalar/Rehber.vue'),
+  defter: () => import('@/parcalar/Defter.vue'),
 }
 const Arama = defineAsyncComponent(SONRA.arama)
 const Kurulum = defineAsyncComponent(SONRA.kurulum)
 const MenuSayfasi = defineAsyncComponent(SONRA.menu)
 const MuzikPenceresi = defineAsyncComponent(SONRA.muzik)
+const Defter = defineAsyncComponent(SONRA.defter)
 const Rehber = defineAsyncComponent(SONRA.rehber)
 
 const s = useKayit()
@@ -80,6 +85,8 @@ async function ac() {
   if (!sade && uyg.value === 'masa' && s.kurulu && s.gecerli.length && gununIlki()) os.acilis = true
   perdeyiAc()
   agiIzle()
+  haberleriIzle()
+  defteriIzle()
   if (tasinan) bildir(t('Eski ilerlemen taşındı'), t('{0} mühür ve not yeni masanda.', tasinan))
   const bosta = window.requestIdleCallback ?? ((is: () => void) => setTimeout(is, 600))
   bosta(() => {
@@ -149,7 +156,9 @@ onMounted(() => {
       <Transition name="kurulum"><Kurulum v-if="kurulsun && os.hazir" /></Transition>
     </main>
     <MenuCubugu /><Sekmeler v-if="os.dar && !kurulsun" /><Dock v-else-if="!os.dar" />
+    <DefterKulp v-if="uyg === 'masa' && s.kurulu && !kurulsun" />
     <Centik />
+    <Transition name="defter"><Defter v-if="os.defter && !os.kapali" /></Transition>
     <Transition name="mp"><MuzikPenceresi v-if="muzik.acik && !os.kapali" /></Transition>
   </div>
   <Rehber v-if="os.rehber !== null && !kurulsun && os.hazir" />

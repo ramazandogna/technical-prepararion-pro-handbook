@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { alev, isaret, type CizgiAd } from '@/alan/simgeler'
 import { UYGULAMALAR, uygulama } from '@/alan/uygulamalar'
 import { AY_KISA, GUN_KISA, saat } from '@/alan/zaman'
+import { okunmamis } from '@/durum/defter'
 import { simdi, useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { devamEt, duraklat, git, kapat, kurulumuAc, listeyleCalis, teknikKapat } from '@/durum/komutlar'
@@ -37,7 +38,7 @@ const MENULER = computed((): Record<string, (Oge | string | null)[]> => ({
     { ad: t('Ana ekran'), simge: 'ev', is: () => git('/'), secili: id.value === 'masa' },
     { ad: t('Müzik'), simge: 'muzik', is: muzikAcKapa, secili: muzik.acik },
     { ad: t('Haberler'), simge: 'haber', is: () => git('/haberler'), secili: id.value === 'haber' },
-    { ad: t('Son yorumlar'), simge: 'yorum', yan: t('Yakında'), kapali: true, is: () => undefined },
+    { ad: t('Hatıra defteri'), simge: 'yorum', yan: okunmamis() ? String(okunmamis()) : undefined, is: () => (os.defter = true) },
     t('Ayarlar'),
     { ad: t('Görünüm ayarları'), simge: 'masa', is: () => git('/ayarlar/gorunum') },
     { ad: t('Eşitleme'), simge: 'esitle', is: () => git('/ayarlar/kimlik') },
@@ -135,6 +136,15 @@ onBeforeUnmount(() => {
     <span class="bosluk" />
     <button type="button" class="c-haber" :aria-label="t('Haberler')" :title="t('Haberleri aç')" @click="git('/haberler')">
       <Simge ad="haber" />
+    </button>
+    <button
+      type="button"
+      class="c-defter"
+      :aria-label="okunmamis() ? t('Hatıra defteri, {0} yeni not', okunmamis()) : t('Hatıra defteri')"
+      :title="t('Hatıra defteri')"
+      @click="os.defter = !os.defter"
+    >
+      <Simge ad="yorum" /><i v-if="okunmamis()" />
     </button>
     <button
       type="button"

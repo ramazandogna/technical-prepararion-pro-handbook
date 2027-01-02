@@ -24,6 +24,23 @@ import Svg from '@/parcalar/Svg.vue'
 const SURUM = __SURUM__
 const s = useKayit()
 const rota = useRoute()
+const ALT: Record<keyof typeof BOLUM, string> = {
+  kimlik: t('Adın ve bütün cihazlarında aynı masaya oturmanı sağlayan şifre.'),
+  dil: t('Uygulamanın ve mülakatının dilini ayrı ayrı seç.'),
+  gorunum: t('Masanı kendine benzet. Her değişiklik hemen uygulanır.'),
+  davranis: t('Temrin sana nasıl yardım etsin?'),
+  veri: t('Kayıtların senin. İndir, geri yükle ya da sil.'),
+  surumler: t('Temrin nasıl büyüyor, hangi sürümde ne geldi?'),
+  hakkinda: t('Kim yaptı, neden yaptı?'),
+}
+/** Görünüm dört sekmedir, her biri ekrana sığar */
+const GORUNUM = [
+  ['renk', t('Renk')],
+  ['duvar', t('Arka plan')],
+  ...(os.dar ? [] : [['dock', t('Dock efekti')] as const]),
+  ['yazi', t('Yazı')],
+] as const
+const gorunum = ref<(typeof GORUNUM)[number][0]>('renk')
 const bolum = computed(() => (String(rota.params.bolum) in BOLUM ? (String(rota.params.bolum) as keyof typeof BOLUM) : 'kimlik'))
 const ter = computed(() => s.k.tercih)
 const ad = ref(ter.value.ad)
@@ -103,11 +120,15 @@ const sil = () =>
     <div class="ayar-alan">
       <Transition name="bolum">
         <div :key="bolum" class="ayar-ici">
-          <h1>{{ BOLUM[bolum] }}</h1>
+          <header class="ekran-basi">
+            <div>
+              <h1>{{ BOLUM[bolum] }}</h1>
+              <p>{{ ALT[bolum] }}</p>
+            </div>
+          </header>
           <template v-if="bolum === 'kimlik'">
             <section class="kutu">
               <h2>{{ t('Adın') }}</h2>
-              <p>{{ t('Selamlarken ve eşitleme kodunda kullanılır. Kullanıcı adı değildir, başkasında da olabilir.') }}</p>
               <form @submit.prevent="adKaydet">
                 <div class="satir-form">
                   <AdAlani v-model="ad" /><button class="dugme" :title="t('Adını kaydet')" :disabled="!ad || ad === ter.ad">
@@ -150,7 +171,7 @@ const sil = () =>
                   <dt>{{ t('Taşınmayan') }}</dt>
                   <dd>{{ t('Çizimler, bu cihazda kalır') }}</dd>
                   <dt>{{ t('Güvenlik') }}</dt>
-                  <dd>{{ t('Cihazında şifrelenir. Ücretsiz textdb.dev servisinde yalnızca şifreli hali durur.') }}</dd>
+                  <dd>{{ t('Cihazında şifrelenir, kodu bilmeyen okuyamaz.') }}</dd>
                 </dl>
                 <div class="dugmeler">
                   <Dugme :title="t('Bekleyen değişiklikleri hemen gönder')" @click="s.esitle()">{{ t('Şimdi eşitle') }}</Dugme><Dugme
@@ -161,7 +182,7 @@ const sil = () =>
                 </div>
               </template>
               <template v-else
-                ><p>{{ t('Şimdilik kayıtların yalnızca bu cihazda. Bir şifre belirle, öbür cihazında aynı ad ve şifreyle devam et.') }}</p>
+                ><p>{{ t('Bir şifre belirle, öbür cihazında aynı ad ve şifreyle kaldığın yerden devam et.') }}</p>
                 <form @submit.prevent="sifre?.gonder()">
                   <SifreGir ref="sifre" v-model:suruyor="suruyor" :ad="ter.ad" @bagli="sifreBagli" />
                   <div class="dugmeler">
@@ -176,64 +197,48 @@ const sil = () =>
                 </form></template
               >
             </section>
-            <section class="kutu">
-              <h2>{{ t('Başka cihazın kodunu gir') }}</h2>
+            <details class="kutu">
+              <summary :title="t('Başka cihazındaki kayıtlarını buraya getir')">{{ t('Başka cihazın kodunu gir') }}</summary>
               <KodGir @bagli="baglandi" />
-            </section>
+            </details>
           </template>
           <template v-else-if="bolum === 'dil'">
             <section class="kutu">
               <h2>{{ t('Arayüz dili') }}</h2>
-              <p>{{ t('Menüler, düğmeler ve soru başlıkları bu dilde yazar. Değişince Temrin yeniden açılır.') }}</p>
+              <p>{{ t('Menüler, düğmeler ve soru başlıkları.') }}</p>
               <Secenekler :ad="t('Arayüz dili')" :secenekler="DILLER" :secili="DIL" @sec="dilSec" />
             </section>
             <section class="kutu">
               <h2>{{ t('Mülakat dili') }}</h2>
               <p>
-                {{
-                  t(
-                    'Soru sana bu dilde sorulur. İngilizce seçince Türkçesi bir dokunuş uzakta kalır. İpuçları ve cevaplar şimdilik Türkçe.',
-                  )
-                }}
+                {{ t('Sorular bu dilde sorulur. İpuçları ve cevaplar şimdilik Türkçe.') }}
               </p>
               <Secenekler :ad="t('Mülakat dili')" :secenekler="DILLER" :secili="ter.soruDili" @sec="s.tercih({ soruDili: $event })" />
             </section>
           </template>
           <template v-else-if="bolum === 'gorunum'">
+            <Secenekler :ad="t('Görünüm')" :secenekler="GORUNUM" :secili="gorunum" @sec="gorunum = $event" />
             <section class="kutu">
-              <h2>{{ t('Renk') }}</h2>
-              <GorunumSec bolum="renk" />
-            </section>
-            <section class="kutu">
-              <h2>{{ t('Arka plan') }}</h2>
-              <GorunumSec bolum="duvar" />
-            </section>
-            <section v-if="!os.dar" class="kutu">
-              <h2>{{ t('Dock efekti') }}</h2>
-              <GorunumSec bolum="dock" />
-            </section>
-            <section class="kutu">
-              <h2>{{ t('Yazı') }}</h2>
-              <GorunumSec bolum="yazi" />
+              <GorunumSec :key="gorunum" :bolum="gorunum" />
             </section>
           </template>
           <section v-else-if="bolum === 'davranis'" class="kutu">
             <Anahtar
               :acik="os.rehber !== null"
               :baslik="t('Öğretici')"
-              :metin="t('Örnek bir soruyla Temrin’i baştan sona gezdirir. İki dakika sürer.')"
+              :metin="t('Örnek bir soruyla iki dakikalık tur.')"
               @degis="rehberDegis"
             />
             <Anahtar
               :acik="ter.teknik"
               :baslik="t('Nasıl çalışıyor?')"
-              :metin="t('Her pencerenin altında, o ekranın hangi teknolojiyle ve neden öyle yapıldığını anlatır.')"
+              :metin="t('Her pencerenin altında o ekranın nasıl yapıldığını anlatır.')"
               @degis="ter.teknik ? teknikKapat() : s.tercih({ teknik: true })"
             />
             <Anahtar
               :acik="ter.kapanistaSor"
               :baslik="t('Sekme kapanırken sor')"
-              :metin="t('Temrin sekmesini kapatırken tarayıcı onay ister. Metnini tarayıcı belirler.')"
+              :metin="t('Yanlışlıkla kapatmaya karşı onay ister.')"
               @degis="s.tercih({ kapanistaSor: !ter.kapanistaSor })"
             />
             <div class="satir-ayar">
@@ -247,18 +252,12 @@ const sil = () =>
             <section class="kutu">
               <h2>{{ t('Yedek') }}</h2>
               <p>
-                {{
-                  t(
-                    '{0} mühür ve {1} not bu cihazda. Yüklenen yedek silmez, birleştirir. Eski Interview OS yedeği de olur.',
-                    s.gecerli.length,
-                    notSayisi,
-                  )
-                }}
+                {{ t('Bu cihazda {0} mühür ve {1} not var. Yedek yüklemek bunları silmez, üstüne ekler.', s.gecerli.length, notSayisi) }}
               </p>
               <div class="dugmeler">
                 <Dugme tur="ana" :title="t('Bütün kayıtlarını bir dosyaya indirir')" @click="indir">{{ t('Yedeği indir') }}</Dugme><label
                   class="dugme"
-                  :title="t('Bilgisayarındaki yedek dosyasını seç')"
+                  :title="t('Yedek dosyası seç')"
                   ><input class="gizli" type="file" accept="application/json,.json" @change="yukle" />{{ t('Yedek yükle') }}</label
                 >
               </div>
@@ -294,12 +293,7 @@ const sil = () =>
                 <dd>{{ t('Yok, kaynak kodu açık') }}</dd>
                 <dt>{{ t('Renkler') }}</dt>
                 <dd>
-                  <a
-                    class="bag"
-                    href="https://rei-kit.vercel.app/"
-                    target="_blank"
-                    rel="noopener"
-                    :title="t('{0} sitesini yeni sekmede aç', 'rei-kit')"
+                  <a class="bag" href="https://rei-kit.vercel.app/" target="_blank" rel="noopener" :title="t('{0} sitesini aç', 'rei-kit')"
                     >rei-kit<Simge ad="disari"
                   /></a>
                 </dd>
@@ -310,7 +304,7 @@ const sil = () =>
                     href="https://ramazandogna.com"
                     target="_blank"
                     rel="noopener"
-                    :title="t('ramazandogna.com adresini yeni sekmede aç')"
+                    :title="t('{0} sitesini aç', 'ramazandogna.com')"
                     >ramazandogna.com<Simge ad="disari" /></a
                   >{{ t(', yeni işlere açık') }}
                 </dd>

@@ -1,7 +1,9 @@
 import { reactive } from 'vue'
 import { DIL, t } from '@/alan/dil'
+import { git } from './komutlar'
+import { bildir, os } from './os'
 
-/** Haberler. Rust toplayıcısı üç saatte bir GitHub'daki "haber" dalına yazar, uygulama oradan okur ve son listeyi saklar. */
+/** Haberler. Rust toplayıcısı günde dört kez GitHub'daki "haber" dalına yazar, uygulama oradan okur ve son listeyi saklar. */
 export type HaberKonu = 'ai' | 'dil' | 'cerceve' | 'arac'
 export const HABER_KONU: Record<HaberKonu, string> = {
   ai: t('Yapay zekâ'),
@@ -15,11 +17,13 @@ export interface Haber {
   kaynak: string
   konu: HaberKonu[]
   tarih: number
-  puan?: number
+  /** balonda görünen kısa açıklama */
+  ozet: string
 }
 const ADRES = 'https://raw.githubusercontent.com/ramazandogna/technical-prepararion-pro-handbook/haber/haberler.json'
 const ANAHTAR = 'temrin-haber'
-const TAZE = 30 * 60_000
+/** Dosya günde dört kez değişir, saatte bir bakmak yeter */
+const TAZE = 60 * 60_000
 
 export const haber = reactive({ liste: [] as Haber[], guncel: 0, durum: 'bos' as 'bos' | 'iniyor' | 'hata' })
 let indi = 0
@@ -33,8 +37,16 @@ export function haberOku(x: unknown): { liste: Haber[]; guncel: number } | null 
     const konu = Array.isArray(h?.konu) ? h.konu.filter((k): k is HaberKonu => typeof k === 'string' && Object.hasOwn(HABER_KONU, k)) : []
     if (typeof h?.baslik !== 'string' || typeof h.kaynak !== 'string' || !/^https:\/\//.test(String(h.adres)) || !tarih || !konu.length)
       return []
+    const metin = (k: string) => (typeof h[k] === 'string' ? h[k].trim() : '')
     return [
-      { baslik: h.baslik, adres: String(h.adres), kaynak: h.kaynak, konu, tarih, puan: typeof h.puan === 'number' ? h.puan : undefined },
+      {
+        baslik: (DIL === 'tr' && metin('tr')) || h.baslik,
+        adres: String(h.adres),
+        kaynak: h.kaynak,
+        konu,
+        tarih,
+        ozet: (DIL === 'tr' && metin('ozet_tr')) || metin('ozet'),
+      },
     ]
   })
   return liste.length ? { liste, guncel: Date.parse(String(d.guncel)) || 0 } : null
@@ -54,8 +66,11 @@ export async function haberleriAl(zorla = false) {
     const metin = await r.text()
     const d = haberOku(JSON.parse(metin))
     if (!d) throw new Error('biçim')
+    const bilinen = new Set(haber.liste.map((h) => h.adres))
+    const yeni = bilinen.size && d.guncel > haber.guncel ? d.liste.filter((h) => !bilinen.has(h.adres)) : []
     Object.assign(haber, d, { durum: 'bos' })
     indi = Date.now()
+    if (yeni.length) yeniHaber(yeni)
     try {
       localStorage.setItem(ANAHTAR, metin)
     } catch {
@@ -65,8 +80,19 @@ export async function haberleriAl(zorla = false) {
     haber.durum = 'hata'
   }
 }
-/** Masaüstündeki üç haber: her biri ayrı konudan, en yenisi önce */
-export function oneCikan(liste: readonly Haber[], n = 3): Haber[] {
+function yeniHaber(yeni: Haber[]) {
+  if (os.bildirim || location.pathname.endsWith('/haberler')) return
+  bildir(t('Haberler yenilendi'), yeni[0]!.baslik, { ad: t('Haberlere bak'), is: () => git('/haberler') }, 'haber')
+}
+/** Ekran açıkken saatte bir, sekmeye dönünce de bayatladıysa bakılır */
+export function haberleriIzle() {
+  const bak = () => void (document.hidden || haberleriAl())
+  bak()
+  setInterval(bak, TAZE)
+  document.addEventListener('visibilitychange', bak)
+}
+/** Masaüstündeki haberler: her biri ayrı konudan, en yenisi önce */
+export function oneCikan(liste: readonly Haber[], n = 4): Haber[] {
   const konu = new Set<HaberKonu>()
   const ayri = liste.filter((h) => !konu.has(h.konu[0]!) && konu.add(h.konu[0]!))
   return [...ayri, ...liste.filter((h) => !ayri.includes(h))].slice(0, n)

@@ -238,34 +238,6 @@
 }
 
 /* Masaüstündeki küçük kartlar */
-.kart-ikili {
-  display: grid;
-  gap: 12px;
-}
-.kart-mini {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  padding: 12px 16px;
-}
-.kart-mini > .cizgi {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  color: var(--vurgu);
-}
-.kart-mini b,
-.kart-mini small {
-  display: block;
-  line-height: 1.35;
-}
-.kart-mini small {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
-}
 
 /* Açıklama balonu: kâğıt etiket, ucunda mühür kırmızısı */
 .etiket {

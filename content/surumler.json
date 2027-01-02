@@ -1,32 +1,113 @@
 [
   {
+    "no": "1.5.0",
+    "tarih": "2027-01-02",
+    "ad": [
+      "Elit",
+      "Refined"
+    ],
+    "notlar": [
+      [
+        "yeni",
+        "Hatıra defteri: aynı masada çalışanlar kısa notlar bırakır, soru, bölüm ya da hesap etiketler, beş ayrı tepki verir",
+        "Guestbook: people at the same desk leave short notes, tag a question, a section or an account, and react in five ways"
+      ],
+      [
+        "yeni",
+        "Ana ekranda haber bülteni: dört başlık, basınca ayrıntısı balonda açılır",
+        "A news bulletin on the home screen: four headlines that open their details in place"
+      ],
+      [
+        "yeni",
+        "Haber başlıkları ve özetleri Türkçe. Açık kaynak bir model çevirir",
+        "Headlines and summaries in Turkish, translated by an open model"
+      ],
+      [
+        "yeni",
+        "Serin adının yanında yanar, her gün biraz harlanır",
+        "Your streak burns next to your name and grows a little every day"
+      ],
+      [
+        "yeni",
+        "Çentiğe basınca son bildirim yeniden açılır, müzik çalarken önceki, duraklat ve sonraki düğmeleri gelir",
+        "Press the notch to bring back the last notification, or to get previous, pause and next while music plays"
+      ],
+      [
+        "yeni",
+        "Haberler yenilenince çentik haber verir",
+        "The notch tells you when there is fresh news"
+      ],
+      [
+        "yeni",
+        "Sürüm notlarında tür rozetleri ve süzgeç",
+        "Release notes have type badges and a filter"
+      ],
+      [
+        "iyilestirme",
+        "Her bölümde büyük bir başlık ve ne işe yaradığını söyleyen bir cümle var",
+        "Every section has a large title and a sentence that says what it is for"
+      ],
+      [
+        "iyilestirme",
+        "Kitaplık, yollar, haberler ve ayarlar açılışta ekrana sığar, kaymaz",
+        "Library, paths, news and settings fit the screen when they open, with no scrolling"
+      ],
+      [
+        "iyilestirme",
+        "Haberlerde sayfalar ve konu rozetleri",
+        "Pages and topic badges in the news"
+      ],
+      [
+        "iyilestirme",
+        "Ana ekranda tıklanan kartlar belirgin, sıradaki soru daha sessiz",
+        "Clickable cards stand out on the home screen and the next question is quieter"
+      ],
+      [
+        "iyilestirme",
+        "Gereksiz açıklamalar gitti, kalanlar kısaldı",
+        "Needless explanations are gone and the rest are shorter"
+      ],
+      [
+        "duzeltme",
+        "Ana ekranda haber başlığına basınca uygulamadan çıkılmaz",
+        "Pressing a headline on the home screen no longer leaves the app"
+      ],
+      [
+        "duzeltme",
+        "Uzun adlar karşılamada satırı bölmez",
+        "Long names no longer break the greeting line"
+      ]
+    ]
+  },
+  {
     "no": "1.4.0",
     "tarih": "2027-01-02",
     "ad": [
       "Her ekranda aynı rahatlık",
       "Comfortable on every screen"
     ],
-    "yeni": [
+    "notlar": [
       [
+        "yeni",
         "Tablet düzeni: yatayda bütün kartlar tek sırada, dikeyde yol ve seri yan yana",
         "Tablet layout: all cards in one row in landscape, path and streak side by side in portrait"
-      ]
-    ],
-    "degisen": [
+      ],
       [
+        "iyilestirme",
         "Dokunmatik ekranda menü, pencere düğmeleri, araçlar ve bağlantılar parmakla ve kalemle rahat tutulur",
         "On touch screens the menu, window buttons, tools and links are easy to hit with a finger or a pen"
       ],
       [
+        "duzeltme",
         "Zorluk etiketlerinin yazısı on temanın hepsinde rahat okunur",
         "Difficulty labels are easy to read in all ten themes"
       ],
       [
+        "duzeltme",
         "Merhaba ekranındaki yazı manzaraya karışmaz, uçak soru metninin üstünden geçmez",
         "The welcome text stands clear of the scenery, and the plane no longer crosses the question text"
       ]
-    ],
-    "giden": []
+    ]
   },
   {
     "no": "1.3.0",
@@ -35,88 +116,104 @@
       "Daha hızlı ve daha derli toplu",
       "Faster and tidier"
     ],
-    "yeni": [
+    "notlar": [
       [
+        "yeni",
         "Haberler: yapay zekâ, framework, diller ve araçlardan son 100 başlık. Üçü masaüstünde, devamı kendi penceresinde",
         "News: the last 100 stories on AI, frameworks, languages and tools. Three on the desktop, the rest in their own window"
       ],
       [
+        "yeni",
         "Müzik artık kendi penceresinde: kırmızı, sarı ve yeşil düğmeler, çalma listesinin parçaları, telefona özel oynatıcı",
         "Music has its own window: red, yellow and green buttons, the songs of a playlist, and a player made for phones"
       ],
       [
+        "yeni",
         "Seri kartı büyüyor: her hedefte yeni bir ateş, sekiz haftalık mozaik ve en uzun serin",
         "The streak card grows: a new fire at every goal, an eight week mosaic and your longest streak"
       ],
       [
+        "yeni",
         "Günün ilk açılışında masaüstü mozaikten ve bulanıktan gelir, önce serin görünür",
         "On the first open of the day the desktop comes out of a mosaic, your streak first"
       ],
       [
+        "yeni",
         "Ankara ve Kırşehir arka planları: Anıtkabir’de dalgalanan bayrak, ceviz ağacının altında saz çalan bir abdal",
         "Ankara and Kırşehir wallpapers: a waving flag at Anıtkabir, and a saz player under a walnut tree"
       ],
       [
+        "yeni",
         "Altı şehrin manzarasında yakından bakana küçük ögeler. Ne arayacağını köşedeki imza söyler",
         "Small local details in all six city scenes. The signature in the corner tells you what to look for"
       ],
       [
+        "yeni",
         "Hızlı kurulum: adını yaz, hemen başla. Kalan adımlar ve öğretici tek dokunuşla atlanır",
         "Quick setup: type your name and start. The remaining steps and the tutorial can be skipped with one tap"
       ],
       [
+        "yeni",
         "Çevrimdışı kullanım: uygulama ve bütün sorular bağlantısız açılır, bağlantı kopunca çentik haber verir",
         "Offline use: the app and every question open without a connection, and the notch tells you when it drops"
       ],
       [
+        "yeni",
         "Çentik ara sıra küçük bir öneri gösterir",
         "The notch shows a small suggestion now and then"
       ],
       [
+        "yeni",
         "Çentiğe asılı minik bir nazar boncuğu",
         "A tiny evil eye bead hanging from the notch"
       ],
       [
+        "yeni",
         "Ayarların altında öbür uygulamalarım ve okunur sürüm notları",
         "My other apps and readable release notes in Settings"
-      ]
-    ],
-    "degisen": [
+      ],
       [
+        "iyilestirme",
         "Açılıştaki bekleme kalktı, ekranlar önceden iner, gecikince iskelet görünür",
         "The wait at start is gone, screens load ahead of time, and a skeleton shows when one is late"
       ],
       [
+        "iyilestirme",
         "Çalışma ekranında soru solda, cevabın sağda. Not, çizim ve kod birlikte açılabilir; kod artık kendiliğinden açılmaz",
         "In practice the question is on the left and your answer on the right. Note, drawing and code can be open together, and code no longer opens by itself"
       ],
       [
+        "iyilestirme",
         "Zorluk renkleri daha belirgin",
         "Difficulty colours are easier to tell apart"
       ],
       [
+        "iyilestirme",
         "Temrin yazısı ve logosu tek düğme. Menüsü ana ekran, ayarlar ve yardım olarak düzenlendi",
         "The Temrin name and logo are one button, and its menu is grouped into home, settings and help"
       ],
       [
+        "iyilestirme",
         "Bildirimler temanın renginde",
         "Notifications use the theme colours"
       ],
       [
+        "iyilestirme",
         "Ayarlarda bölümler arası geçiş yumuşadı",
         "Moving between sections in Settings is smoother"
       ],
       [
+        "iyilestirme",
         "Tıklanan her ögenin açıklaması var, bağlantılar temanın renginde",
         "Everything you can click has a hint, and links follow the theme"
-      ]
-    ],
-    "giden": [
+      ],
       [
+        "kaldirildi",
         "Çentiğe basınca açılan müzik paneli",
         "The music panel that opened from the notch"
       ],
       [
+        "kaldirildi",
         "Van arka planı",
         "The Van wallpaper"
       ]
@@ -129,31 +226,33 @@
       "Türkiye’den manzaralar",
       "Scenes from Türkiye"
     ],
-    "yeni": [
+    "notlar": [
       [
+        "yeni",
         "Kapadokya, İstanbul, İzmir, Şanlıurfa ve Van arka planları, her birinde bir kedi",
         "Cappadocia, Istanbul, Izmir, Şanlıurfa and Van wallpapers, each with a cat"
       ],
       [
+        "yeni",
         "Telefon düzeni: alt sekmeler, menü sayfası ve başparmağa yakın düğmeler",
         "A phone layout with tabs, a menu sheet and buttons near the thumb"
       ],
       [
+        "yeni",
         "İngilizce arayüz ve ayrı seçilen mülakat dili",
         "An English interface, with the interview language chosen on its own"
       ],
       [
+        "yeni",
         "Çentik, YouTube müziği, yer çubuğu, geri ve ileri düğmeleri",
         "The notch, YouTube music, breadcrumbs, back and forward buttons"
-      ]
-    ],
-    "degisen": [
+      ],
       [
+        "iyilestirme",
         "Her soru, konu ve yolun arama motorlarına hazır bir sayfası var",
         "Every question, topic and path has a page ready for search engines"
       ]
-    ],
-    "giden": []
+    ]
   },
   {
     "no": "1.1.0",
@@ -162,27 +261,28 @@
       "Canlı masaüstü",
       "A living desktop"
     ],
-    "yeni": [
+    "notlar": [
       [
+        "yeni",
         "Hareketli arka planlar ve altı dock efekti",
         "Moving wallpapers and six dock effects"
       ],
       [
+        "yeni",
         "Raf raf kitaplık, harita gibi yollar ve örnek soruyla öğretici",
         "A library on shelves, paths drawn as maps and a tutorial with a sample question"
       ],
       [
+        "yeni",
         "Ad ve şifreyle eşitleme, kendi soru listen",
         "Sync with a name and password, and your own question list"
-      ]
-    ],
-    "degisen": [
+      ],
       [
+        "duzeltme",
         "Dock, parmak kalkınca hemen açar",
         "The dock opens as soon as the finger lifts"
       ]
-    ],
-    "giden": []
+    ]
   },
   {
     "no": "1.0.0",
@@ -191,23 +291,24 @@
       "Temrin",
       "Temrin"
     ],
-    "yeni": [
+    "notlar": [
       [
+        "yeni",
         "İşletim sistemi gibi davranan çalışma masası: pencereler, dock, menüler",
         "A desk that behaves like an operating system: windows, dock, menus"
       ],
       [
+        "yeni",
         "561 soru, beş hazır yol, notlar, çizim ve kod alanı",
         "561 questions, five ready paths, notes, drawing and code"
       ],
       [
+        "yeni",
         "Mühürler, seri ve çalışma takvimi",
         "Seals, a streak and a study calendar"
-      ]
-    ],
-    "degisen": [],
-    "giden": [
+      ],
       [
+        "kaldirildi",
         "Interview OS adı ve eski arayüzü. Eski ilerleme kendiliğinden taşınır",
         "The Interview OS name and its old interface. Old progress moves over by itself"
       ]

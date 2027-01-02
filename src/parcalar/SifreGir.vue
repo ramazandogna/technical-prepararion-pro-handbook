@@ -78,7 +78,7 @@ defineExpose({ gonder })
       </button>
     </div>
     <small id="sifre-not" class="kural" :class="{ hata }" aria-live="polite">{{
-      hata || t('Öbür cihazında aynı ad ve şifreyi gir, kayıtların gelsin. Unutursan kimse geri getiremez, bir yere yaz.')
+      hata || t('Bir yere yaz. Unutursan kimse geri getiremez.')
     }}</small>
     <button type="button" class="bag" :title="t('Akılda kalan, tahmini zor bir şifre yazar')" @click="oner">
       {{ t('Güçlü bir şifre öner') }}

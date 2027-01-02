@@ -71,13 +71,13 @@ Soru listesi, yol haritası ve soru ekranı ayrıntıdır, kayabilir.
 
 ## Yapılacaklar
 
-- [ ] 1. Başlık basamakları, her bölüme açıklama, gereksiz metinlerin temizliği (B1, B2, B3)
-- [ ] 2. Ana ekran: iki satırlı karşılama, alevli seri, sessiz soru, belirgin kartlar (A1, A2, A3, A5)
-- [ ] 3. Toplayıcı: özet, Türkçe çeviri, altı saatlik aralık (D1, D3)
-- [ ] 4. Haberler: bülten, balon, rozet, sayfalama, yeni haber bildirimi (A4, D1, D2)
-- [ ] 5. Çentik: son bildirimi yeniden açma, müzik düğmeleri (E1, E2)
-- [ ] 6. Hatıra defteri (F1)
-- [ ] 7. Açılışta sığan ekranlar (C)
-- [ ] 8. Sürüm notlarında tür rozeti, süzgeç ve sürüm rengi (G1, G2)
-- [ ] 9. Geçişler, renkler ve SEO taraması
-- [ ] 10. README, katkı rehberi, görseller (G3)
+- [x] 1. Başlık basamakları, her bölüme açıklama, gereksiz metinlerin temizliği (B1, B2, B3)
+- [x] 2. Ana ekran: iki satırlı karşılama, alevli seri, sessiz soru, belirgin kartlar (A1, A2, A3, A5)
+- [x] 3. Toplayıcı: özet, Türkçe çeviri, altı saatlik aralık (D1, D3)
+- [x] 4. Haberler: bülten, balon, rozet, sayfalama, yeni haber bildirimi (A4, D1, D2)
+- [x] 5. Çentik: son bildirimi yeniden açma, müzik düğmeleri (E1, E2)
+- [x] 6. Hatıra defteri (F1)
+- [x] 7. Açılışta sığan ekranlar (C)
+- [x] 8. Sürüm notlarında tür rozeti, süzgeç ve sürüm rengi (G1, G2)
+- [x] 9. Geçişler, renkler ve SEO taraması
+- [x] 10. README, katkı rehberi, görseller (G3)

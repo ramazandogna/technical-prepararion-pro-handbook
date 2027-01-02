@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { DIL, dilSec, t } from '@/alan/dil'
 import { SIMGE, type CizgiAd, type UygulamaId } from '@/alan/simgeler'
 import { uygulama } from '@/alan/uygulamalar'
+import { okunmamis } from '@/durum/defter'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { git } from '@/durum/komutlar'
@@ -16,7 +17,7 @@ const s = useKayit()
 const { koyu } = useGorunum()
 const d = ref<HTMLDialogElement>()
 const APP: UygulamaId[] = ['not', 'gecmis', 'haber', 'ayar']
-const ISLER = computed((): { ad: string; simge: CizgiAd; yan?: string; is?: () => void }[] => [
+const ISLER = computed((): { ad: string; simge: CizgiAd; yan?: string; is: () => void }[] => [
   { ad: t('Ara'), simge: 'ara', is: () => (os.arama = true) },
   { ad: t('Müzik'), simge: 'muzik', yan: muzik.yuklu ? t('Açık') : '', is: muzikAcKapa },
   {
@@ -27,7 +28,7 @@ const ISLER = computed((): { ad: string; simge: CizgiAd; yan?: string; is?: () =
   { ad: t('Öğretici'), simge: 'ogren', is: rehberDegis },
   { ad: DIL === 'tr' ? 'English' : 'Türkçe', simge: 'dil', is: () => dilSec(DIL === 'tr' ? 'en' : 'tr') },
   { ad: t('Görünüm ayarları'), simge: 'masa', is: () => git('/ayarlar/gorunum') },
-  { ad: t('Son yorumlar'), simge: 'yorum', yan: t('Yakında') },
+  { ad: t('Hatıra defteri'), simge: 'yorum', yan: okunmamis() ? t('{0} yeni not', okunmamis()) : '', is: () => (os.defter = true) },
 ])
 const kapa = () => (os.sayfa = false)
 function sec(is: () => void) {
@@ -76,7 +77,7 @@ onMounted(() => d.value?.showModal())
       </div>
       <ul>
         <li v-for="i in ISLER" :key="i.ad">
-          <button type="button" :disabled="!i.is" @click="i.is && sec(i.is)">
+          <button type="button" @click="sec(i.is)">
             <Simge :ad="i.simge" /><span>{{ i.ad }}</span
             ><small v-if="i.yan">{{ i.yan }}</small>
           </button>

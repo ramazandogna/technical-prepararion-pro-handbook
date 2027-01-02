@@ -2,7 +2,7 @@
 .os {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   opacity: 0;
   transition: opacity 0.5s;
   --ust: 30px;
@@ -517,7 +517,7 @@ button.kart:hover {
   translate: none;
 }
 .kuruluyor > .dock,
-.kuruluyor :is(.c-menu, .c-logo > .svg, .c-haber, .c-seri, .cubuk > [aria-label='Ara']) {
+.kuruluyor :is(.c-menu, .c-logo > .svg, .c-haber, .c-defter, .c-seri, .cubuk > [aria-label='Ara']) {
   display: none;
 }
 

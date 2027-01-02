@@ -94,11 +94,11 @@ const atlas = computed(() => [
 ])
 </script>
 <template>
-  <template v-if="!ad">
+  <div v-if="!ad" class="sigar">
     <div class="ekran-basi">
       <div>
         <h1>{{ t('Yollar') }}</h1>
-        <p>{{ t('Her yol bir harita. Açıp duraklarına bak, beğendiğinle yürü.') }}</p>
+        <p>{{ t('İşine göre sıralanmış sorular. Hedefine uyanı seç, adım adım ilerle.') }}</p>
       </div>
     </div>
     <div class="atlas" role="group" :aria-label="t('Yollar')">
@@ -123,7 +123,7 @@ const atlas = computed(() => [
         </span>
       </button>
     </div>
-  </template>
+  </div>
 
   <Listem v-else-if="ad === LISTE" />
 

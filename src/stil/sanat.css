@@ -255,13 +255,13 @@
   color: var(--soluk);
   font-variant-numeric: tabular-nums;
 }
-.sayfa-gec nav {
+.sayfalar {
   grid-column: 2;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.sayfa-gec nav > * {
+.sayfalar > * {
   display: grid;
   place-items: center;
   min-width: 38px;
@@ -270,13 +270,13 @@
   font-style: normal;
   font-variant-numeric: tabular-nums;
 }
-.sayfa-gec nav button:hover:not(:disabled, [aria-current]) {
+.sayfalar button:hover:not(:disabled, [aria-current]) {
   background: var(--dolgu-koyu);
 }
-.sayfa-gec nav button:disabled {
+.sayfalar button:disabled {
   opacity: 0.3;
 }
-.sayfa-gec [aria-current] {
+.sayfalar [aria-current] {
   border-radius: 7px;
   rotate: -4deg;
   background: var(--muhur);
@@ -303,16 +303,6 @@
   display: flex;
   align-items: center;
   gap: 20px;
-}
-.raflar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 36px 28px;
-}
-.raf {
-  flex: var(--n) 1 calc(var(--n) * 62px);
-  max-width: calc(var(--n) * 100px);
 }
 .kitaplar {
   position: relative;
@@ -404,19 +394,6 @@
   background: #e5503f;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%);
   filter: drop-shadow(0 1px 1px #0006);
-}
-.hepsi {
-  flex: 1 1 260px;
-  display: grid;
-  gap: 2px;
-  min-height: 52px;
-  padding: 10px 20px;
-  border-radius: var(--k2);
-  background: var(--dolgu);
-  font-weight: 550;
-}
-.hepsi:hover {
-  background: var(--dolgu-koyu);
 }
 .hepsi small {
   font-weight: 400;
@@ -1243,11 +1220,11 @@
     grid-column: 1 !important;
     justify-self: center !important;
   }
-  .sayfa-gec nav {
+  .sayfalar {
     width: 100%;
     max-width: 420px;
   }
-  .sayfa-gec nav > * {
+  .sayfalar > * {
     flex: 1 1 0;
     min-width: 0;
     height: 46px;

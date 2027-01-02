@@ -5,9 +5,10 @@ import { join } from 'node:path'
 const KOK = join(import.meta.dirname, '..')
 const surumler = JSON.parse(fs.readFileSync(join(KOK, 'content/surumler.json'), 'utf8'))
 const BOLUM = [
-  ['yeni', 'Added'],
-  ['degisen', 'Changed'],
-  ['giden', 'Removed'],
+  ['yeni', 'Features'],
+  ['iyilestirme', 'Improvements'],
+  ['duzeltme', 'Fixes'],
+  ['kaldirildi', 'Removed'],
 ]
 export const metin =
   '# Changelog\n\nWritten by `npm run surum` from `content/surumler.json`. Edit that file, not this one.\n' +
@@ -15,8 +16,9 @@ export const metin =
     .map(
       (s) =>
         `\n## ${s.no} (${s.tarih})\n\n${s.ad[1]}\n` +
-        BOLUM.filter(([k]) => s[k].length)
-          .map(([k, ad]) => `\n### ${ad}\n\n${s[k].map((m) => `- ${m[1]}\n`).join('')}`)
+        BOLUM.map(([k, ad]) => [ad, s.notlar.filter((n) => n[0] === k)])
+          .filter(([, l]) => l.length)
+          .map(([ad, l]) => `\n### ${ad}\n\n${l.map((n) => `- ${n[2]}\n`).join('')}`)
           .join(''),
     )
     .join('')

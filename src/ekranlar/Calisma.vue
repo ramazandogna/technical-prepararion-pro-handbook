@@ -227,7 +227,7 @@ function sonraki() {
       </div>
       <div class="cevabin">
         <h2>{{ t('Cevabını yaz') }}</h2>
-        <p>{{ t('Birini ya da birkaçını birlikte aç. Yazdıkların kendiliğinden kaydedilir.') }}</p>
+        <p>{{ t('Yaz, çiz ya da kodla. Hepsi kendiliğinden kaydedilir.') }}</p>
         <div class="araclar" role="group" :aria-label="t('Cevap araçları, birden fazla seçilebilir')">
           <button
             v-for="a in ARACLAR"
@@ -241,14 +241,13 @@ function sonraki() {
             <i><Simge v-if="konum.arac[a.id]" ad="tik" /></i><Simge :ad="a.id" />{{ a.ad }}
           </button>
         </div>
-        <p class="kendin"><Simge ad="goz" />{{ t('Cevabını kimse notlamaz. Kilidi açınca örnek cevapla sen karşılaştırırsın.') }}</p>
       </div>
       <div class="cevaplar">
         <NotEditoru v-if="konum.arac.not" :id="q.id" /><CizimTahtasi v-if="konum.arac.ciz" :id="q.id" /><KodEditoru
           v-if="konum.arac.kod"
           :id="q.id"
         />
-        <p v-if="!aracAcik" class="arac-yok">{{ t('Yukarıdan bir araç seç ya da cevabını sesli anlat.') }}</p>
+        <p v-if="!aracAcik" class="arac-yok">{{ t('Sesli anlatmak da iyi bir prova.') }}</p>
       </div>
       <div v-if="icerik" class="yardim">
         <div v-for="(h, i) in icerik.ipuclari.slice(0, konum.ipucu)" :key="i" class="ipucu">

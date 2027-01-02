@@ -103,3 +103,10 @@ export function ates(seri: number) {
     oran: (seri - taban) / (sonrakiHedef(seri) - taban),
   }
 }
+/** Karşılamadaki alev. guc: 0 sönük, 1 on beşinci günde tam. Kıvılcım: ilk on beş günde üç, sonra her beş günde bir, en çok sekiz. */
+export function kor(seri: number) {
+  return {
+    guc: Math.min(1, seri / 15),
+    kivilcim: Math.min(8, Math.floor(Math.min(seri, 15) / 5) + Math.max(0, Math.floor((seri - 15) / 5))),
+  }
+}

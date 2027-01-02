@@ -12,6 +12,8 @@ import { HEPSI } from '@/durum/iz'
 import { useKayit } from '@/durum/kayit'
 import { git, rastgele } from '@/durum/komutlar'
 import { konum } from '@/durum/os'
+import { olcu } from '@/durum/sigan'
+import Sayfalar from '@/parcalar/Sayfalar.vue'
 import Dugme from '@/parcalar/Dugme.vue'
 import SayfaGec from '@/parcalar/SayfaGec.vue'
 import SoruSatiri from '@/parcalar/SoruSatiri.vue'
@@ -81,11 +83,36 @@ const raflar = computed(() =>
         n: l.length,
         biten,
         oran: biten / l.length,
-        boy: Math.min(226, 112 + KONU[k]!.length * 8) + ((i * 37 + k.length * 11) % 4) * 9,
+        boy: 204 + Math.min(26, KONU[k]!.length) + ((i * 37 + k.length * 11) % 4) * 8,
       }
     }),
   })),
 )
+/**
+ * Raflar açılışta ekrana sığar: kitapların boyu rafa düşen yerden gelir.
+ * Altı göz vardır, beşi raf, sonuncusu bütün sorular. Telefonda sığmayanlar sayfalara bölünür.
+ */
+const rafAlani = ref<HTMLElement>()
+const alan = olcu(rafAlani, { en: 1200, boy: 560 })
+const EN_AZ_RAF = 168
+const sutun = computed(() => (alan.value.en < 620 ? 1 : alan.value.en < 980 ? 2 : 3))
+const satir = computed(() => Math.max(1, Math.min(6 / sutun.value, Math.floor(alan.value.boy / EN_AZ_RAF))))
+const rafSon = computed(() => Math.ceil(6 / (satir.value * sutun.value)))
+const rafNo = ref(1)
+const rafSayfa = computed(() => Math.min(rafNo.value, rafSon.value))
+const gozler = computed(() => {
+  const n = satir.value * sutun.value
+  return [...raflar.value, null].slice((rafSayfa.value - 1) * n, rafSayfa.value * n)
+})
+/** en uzun kitap 253 birim, raf tahtası ve boşluklar 70 piksel */
+const olcek = computed(() => Math.min(1.25, (alan.value.boy / satir.value - 62) / 254))
+/** Telefonda raflar parmakla da kayar */
+let dokunus = 0
+const bas = (e: TouchEvent) => (dokunus = e.touches[0]!.clientX)
+function birak(e: TouchEvent) {
+  const fark = e.changedTouches[0]!.clientX - dokunus
+  if (Math.abs(fark) > 60) rafNo.value = Math.min(rafSon.value, Math.max(1, rafSayfa.value - Math.sign(fark)))
+}
 const kitap = computed(() => raflar.value.flatMap((r) => r.kitaplar).find((x) => x.k === konu.value))
 const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length)
 </script>
@@ -94,7 +121,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
     <header class="ekran-basi">
       <div v-if="!acik">
         <h1>{{ t('Kitaplık') }}</h1>
-        <p>{{ t('Her kitap bir konu. Birini aç, içinden soru seç.') }}</p>
+        <p>{{ t('Her kitap bir konu. Merak ettiğini aç, mülakatta sorulanları çalış.') }}</p>
       </div>
       <div v-else class="kitap-basi">
         <span class="kapak"><Svg :kod="amblem(konu || 'liste')" /></span>
@@ -149,29 +176,42 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
         <Dugme :title="t('Bütün soruları yeniden göster')" @click="temizle">{{ t('Süzgeçleri temizle') }}</Dugme>
       </div>
     </template>
-    <div v-else class="raflar">
-      <section v-for="r in raflar" :key="r.ad" class="raf" :style="{ '--n': r.kitaplar.length }">
-        <div class="kitaplar">
-          <button
-            v-for="b in r.kitaplar"
-            :key="b.k"
-            type="button"
-            class="kn kitap"
-            :style="{ '--h': konuAcisi(b.k), '--boy': `${b.boy}px`, '--kalin': b.n, '--oran': b.oran }"
-            :aria-label="t('{0}, {1} soru, {2} öğrenildi', b.ad, b.n, b.biten)"
-            :title="`${b.ad}\n${b.biten ? t('{0} soru, {1} öğrenildi', b.n, b.biten) : t('{0} soru, henüz başlamadın', b.n)}`"
-            @click="git(`/kitaplik/${b.k}`)"
-          >
-            <i v-if="b.biten" class="ayrac-serit" />
-            <Svg :kod="amblem(b.k)" /><b>{{ b.ad }}</b
-            ><small>{{ b.biten ? `${b.biten}/${b.n}` : b.n }}</small>
+    <template v-else>
+      <div
+        ref="rafAlani"
+        @touchstart.passive="bas"
+        @touchend.passive="birak"
+        class="raflar"
+        :class="{ kisa: olcek < 0.62 }"
+        :style="{ '--sutun': sutun, '--satir': satir }"
+      >
+        <template v-for="r in gozler" :key="r?.ad ?? 'hepsi'">
+          <section v-if="r" class="raf" :style="{ '--n': r.kitaplar.length }">
+            <div class="kitaplar">
+              <button
+                v-for="b in r.kitaplar"
+                :key="b.k"
+                type="button"
+                class="kn kitap"
+                :style="{ '--h': konuAcisi(b.k), '--boy': `${Math.round(b.boy * olcek)}px`, '--kalin': b.n, '--oran': b.oran }"
+                :aria-label="t('{0}, {1} soru, {2} öğrenildi', b.ad, b.n, b.biten)"
+                :title="`${b.ad}\n${b.biten ? t('{0} soru, {1} öğrenildi', b.n, b.biten) : t('{0} soru, henüz başlamadın', b.n)}`"
+                @click="git(`/kitaplik/${b.k}`)"
+              >
+                <i v-if="b.biten" class="ayrac-serit" />
+                <Svg :kod="amblem(b.k)" /><b>{{ b.ad }}</b
+                ><small>{{ b.biten ? `${b.biten}/${b.n}` : b.n }}</small>
+              </button>
+            </div>
+            <h2>{{ r.ad }}</h2>
+          </section>
+          <button v-else type="button" class="hepsi" :title="t('Konulara ayırmadan aç')" @click="git(`/kitaplik/${HEPSI}`)">
+            <Svg :kod="amblem('liste')" /><b>{{ t('Bütün sorular') }}</b
+            ><small>{{ t('{0} soru, {1} öğrenildi', SORULAR.length, ogrenilen) }}</small>
           </button>
-        </div>
-        <h2>{{ r.ad }}</h2>
-      </section>
-      <button type="button" class="hepsi" :title="t('Konulara ayırmadan aç')" @click="git(`/kitaplik/${HEPSI}`)">
-        {{ t('Bütün soruları tek listede gör') }}<small>{{ t('{0} soru, {1} öğrenildi', SORULAR.length, ogrenilen) }}</small>
-      </button>
-    </div>
+        </template>
+      </div>
+      <Sayfalar :sayfa="rafSayfa" :son="rafSon" @git="rafNo = $event" />
+    </template>
   </div>
 </template>

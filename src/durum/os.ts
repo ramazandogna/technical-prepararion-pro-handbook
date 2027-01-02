@@ -1,4 +1,5 @@
 import { reactive, watch } from 'vue'
+import { t } from '@/alan/dil'
 import type { UygulamaId } from '@/alan/simgeler'
 
 /** Pencere yöneticisi: kayda girmeyen, bu cihaza ve oturuma ait durum */
@@ -10,8 +11,10 @@ export interface Bildirim {
   tur: BildirimTuru
   /** ekranda kalacağı süre, verilmezse türüne göre */
   sure?: number
+  /** çentiğe basılınca yeniden açıldı: büyük durur, basılana kadar kapanmaz */
+  buyuk?: boolean
 }
-export type BildirimTuru = 'bilgi' | 'muhur' | 'seri' | 'kopuk' | 'geldi'
+export type BildirimTuru = 'bilgi' | 'muhur' | 'seri' | 'kopuk' | 'geldi' | 'haber' | 'defter'
 export interface Secim {
   ad: string
   tur?: 'ana' | 'tehlike'
@@ -89,6 +92,12 @@ export const os = reactive({
   menu: null as string | null,
   kucultulen: null as UygulamaId | null,
   bildirim: null as Bildirim | null,
+  /** çentiğe basılınca yeniden gösterilecek son bildirim */
+  sonBildirim: null as Omit<Bildirim, 'id'> | null,
+  /** müzik çalarken çentiğe basılınca açılan kutu */
+  centikMuzik: false,
+  /** hatıra defteri sağdan açık */
+  defter: false,
   /** telefon düzeni: alt sekmeler ve üst başlık */
   dar: false,
   /** telefondaki menü sayfası */
@@ -114,6 +123,9 @@ let sirada: Omit<Bildirim, 'id'> | null = null
 function goster(b: Omit<Bildirim, 'id'>) {
   clearTimeout(zaman)
   os.bildirim = { ...b, id: ++sayac }
+  os.centikMuzik = false
+  os.sonBildirim = b
+  if (b.buyuk) return
   zaman = setTimeout(
     () => {
       os.bildirim = null
@@ -124,6 +136,23 @@ function goster(b: Omit<Bildirim, 'id'>) {
     },
     b.sure ?? (b.dugme ? 7000 : sirada ? 2200 : 3200),
   )
+}
+export function bildirimKapat() {
+  clearTimeout(zaman)
+  os.bildirim = null
+  os.centikMuzik = false
+}
+/** Çentiğe basıldı: kaçan bildirim büyük olarak geri gelir */
+export function centikAc(muzikVar: boolean) {
+  if (os.bildirim?.buyuk || os.centikMuzik) return bildirimKapat()
+  if (muzikVar) {
+    bildirimKapat()
+    os.centikMuzik = true
+  } else sonBildirimiAc()
+}
+export function sonBildirimiAc() {
+  bildirimKapat()
+  goster({ ...(os.sonBildirim ?? { baslik: t('Yeni bildirim yok'), alt: '', tur: 'bilgi' }), buyuk: true })
 }
 /** Haberler çentikten çıkar. sonra: aynı anda olan ikinci haber, ilki bitince görünür. */
 export function bildir(

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-/** Sayfalar arası geçiş. Bulunulan sayfa kırmızı mühür karesidir. */
+/** Sayfalar arası geçiş. */
 import { t } from '@/alan/dil'
 import { computed } from 'vue'
-import { sayfaNolari } from '@/alan/sayfa'
 import { konum, SAYFA_BOYLARI } from '@/durum/os'
+import Sayfalar from './Sayfalar.vue'
 import Secenekler from './Secenekler.vue'
 const p = defineProps<{ sayfa: number; toplam: number }>()
 const e = defineEmits<{ git: [number] }>()
@@ -20,39 +20,7 @@ function boy(b: (typeof SAYFA_BOYLARI)[number]) {
 <template>
   <div class="sayfa-gec">
     <span class="sg-ozet">{{ t('{0}-{1} / {2} soru', bas + 1, Math.min(toplam, bas + konum.sayfaBoyu), toplam) }}</span>
-    <nav v-if="son > 1" :aria-label="t('Sayfalar')">
-      <button
-        type="button"
-        :aria-label="t('Önceki sayfa')"
-        :title="t('Önceki sayfa')"
-        :disabled="sayfa === 1"
-        @click="$emit('git', sayfa - 1)"
-      >
-        ‹
-      </button>
-      <template v-for="(n, i) in sayfaNolari(sayfa, son)" :key="i">
-        <i v-if="!n">…</i>
-        <button
-          v-else
-          type="button"
-          :aria-label="t('{0}. sayfa', n)"
-          :title="t('{0}. sayfa', n)"
-          :aria-current="n === sayfa ? 'page' : undefined"
-          @click="$emit('git', n)"
-        >
-          {{ n }}
-        </button>
-      </template>
-      <button
-        type="button"
-        :aria-label="t('Sonraki sayfa')"
-        :title="t('Sonraki sayfa')"
-        :disabled="sayfa === son"
-        @click="$emit('git', sayfa + 1)"
-      >
-        ›
-      </button>
-    </nav>
+    <Sayfalar :sayfa="sayfa" :son="son" @git="$emit('git', $event)" />
     <div class="sg-boy">
       <span>{{ t('Sayfada') }}</span><Secenekler
         :ad="t('Bir sayfada kaç soru')"

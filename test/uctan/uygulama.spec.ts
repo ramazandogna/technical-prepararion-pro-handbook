@@ -12,6 +12,9 @@ const HABERLER = {
     tarih: new Date(Date.now() - i * 3_600_000).toISOString(),
   })),
 }
+/** Hatıra defteri herkese açık bir adrestedir, testler gerçek deftere dokunmaz */
+const DEFTER_ADRES = 'https://textdb.dev/api/data/temrin-defter-v1-*'
+const ACIK = { 'access-control-allow-origin': '*' }
 /** Her testte konsol hatası ve yatay taşma da denetlenir */
 const test = temel.extend<{ temiz: void }>({
   temiz: [
@@ -20,6 +23,7 @@ const test = temel.extend<{ temiz: void }>({
       page.on('pageerror', (e) => hatalar.push(e.message))
       page.on('console', (m) => m.type() === 'error' && hatalar.push(m.text()))
       await page.route(HABER_ADRES, (r) => r.fulfill({ json: HABERLER, headers: { 'access-control-allow-origin': '*' } }))
+      await page.route(DEFTER_ADRES, (r) => r.fulfill({ body: '', headers: ACIK }))
       await kullan()
       expect(hatalar).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
@@ -139,28 +143,142 @@ test('masaüstü pencerenin arkasında kalır, pencere kapanınca öne gelir', a
   await expect(page.locator('.masa')).not.toHaveClass(/arkada/)
 })
 
-test('haberler: masada üç başlık, pencerede süzgeç ve devamı, bağlantı yoksa son liste', async ({ page }) => {
+test('haberler: masada dört başlık balonda açılır, pencerede süzgeç ve sayfalar, bağlantı yoksa son liste', async ({ page }) => {
   await kayitla(page)
   await page.goto('./')
   await hazir(page)
-  const kart = page.locator('.kart-haber')
-  // Üç haber ayrı konulardan gelir
-  await expect(kart.getByRole('link')).toHaveText(['Haber 1', 'Haber 4', 'Haber 6'])
-  await kart.getByRole('button', { name: 'Devamını gör' }).click()
+  const bulten = page.getByRole('region', { name: 'Haberler' })
+  // Her haber ayrı konudan gelir. Basınca siteye gidilmez, ayrıntısı açılır.
+  await expect(bulten.locator('li > button')).toHaveText(['Haber 1', 'Haber 4', 'Haber 6', 'Haber 7'])
+  await expect(bulten.getByRole('link')).toHaveCount(0)
+  await bulten.getByRole('button', { name: 'Haber 4' }).click()
+  await expect(bulten.locator('.bulten-balon')).toContainText('Örnek')
+  await expect(page).toHaveURL(/handbook\/$|\/$/)
+  await page.keyboard.press('Escape')
+  await expect(bulten.locator('.bulten-balon')).toHaveCount(0)
+  await bulten.getByRole('button', { name: 'Devamını gör' }).click()
   await expect(page).toHaveURL(/\/haberler$/)
   const satir = pencere(page).locator('.haberler li')
-  await expect(satir).toHaveCount(20)
+  await expect(satir.first()).toContainText('Haber 1')
+  await expect(satir.first().locator('.hk')).toHaveText('Yapay zekâ')
   await expect(satir.first().getByRole('link')).toHaveAttribute('rel', /noopener/)
-  await page.getByRole('button', { name: 'Daha fazla göster' }).click()
-  await expect(satir).toHaveCount(40)
-  await pencere(page).getByText('Araçlar', { exact: true }).click()
-  await expect(satir).toHaveCount(11)
+  await page.getByRole('button', { name: 'Sonraki sayfa' }).click()
+  await expect(satir.first()).not.toContainText(/Haber 1$/)
+  await pencere(page).getByRole('group').getByText('Araçlar', { exact: true }).click()
+  await expect(satir.first()).toContainText('Haber 4')
   await page.unroute(HABER_ADRES)
-  await page.route(HABER_ADRES, (r) => r.fulfill({ body: 'bozuk', headers: { 'access-control-allow-origin': '*' } }))
+  await page.route(HABER_ADRES, (r) => r.fulfill({ body: 'bozuk', headers: ACIK }))
   await page.reload()
   await hazir(page)
+  await expect(satir.first()).toContainText('Haber 1')
+  await expect(pencere(page).getByText('son okuduğun liste duruyor')).toBeVisible()
+})
+
+test('haberler yenilenince çentik söyler, çentiğe basınca son bildirim büyük açılır', async ({ page }) => {
+  await kayitla(page)
+  await page.addInitScript(
+    (h) => (localStorage['temrin-haber'] ??= h),
+    JSON.stringify({ ...HABERLER, guncel: '2026-01-01', haberler: HABERLER.haberler.slice(3) }),
+  )
+  await page.goto('./')
+  await hazir(page)
+  const bildirim = page.locator('.centik .bildirim')
+  await expect(bildirim).toContainText('Haberler yenilendi')
+  await expect(bildirim).toHaveCount(0, { timeout: 12_000 })
+  await page.getByRole('button', { name: 'Son bildirim' }).click()
+  await expect(bildirim).toHaveClass(/buyuk/)
+  await bildirim.getByRole('button', { name: 'Haberlere bak' }).click()
+  await expect(page).toHaveURL(/\/haberler$/)
+})
+
+test('hatıra defteri: okunmamışı sayar, not ve etiket yazılır, tepki verilir, kaba söz ve bağlantı geçmez', async ({ page }) => {
+  const simdi = Date.now()
+  const not = (n: number, e: object[] = []) => ({ i: `deneme${n}`, a: 'Ela', m: `Not ${n}`, e, z: simdi - n * 60_000, o: [0, 0, 0, 0, 0] })
+  let depo = JSON.stringify({
+    v: 1,
+    l: [
+      not(1, [
+        { t: 'yer', d: 'yollar' },
+        { t: 'github', d: 'ela' },
+      ]),
+      ...Array.from({ length: 19 }, (_, i) => not(i + 2)),
+    ],
+  })
+  await page.route(DEFTER_ADRES, async (r) => {
+    if (r.request().method() === 'POST') depo = r.request().postData()!
+    await r.fulfill({ body: depo, headers: ACIK })
+  })
+  await page.addInitScript((z) => (localStorage['temrin-defter'] ??= JSON.stringify({ gorulen: z })), simdi - 2.5 * 60_000)
+  await kayitla(page)
+  await page.goto('./')
+  await hazir(page)
+  const kulp = page.locator('.defter-kulp')
+  await expect(kulp).toHaveText('2')
+  await kulp.click()
+  const defter = page.getByRole('dialog', { name: 'Hatıra defteri' })
+  const satir = defter.locator('.df-liste li')
   await expect(satir).toHaveCount(20)
-  await expect(pencere(page).getByText('en son inen liste görünüyor')).toBeVisible()
+  await expect(satir.first().getByRole('link', { name: '/ela' })).toHaveAttribute('href', 'https://github.com/ela')
+  // Beğen, sonra fikrini değiştir
+  await satir
+    .first()
+    .getByRole('button', { name: /^Beğendim/ })
+    .click()
+  await expect(satir.first().getByRole('button', { name: 'Beğendim, 1' })).toHaveAttribute('aria-pressed', 'true')
+  await satir
+    .first()
+    .getByRole('button', { name: /^Güldüm/ })
+    .click()
+  await expect(satir.first().getByRole('button', { name: 'Beğendim, 0' })).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => JSON.parse(depo).l[0].o).toEqual([0, 0, 1, 0, 0])
+  const yazi = defter.getByLabel('Notun')
+  const yaz = defter.getByRole('button', { name: 'Deftere yaz' })
+  await yazi.fill('siteme gel ornek.com')
+  await yaz.click()
+  await expect(defter.getByRole('alert')).toContainText('Bağlantı yazılamaz')
+  await yazi.fill('MERHABA <b>dünya</b> & herkes')
+  await defter.getByRole('button', { name: 'Soru etiketle' }).click()
+  await defter.getByLabel('Soru ara').fill('event loop')
+  await defter.locator('.df-soru').first().click()
+  await yaz.click()
+  await expect(satir.first().locator('.df-metin')).toHaveText('Merhaba b dünya b herkes')
+  // Yirmi bir olunca en eskisi düşer
+  await expect(satir).toHaveCount(20)
+  expect(JSON.parse(depo).l).toHaveLength(20)
+  await satir.first().locator('.de').click()
+  await expect(page).toHaveURL(/\/soru\//)
+  await expect(defter).toHaveCount(0)
+  await ac(page, 'masa')
+  await expect(kulp).toHaveText('')
+})
+
+test('bölümler açılışta ekrana sığar', async ({ page }) => {
+  await kayitla(page)
+  for (const yol of [
+    'kitaplik',
+    'yollar',
+    'haberler',
+    'gecmis',
+    'ayarlar/kimlik',
+    'ayarlar/dil',
+    'ayarlar/gorunum',
+    'ayarlar/davranis',
+    'ayarlar/veri',
+  ]) {
+    await page.goto(`./${yol}`)
+    await hazir(page)
+    await expect(page.locator('.govde h1')).toBeVisible()
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const g = document.querySelector('.govde')!
+            return g.scrollHeight - g.clientHeight
+          }),
+        { message: yol },
+      )
+      .toBeLessThanOrEqual(1)
+  }
 })
 
 test('menü: logo ve ad tek düğme, görünüm ayarlarına götürür', async ({ page }, bilgi) => {
@@ -174,7 +292,7 @@ test('menü: logo ve ad tek düğme, görünüm ayarlarına götürür', async (
     /Ana ekran/,
     /Müzik/,
     /Haberler/,
-    /Son yorumlar/,
+    /Hatıra defteri/,
     /Görünüm/,
     /Eşitleme/,
     /Bütün/,
@@ -486,8 +604,6 @@ async function sahteYoutube(page: Page) {
 test('müzik: kendi penceresinde çalar, listede gezilir, köşeye küçülür ve kalır', async ({ page }) => {
   await sahteYoutube(page)
   await kur(page)
-  // Çentiğe basmak bir şey açmaz, müzik menü çubuğundadır
-  await page.mouse.click(page.viewportSize()!.width / 2, 20)
   const pen = page.getByRole('region', { name: 'Müzik', exact: true })
   await expect(pen).toHaveCount(0)
   await page.locator('.cubuk').getByRole('button', { name: 'Müzik', exact: true }).click()
@@ -515,6 +631,16 @@ test('müzik: kendi penceresinde çalar, listede gezilir, köşeye küçülür v
   await expect(pen.locator('.mz-liste .simdi')).toHaveText('2Parça bbb')
   await expect(pen.locator('.mz-ust small')).toHaveText('Listede 2 / 2')
   await expect(pen.getByRole('button', { name: 'Sonraki' })).toBeDisabled()
+  // Çentikte de önceki, duraklat ve sonraki vardır
+  const centik = page.locator('.centik')
+  await centik.getByRole('button', { name: 'Çalan müzik' }).click()
+  await expect(centik.locator('.ce-muzik b')).toHaveText('Parça bbb')
+  await centik.getByRole('button', { name: 'Önceki' }).click()
+  await expect(pen.locator('.mz-liste .simdi')).toHaveText('1Parça aaa')
+  await centik.getByRole('button', { name: 'Duraklat' }).click()
+  await expect(centik.getByRole('button', { name: 'Çal', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(centik.locator('.ce-muzik')).toHaveCount(0)
   // Küçülünce yalnızca video kalır, YouTube'un istediği ölçünün altına inmez ve ekran değişince sürer
   await pen.getByRole('button', { name: 'Müziği küçült' }).click()
   await expect(pen.locator('.mp-ic')).toBeHidden()
@@ -583,6 +709,7 @@ test('her tıklanır ögenin açıklaması var', async ({ page }, bilgi) => {
     'yollar/ffs',
     'yollar/ffs/1',
     'yollar/liste',
+    'haberler',
     'notlar',
     'gecmis',
     'ayarlar/kimlik',
@@ -632,6 +759,12 @@ test('künye, öbür uygulamalar ve sürüm notları', async ({ page }) => {
   const no = (await surum.textContent())!
   await surum.click()
   await expect(page.locator('.surum[open] summary')).toContainText(no)
+  await page
+    .getByRole('group', { name: 'Not türü' })
+    .getByRole('button', { name: /^Düzeltme/ })
+    .click()
+  await expect(page.locator('.surum .su-rozet').first()).toHaveText('Düzeltme')
+  await expect(page.locator('.surum .su-yeni')).toHaveCount(0)
   await ac(page, 'masa')
   // Boncuğa basmak siteye götürmez, tanıtım kartını açar
   const dugme = page.getByRole('button', { name: 'Boncuk’u tanı' })
@@ -772,7 +905,8 @@ test('yer çubuğu: sorudan kitaba, aynı sayfaya ve aynı yere dönülür', asy
       ? page.getByRole('button', { name: `Geri dön: ${ad}` }).click()
       : yer.getByRole('button', { name: ad, exact: true }).click()
   await cik('Kitaplık')
-  await expect(page.locator('.raf')).toHaveCount(5)
+  // Telefonda raflar sayfa sayfa gelir
+  await expect(page.locator('.raf')).toHaveCount(telefonda(page) ? 1 : 5)
   await cik('Ada')
   await expect(page.locator('.pencere')).toHaveCount(0)
 })
@@ -852,6 +986,8 @@ test.describe('hareketli', () => {
     // Ayarlar açıkken sırayla denenir, her efekt için sayfa yeniden yüklenmez
     await page.goto('./ayarlar/gorunum')
     await hazir(page)
+    await page.getByRole('group', { name: 'Görünüm' }).getByRole('button', { name: 'Dock efekti' }).click()
+    await expect(page.locator('.dock.deneme')).toBeVisible()
     const durgun = await hal()
     for (const ad of ['Büyüteç', 'Dalga', 'Yay', 'Eğilme', 'Işık', 'Sakin']) {
       await page
@@ -928,6 +1064,8 @@ test.describe('hareketli', () => {
     await expect(page.locator('.pencere-enter-active')).toHaveCount(0)
     // Telefonda dock yoktur, seçeneği de görünmez
     if (telefonda(page)) return
+    await page.getByRole('group', { name: 'Görünüm' }).getByRole('button', { name: 'Dock efekti' }).click()
+    await expect(page.locator('.dock.deneme')).toBeVisible()
     const ust = await page.locator('.dock.deneme button').evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)))
     expect(ust.length).toBeGreaterThan(5)
     expect(new Set(ust).size).toBe(1)
@@ -956,6 +1094,7 @@ test.describe('hareketli', () => {
     ] as const) {
       await page.goto('./ayarlar/gorunum')
       await hazir(page)
+      await page.getByRole('group', { name: 'Görünüm' }).getByRole('button', { name: 'Arka plan' }).click()
       await page.getByRole('group', { name: 'Arka plan' }).getByRole('button', { name: ad }).click()
       await ac(page, 'masa')
       await expect(page.locator('.imza')).toHaveText(imza)
@@ -984,6 +1123,7 @@ test.describe('hareketli', () => {
     await page.goto('./ayarlar/gorunum')
     await hazir(page)
     expect(await oynayan()).toBe(0)
+    await page.getByRole('group', { name: 'Görünüm' }).getByRole('button', { name: 'Arka plan' }).click()
     await page.getByRole('switch', { name: /^Hafif hareket/ }).click()
     await expect(page.locator('.canli')).toHaveCount(0)
   })

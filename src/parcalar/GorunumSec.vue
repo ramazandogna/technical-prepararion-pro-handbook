@@ -28,15 +28,21 @@ const { koyu } = useGorunum()
           <span :data-palette="k"><i /><i /><i /></span>{{ a }}
         </button>
       </div>
-      <h2>{{ t('Açık ya da koyu') }}</h2>
-      <Secenekler
-        :ad="t('Açık ya da koyu')"
-        :secenekler="ciftler(GORUNUM)"
-        :secili="s.k.tercih.gorunum"
-        @sec="s.tercih({ gorunum: $event })"
-      />
-      <h2>{{ t('Pencerelerin yüzeyi') }}</h2>
-      <Secenekler :ad="t('Yüzey')" :secenekler="ciftler(YUZEY)" :secili="s.k.tercih.yuzey" @sec="s.tercih({ yuzey: $event })" />
+      <div class="gs-ikili">
+        <div>
+          <h2>{{ t('Açık ya da koyu') }}</h2>
+          <Secenekler
+            :ad="t('Açık ya da koyu')"
+            :secenekler="ciftler(GORUNUM)"
+            :secili="s.k.tercih.gorunum"
+            @sec="s.tercih({ gorunum: $event })"
+          />
+        </div>
+        <div>
+          <h2>{{ t('Pencerelerin yüzeyi') }}</h2>
+          <Secenekler :ad="t('Yüzey')" :secenekler="ciftler(YUZEY)" :secili="s.k.tercih.yuzey" @sec="s.tercih({ yuzey: $event })" />
+        </div>
+      </div>
     </template>
     <template v-else-if="bolum === 'duvar'">
       <div class="duvarlar" role="group" :aria-label="t('Arka plan')">

@@ -34,6 +34,12 @@ const konular = computed(() => {
 })
 </script>
 <template>
+  <header class="ekran-basi">
+    <div>
+      <h1>{{ t('Geçmiş') }}</h1>
+      <p>{{ t('Öğrendiğin her soru bir iz bırakır. Hangi gün ne çalıştığına bak.') }}</p>
+    </div>
+  </header>
   <div class="gecmis">
     <section class="takvim">
       <div class="sayilar">
@@ -72,7 +78,7 @@ const konular = computed(() => {
       <div class="gun-basi">
         <button type="button" :aria-label="t('Önceki gün')" :title="t('Önceki gün')" @click="sec(gunAnahtari(gunEkle(gun, -1)))">‹</button>
         <div>
-          <h1>{{ secili === bugun ? t('Bugün') : `${gun.getDate()} ${AY[gun.getMonth()]}` }}</h1>
+          <h2>{{ secili === bugun ? t('Bugün') : `${gun.getDate()} ${AY[gun.getMonth()]}` }}</h2>
           <p>
             {{ GUN[gun.getDay()] }}<template v-if="secili === bugun">, {{ gun.getDate() }} {{ AY[gun.getMonth()] }}</template>
           </p>

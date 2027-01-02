@@ -312,6 +312,7 @@ describe('haberler', () => {
   })
   it('öne çıkanlar ayrı konulardan seçilir, konu yetmezse sıradakiyle dolar', () => {
     const l = haberOku({ haberler: ['ai', 'ai', 'dil', 'ai'].map((k, i) => ({ ...h, adres: `https://a.dev/${i}`, konu: [k] })) })!.liste
-    expect(oneCikan(l).map((x) => x.adres.at(-1))).toEqual(['0', '2', '1'])
+    expect(oneCikan(l).map((x) => x.adres.at(-1))).toEqual(['0', '2', '1', '3'])
+    expect(oneCikan(l, 2).map((x) => x.adres.at(-1))).toEqual(['0', '2'])
   })
 })

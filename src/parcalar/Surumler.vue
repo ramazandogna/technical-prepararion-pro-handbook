@@ -1,40 +1,61 @@
 <script setup lang="ts">
-/** Sürüm notları: hangi sürümde ne geldi, ne değişti, ne gitti. Kaynağı content/surumler.json. */
+/**
+ * Sürüm notları. Her notun türü rozetle yazar, süzgeç bütün sürümlerde o türü toplar.
+ * Sürüm rengi önemini söyler: büyük sürüm mühür, ara sürüm vurgu, yama soluk renktedir. Kaynağı content/surumler.json.
+ */
+import { computed, ref } from 'vue'
 import { DIL, t } from '@/alan/dil'
 import { AY, gunden } from '@/alan/zaman'
 import surumler from '../../content/surumler.json'
-type Metin = [string, string]
+type Tur = 'yeni' | 'iyilestirme' | 'duzeltme' | 'kaldirildi'
+type Not = [tur: Tur, tr: string, en: string]
 interface Surum {
   no: string
   tarih: string
-  ad: Metin
-  yeni: Metin[]
-  degisen: Metin[]
-  giden: Metin[]
+  ad: [string, string]
+  notlar: Not[]
 }
-const yaz = (m: Metin) => m[DIL === 'en' ? 1 : 0]
+const LISTE = surumler as unknown as Surum[]
+const d = DIL === 'en' ? 1 : 0
+const TUR: Record<Tur, string> = {
+  yeni: t('Yenilik'),
+  iyilestirme: t('İyileştirme'),
+  duzeltme: t('Düzeltme'),
+  kaldirildi: t('Kaldırıldı'),
+}
+const suz = ref<Tur | ''>('')
+const sayi = (k: Tur) => LISTE.reduce((n, s) => n + s.notlar.filter((x) => x[0] === k).length, 0)
+const gorunen = computed(() =>
+  LISTE.map((s) => ({ ...s, notlar: suz.value ? s.notlar.filter((n) => n[0] === suz.value) : s.notlar })).filter((s) => s.notlar.length),
+)
+const onem = (no: string) => (/\.0\.0$/.test(no) ? 'buyuk' : no.endsWith('.0') ? 'ara' : 'yama')
 const gun = (k: string) => `${gunden(k).getDate()} ${AY[gunden(k).getMonth()]} ${gunden(k).getFullYear()}`
-const BOLUM = [
-  ['yeni', t('Geldi')],
-  ['degisen', t('Değişti')],
-  ['giden', t('Gitti')],
-] as const
-const LISTE = surumler as Surum[]
 </script>
 <template>
-  <details v-for="(s, i) in LISTE" :key="s.no" class="kutu surum" :open="!i">
-    <summary :title="t('Bu sürümün notlarını aç ya da kapat')">
+  <div class="su-suzgec" role="group" :aria-label="t('Not türü')">
+    <button
+      v-for="(ad, k) in TUR"
+      :key="k"
+      type="button"
+      class="su-rozet"
+      :class="`su-${k}`"
+      :aria-pressed="suz === k"
+      :title="suz === k ? t('Süzgeci kaldır') : t('Yalnızca bunları göster')"
+      @click="suz = suz === k ? '' : k"
+    >
+      {{ ad }} <b>{{ sayi(k) }}</b>
+    </button>
+  </div>
+  <details v-for="(s, i) in gorunen" :key="s.no + suz" class="kutu surum" :class="`so-${onem(s.no)}`" :open="!i || !!suz">
+    <summary :title="t('Notları aç ya da kapat')">
       <b>v{{ s.no }}</b
-      ><span>{{ yaz(s.ad) }}</span
+      ><span>{{ s.ad[d] }}</span
       ><small>{{ gun(s.tarih) }}</small>
     </summary>
-    <template v-for="[k, ad] in BOLUM" :key="k">
-      <div v-if="s[k].length" :class="`su-${k}`">
-        <h3>{{ ad }}</h3>
-        <ul>
-          <li v-for="m in s[k]" :key="m[0]">{{ yaz(m) }}</li>
-        </ul>
-      </div>
-    </template>
+    <ul>
+      <li v-for="n in s.notlar" :key="n[1]">
+        <i class="su-rozet" :class="`su-${n[0]}`">{{ TUR[n[0]] }}</i><span>{{ n[d + 1] }}</span>
+      </li>
+    </ul>
   </details>
 </template>

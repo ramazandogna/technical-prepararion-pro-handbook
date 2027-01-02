@@ -117,35 +117,6 @@
 .surum summary span {
   flex: 1;
 }
-.surum h3 {
-  margin: 16px 0 6px;
-  font-size: var(--f1);
-  font-weight: 650;
-}
-.surum .su-yeni h3 {
-  color: var(--olumlu);
-}
-.surum .su-degisen h3 {
-  color: var(--vurgu);
-}
-.surum .su-giden h3 {
-  color: var(--muhur);
-}
-.surum li {
-  position: relative;
-  padding: 4px 0 4px 16px;
-  line-height: 1.5;
-}
-.surum li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 0.95em;
-  width: 5px;
-  height: 5px;
-  border-radius: 1.5px;
-  background: color-mix(in srgb, var(--yazi) 38%, transparent);
-}
 @media (max-width: 860px) {
   .kunye {
     display: grid;

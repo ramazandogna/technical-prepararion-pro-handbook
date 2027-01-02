@@ -53,7 +53,7 @@ onBeforeUnmount(() => {
       <div v-if="acik" class="bo-kart">
         <b>Boncuk</b>
         <p>{{ t('Geliştirdiğim uygulama: ekran ve ses kaydı, düzenleme, video ve resim oynatıcı') }}</p>
-        <a href="https://boncuk.ramazandogna.com" target="_blank" rel="noopener" :title="t('{0} sitesini yeni sekmede aç', 'Boncuk')"
+        <a href="https://boncuk.ramazandogna.com" target="_blank" rel="noopener" :title="t('{0} sitesini aç', 'Boncuk')"
           >{{ t('Ürünü incele') }}<Simge ad="disari"
         /></a>
       </div>
