@@ -4,7 +4,7 @@
 
 # Temrin
 
-**A free, open source operating system for technical interviews.**<br>
+**A free operating system for technical interviews.**<br>
 You write, draw or code your answer first. Then you look. Then you decide if you learned it.
 
 [![Stars](https://img.shields.io/github/stars/ramazandogna/technical-prepararion-pro-handbook?style=flat&logo=github&label=stars&color=c8432f)](https://github.com/ramazandogna/technical-prepararion-pro-handbook/stargazers)
@@ -88,6 +88,8 @@ flowchart LR
 
 ## Run it
 
+For contributors. See the [license](#license) first.
+
 You need Node.js 22.18 or later.
 
 ```sh
@@ -119,6 +121,10 @@ A push to `main` is published only when all checks pass.
 The fastest way to help is a question you were really asked. [Open an issue](https://github.com/ramazandogna/technical-prepararion-pro-handbook/issues/new/choose), or read [CONTRIBUTING.md](CONTRIBUTING.md) and send the Markdown file yourself. Corrections and translated answers are just as welcome.
 
 If Temrin helped you prepare, a star makes it easier for the next person to find.
+
+## License
+
+All rights reserved. The code is public to read, not to reuse: you need written permission to use, copy or distribute any part of it. The live site is free for everyone. See [LICENSE](LICENSE).
 
 ---
 

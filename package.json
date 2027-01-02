@@ -2,6 +2,7 @@
   "name": "temrin",
   "version": "1.5.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Teknik mülakata yazarak çalıştıran, işletim sistemi gibi davranan ücretsiz kılavuz",
   "type": "module",
   "engines": {

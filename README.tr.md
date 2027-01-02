@@ -4,7 +4,7 @@
 
 # Temrin
 
-**Teknik mülakatlar için ücretsiz ve açık kaynak bir işletim sistemi.**<br>
+**Teknik mülakatlar için ücretsiz bir işletim sistemi.**<br>
 Cevabı önce sen yazar, çizer ya da kodlarsın. Sonra bakarsın. Öğrendiğine sen karar verirsin.
 
 [**Temrin’i aç**](https://ramazandogna.github.io/technical-prepararion-pro-handbook/) ·
@@ -53,5 +53,9 @@ Denetimler, mimari ve görseller [İngilizce README](README.md) içinde.
 En değerli katkı, sana gerçekten sorulmuş bir soru. [Kayıt aç](https://github.com/ramazandogna/technical-prepararion-pro-handbook/issues/new/choose) ya da [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını okuyup soruyu kendin gönder.
 
 Temrin işine yaradıysa bir yıldız, sıradaki kişinin onu bulmasını kolaylaştırır.
+
+## Lisans
+
+Tüm hakları saklıdır. Kod okunabilir ama yazılı izin olmadan kullanılamaz, kopyalanamaz ve dağıtılamaz. Siteyi kullanmak herkese ücretsizdir. Ayrıntısı [LICENSE](LICENSE) dosyasında.
 
 Tasarlayan ve geliştiren: [Ramazan Doğan](https://ramazandogna.com)

@@ -2,6 +2,8 @@
 
 Thank you for helping. You can write issues and pull requests in Turkish or English.
 
+Temrin is not open source. By sending a contribution you agree to the terms in [LICENSE](LICENSE).
+
 ## Add or fix a question
 
 1. Questions are Markdown files in `content/sorular/<topic>/<id>.md`. Use [a finished one](content/sorular/react/react-state-snapshot-batching.md) as your model.
