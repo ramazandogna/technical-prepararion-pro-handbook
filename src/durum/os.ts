@@ -8,8 +8,10 @@ export interface Bildirim {
   alt: string
   dugme?: { ad: string; is: () => void }
   tur: BildirimTuru
+  /** ekranda kalacağı süre, verilmezse türüne göre */
+  sure?: number
 }
-export type BildirimTuru = 'bilgi' | 'muhur' | 'seri'
+export type BildirimTuru = 'bilgi' | 'muhur' | 'seri' | 'kopuk' | 'geldi'
 export interface Secim {
   ad: string
   tur?: 'ana' | 'tehlike'
@@ -78,6 +80,8 @@ watch(
 
 export const os = reactive({
   hazir: false,
+  /** günün ilk açılışı sürüyor: önce seri görünür */
+  acilis: false,
   kapali: false,
   tamEkran: false,
   arama: false,
@@ -118,7 +122,7 @@ function goster(b: Omit<Bildirim, 'id'>) {
       // Çentik kapanıp yeniden açılsın, iki haber birbirine karışmasın
       if (s) zaman = setTimeout(() => goster(s), 420)
     },
-    b.dugme ? 7000 : sirada ? 2200 : 3200,
+    b.sure ?? (b.dugme ? 7000 : sirada ? 2200 : 3200),
   )
 }
 /** Haberler çentikten çıkar. sonra: aynı anda olan ikinci haber, ilki bitince görünür. */
@@ -128,8 +132,14 @@ export function bildir(
   dugme?: Bildirim['dugme'],
   tur: BildirimTuru = 'bilgi',
   sonra?: { baslik: string; alt: string; tur: BildirimTuru },
+  sure?: number,
 ) {
   sirada = sonra ?? null
-  goster({ baslik, alt, dugme, tur })
+  goster({ baslik, alt, dugme, tur, sure })
+}
+/** Bağlantı haberi: önemli olduğu için büyük durur ve okunacak kadar kalır */
+export function bildirAg(tur: 'kopuk' | 'geldi', baslik: string, alt: string) {
+  sirada = null
+  goster({ baslik, alt, tur, sure: tur === 'kopuk' ? 10_000 : 5000 })
 }
 export const sor = (i: Iletisim) => (os.iletisim = i)

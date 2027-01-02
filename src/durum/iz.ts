@@ -23,6 +23,7 @@ export const AYAR_BOLUM = {
   gorunum: t('Görünüm'),
   davranis: t('Davranış#ayar'),
   veri: t('Verilerim'),
+  surumler: t('Sürümler'),
   hakkinda: t('Hakkında'),
 }
 /** Süzgeçle açılan kitabın adı */
@@ -69,6 +70,8 @@ function ekranIzi(r: Pick<RouteLocationNormalizedLoaded, 'meta' | 'params' | 'qu
       const [, ay, gun] = p('gun').split('-').map(Number)
       return gun ? [kok, { ad: `${gun} ${AY[ay! - 1]}`, yol: r.fullPath }] : [kok]
     }
+    case 'haber':
+      return [kok]
     case 'ayar': {
       const b = p('bolum') as keyof typeof AYAR_BOLUM
       return b in AYAR_BOLUM ? [kok, { ad: AYAR_BOLUM[b], yol: r.fullPath }] : [kok]

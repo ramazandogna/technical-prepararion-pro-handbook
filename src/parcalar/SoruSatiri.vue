@@ -4,7 +4,7 @@ import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { amblem, daglar, konuAcisi } from '@/alan/kimlik'
 import { muhurSvg } from '@/alan/simgeler'
-import { KONU, ONEM, soru, ZORLUK } from '@/alan/sorular'
+import { icerikAl, KONU, ONEM, soru, ZORLUK } from '@/alan/sorular'
 import { useKayit } from '@/durum/kayit'
 import { git, listeyeKoy } from '@/durum/komutlar'
 import { konum } from '@/durum/os'
@@ -25,7 +25,13 @@ const listede = computed(() => !!s.k.liste[p.id]?.var)
 </script>
 <template>
   <div class="soru-karti" :class="[`z-${q.zorluk}`, { dar, tamam: muhur }]">
-    <button type="button" class="satir" @click="git(`/soru/${id}`)">
+    <button
+      type="button"
+      class="satir"
+      :title="`${q.baslik}\n${muhur ? t('Öğrendin, cevabına yeniden bakabilirsin') : yarim ? t('Kaldığın yerden sürdür') : t('Soruyu aç ve çalışmaya başla')}`"
+      @pointerenter="icerikAl(id).catch(() => null)"
+      @click="git(`/soru/${id}`)"
+    >
       <span class="dag-karo"><Svg :kod="daglar(q.zorluk)" />{{ ZORLUK[q.zorluk] }}</span>
       <span class="sk-metin">
         <b>{{ q.baslik }}</b>

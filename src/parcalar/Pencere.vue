@@ -9,6 +9,7 @@ import { masayaDon, teknikKapat } from '@/durum/komutlar'
 import { soru } from '@/alan/sorular'
 import { os } from '@/durum/os'
 import { useIz } from '@/durum/iz'
+import Kunye from './Kunye.vue'
 import YerCubugu from './YerCubugu.vue'
 
 const p = defineProps<{ id: UygulamaId }>()
@@ -88,6 +89,7 @@ onMounted(() => {
         type="button"
         class="bilgi tel-bilgi"
         :aria-label="t('Nasıl çalışıyor?')"
+        :title="t('Nasıl çalışıyor?')"
         :aria-expanded="teknikAcik"
         @click="teknikAcik = !teknikAcik"
       >
@@ -102,23 +104,9 @@ onMounted(() => {
           <small>{{ [t('Hazır gelen'), t('Cihazında'), t('Neden')][i] }}</small>{{ m }}
         </li>
       </ul>
-      <button type="button" :aria-label="t('Kapat')" @click="teknikKapat">×</button>
+      <button type="button" :aria-label="t('Kapat')" :title="t('Nasıl çalışıyor bölümünü kapat')" @click="teknikKapat">×</button>
     </aside>
-    <footer v-if="id === 'ayar'" class="kunye">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect x="2" y="2" width="60" height="60" rx="14" fill="#c8342a" />
-        <rect x="9" y="9" width="46" height="46" rx="8" fill="none" stroke="#f7f3ec" stroke-width="3" />
-        <text x="32" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="32" font-weight="700" fill="#f7f3ec">R</text>
-      </svg>
-      <span
-        ><small>{{ t('Tasarlayan ve geliştiren') }}</small
-        ><b>Ramazan Doğan</b></span
-      >
-      <nav :aria-label="t('Künye')">
-        <a href="https://ramazandogna.com">ramazandogna.com</a
-        ><a href="https://github.com/ramazandogna/technical-prepararion-pro-handbook">{{ t('Kaynak kodu') }}</a>
-      </nav>
-    </footer>
+    <Kunye v-if="id === 'ayar'" />
     <YerCubugu />
   </section>
 </template>

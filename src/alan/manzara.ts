@@ -9,7 +9,8 @@ export const IMZA: Record<DuvarId, string> = {
   sehir: t('İstanbul'),
   deniz: t('İzmir'),
   dalga: t('Şanlıurfa'),
-  sade: t('Van'),
+  ankara: t('Ankara'),
+  kirsehir: t('Kırşehir'),
 }
 
 /** Peri bacaları: [x, taban, yarı genişlik, boy] */
@@ -191,5 +192,65 @@ const KEMER = Array.from({ length: 13 }, (_, i) => 22 + i * 43)
 export const KEMERLI = `<path d="M0 74h580v90H0zM-6 68h592v8H-6zM190 68a30 30 0 0160 0zM262 68a42 42 0 0184 0zM358 68a30 30 0 0160 0zM302.800 14h2.400v12h-2.400z"/><path d="M118 68V16h-4v-5h4V-8l7-20 7 20v19h4v5h-4v52zM476 68V16h-4v-5h4V-8l7-20 7 20v19h4v5h-4v52z"/>`
 export const KEMER_ISIK = `<path d="${KEMER.map((x) => `M${x} 150v-34c0-10 7-14 11.500-20 4.500 6 11.500 10 11.500 20v34z`).join('')}"/>`
 
-/** Akdamar Adası ve kilisesi, 220x120 */
-export const AKDAMAR = `<path d="M0 112c20-14 44-20 70-24 30-8 60-12 84-4 24 6 48 14 66 28z"/><path d="M110.800 0h2.400v10h-2.400zM112 8l20 24v20H92V32zM72 62l12-12h56l12 12v30H72zM92 50h40v40H92z"/>`
+/** Anıtkabir'in mozolesi, 300x190: sekiz sütun, üstte geri çekilen blok, geniş merdiven */
+const SUTUN = Array.from({ length: 8 }, (_, i) => 23 + i * 34.6)
+export const ANIT = {
+  ust: 'M64 12h172v20H64zM58 8h184v5H58zM8 30h284v6H8zM14 36h272v14H14z',
+  arka: 'M22 50h256v80H22z',
+  kapi: 'M138 74h24v56h-24z',
+  isik: SUTUN.slice(0, 7)
+    .map((x) => `M${x + 15} 52h16.600v78h-16.600z`)
+    .join(''),
+  sutun: SUTUN.map((x) => `M${x} 50h11.800v80H${x}z`).join(''),
+  taban: 'M6 130h288v7H6zM0 137h72v43H0zM228 137h72v43h-72z',
+  merdiven: 'M72 137h156l18 43H54z',
+  basamak: Array.from({ length: 7 }, (_, i) => `M${70 - i * 2.5} ${143 + i * 5.4}h${160 + i * 5}`).join(''),
+}
+/** Tören meydanının kuleleri ve revakları: [x, çatı genişliği]. Piramit çatılı, tepesinde mızrak ucu. */
+export const KULE = ([-196, 322, 436] as const)
+  .map((x) => `M${x} 180v-42h40v42zM${x - 4} 138l24-20 24 20zM${x + 19} 120v-13h2v13z`)
+  .join('')
+export const REVAK = `M-156 142h62v7h-62zM362 142h74v7h-74z${[-150, -134, -118, -102, 368, 384, 400, 416].map((x) => `M${x} 149h5v31h-5z`).join('')}`
+/** Aslanlı Yol'un yatan aslanı, 34x22, kaidesiyle */
+export const ASLAN = `<path d="M0 16h34v6H0zM2 16v-3l5-1c-3-2-4-5-3-7 1-3 4-5 7-4 3 0 5 2 6 4 5 0 10 1 12 4 2 2 2 5 2 7z"/>`
+/** Türk bayrağı, ölçüsü 2:3: 51x34. Hilal ve yıldız resmî oranlarda durur. */
+const yildiz = (cx: number, cy: number, r: number) =>
+  `M${Array.from({ length: 5 }, (_, i) => {
+    const a = Math.PI + (i * 4 * Math.PI) / 5
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`
+  }).join('L')}z`
+export const BAYRAK = `<path class="by-al" d="M0 0h51v34H0z"/><circle class="by-ak" cx="17" cy="17" r="8.500"/><circle class="by-al" cx="19.125" cy="17" r="6.800"/><path class="by-ak" d="${yildiz(27.9, 17, 4.25)}"/>`
+/** Uzakta Ankara Kalesi, 300x120, ve Atakule, 40x200 */
+export const KALE = `M0 120V74h8v-8h8v8h8v-8h8v8h10V48h7v-8h8v8h8v-8h8v8h7v20h22v-8h8v8h8v-8h8v8h10V34h8v-9h9v9h9v-9h9v9h8v34h20v-8h8v8h8v-8h8v8h12V52h7v-8h8v8h8v-8h8v8h7v68z`
+export const ATAKULE = `M17 200l2-150h4l2 150zM6 44h30l-5 12H11zM4 34h34v10H4zM9 26h24v8H9zM20 0h2v26h-2z`
+/** Uzak mahallelerin ışıkları: [x, y] */
+export const MAHALLE = Array.from(
+  { length: 30 },
+  (_, i) => [30 + ((i * 197) % 800), 500 + ((i * 43) % 20) + Math.abs(380 - ((i * 197) % 800)) * 0.11] as const,
+)
+
+/** Bağlama. Başlangıcı teknenin dibi, sapı yukarı uzanır. */
+const perde = [0.06, 0.11, 0.16, 0.2, 0.25, 0.3, 0.33, 0.37, 0.41, 0.44, 0.5, 0.53, 0.56, 0.6, 0.64]
+export const SAZ = `<path class="sz-govde" d="M0 4C-36 4-60-24-58-64-56-108-20-138-8-184H8C20-138 56-108 58-64 60-24 36 4 0 4z"/><path class="sz-dilim" d="M-58-58C-48-20-28-2 0 4M58-58C48-20 28-2 0 4"/><path class="sz-yuz" d="M0-5C-30-5-50-28-49-64-47-102-16-132-5-176H5C16-132 47-102 49-64 50-28 30-5 0-5z"/><path class="sz-damar" d="M-30-30C-34-64-14-104-4-150M30-30C34-64 14-104 4-150M-16-16C-20-60-8-96-2-130M16-16C20-60 8-96 2-130"/><path class="sz-sap" d="M-7-388H7V-172H-7z"/><path class="sz-perde" d="${perde.map((o) => `M-7.500 ${(-388 + o * 340).toFixed(1)}h15`).join('')}"/><path class="sz-burgu" d="${[-400, -412, -424, -436].map((y) => `M-20 ${y}h40`).join('')}"/><path class="sz-bas" d="M-7-388l-2-54q9-11 18 0l-2 54z"/><path class="sz-esik" d="M-17-47h34l-3-5h-28zM-7.500-390h15v3.500h-15zM-6 0h12v6H-6z"/>`
+/** Kavaklar: [x, taban, boy] */
+export const KAVAK = (
+  [
+    [1352, 610, 128],
+    [1376, 614, 156],
+    [1402, 616, 112],
+  ] as const
+)
+  .map(
+    ([x, y, h]) =>
+      `M${x - 1.5} ${y}v-${h * 0.3}C${x - h * 0.13} ${y - h * 0.4} ${x - h * 0.08} ${y - h * 0.8} ${x} ${y - h}C${x + h * 0.08} ${y - h * 0.8} ${x + h * 0.13} ${y - h * 0.4} ${x + 1.5} ${y - h * 0.3}V${y}z`,
+  )
+  .join('')
+/** Buğday öbeği, 40x90 */
+const basak = (x: number, e: number, h: number) =>
+  `<path class="bs-sap" d="M20 90Q${20 + (x - 20) * 0.3} ${90 - h * 0.5} ${x} ${90 - h}"/>${[0, 1, 2, 3].map((i) => `<ellipse class="bs-tane" cx="${x - e * 1.5}" cy="${90 - h + i * 5}" rx="2" ry="4" transform="rotate(${-24} ${x} ${90 - h + i * 5})"/><ellipse class="bs-tane" cx="${x + e * 1.5}" cy="${90 - h + i * 5}" rx="2" ry="4" transform="rotate(${24} ${x} ${90 - h + i * 5})"/>`).join('')}`
+export const BASAK = basak(8, 1, 62) + basak(20, 1, 84) + basak(33, 1, 70)
+/** [x, taban, genişlik] */
+export const BASAKLAR = Array.from(
+  { length: 15 },
+  (_, i) => [20 + i * 96 + ((i * 37) % 40), 872 + ((i * 13) % 26), 40 + ((i * 29) % 26)] as const,
+).filter(([x]) => (x < 180 || x > 330) && (x < 1040 || x > 1200)) // sepetin ve halının önü açık kalır

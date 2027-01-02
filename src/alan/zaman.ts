@@ -69,3 +69,37 @@ export function seriHesapla(dolu: (gun: string) => boolean, bugun: Date): number
 }
 const HEDEFLER = [3, 7, 14, 30, 50, 100, 200, 365]
 export const sonrakiHedef = (n: number) => HEDEFLER.find((h) => h > n) ?? (Math.floor(n / 100) + 1) * 100
+
+/** Kesintisiz en uzun gün dizisi */
+export function enUzunSeri(gunler: Iterable<string>): number {
+  let [en, n, onceki] = [0, 0, '']
+  for (const g of [...gunler].sort()) {
+    n = onceki && gunAnahtari(gunEkle(gunden(onceki), 1)) === g ? n + 1 : 1
+    en = Math.max(en, n)
+    onceki = g
+  }
+  return en
+}
+/** Seri hedefe ulaştıkça ateş büyür ve adı değişir */
+const ATESLER: [number, string][] = [
+  [365, t('Güneş')],
+  [200, t('Kuyruklu yıldız')],
+  [100, t('Yıldız')],
+  [50, t('Yanardağ')],
+  [30, t('Şenlik ateşi')],
+  [14, t('Meşale')],
+  [7, t('Ocak#seri')],
+  [3, t('Çıra')],
+  [1, t('Kıvılcım')],
+]
+/** basamak: 0 sönük, 9 en büyük ateş. oran: sonraki hedefe giden yolun ne kadarı bitti */
+export function ates(seri: number) {
+  const i = ATESLER.findIndex(([n]) => seri >= n)
+  const alt = ATESLER[i]?.[0] ?? 0
+  const taban = seri >= 365 ? Math.floor(seri / 100) * 100 : alt
+  return {
+    ad: ATESLER[i]?.[1] ?? t('Ateşini yak'),
+    basamak: i < 0 ? 0 : ATESLER.length - i,
+    oran: (seri - taban) / (sonrakiHedef(seri) - taban),
+  }
+}

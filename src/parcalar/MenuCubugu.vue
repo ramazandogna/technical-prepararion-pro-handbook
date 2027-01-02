@@ -2,12 +2,13 @@
 import { t } from '@/alan/dil'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { alev, isaret } from '@/alan/simgeler'
+import { alev, isaret, type CizgiAd } from '@/alan/simgeler'
 import { UYGULAMALAR, uygulama } from '@/alan/uygulamalar'
 import { AY_KISA, GUN_KISA, saat } from '@/alan/zaman'
 import { simdi, useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { devamEt, duraklat, git, kapat, kurulumuAc, listeyleCalis, teknikKapat } from '@/durum/komutlar'
+import { muzik, muzikAcKapa } from '@/durum/muzik'
 import { os } from '@/durum/os'
 import { rehberDegis } from '@/durum/rehber'
 import SeriKart from './SeriKart.vue'
@@ -19,24 +20,34 @@ interface Oge {
   is: () => void
   secili?: boolean
   kapali?: boolean
+  simge?: CizgiAd
+  yan?: string
 }
 const s = useKayit()
 const rota = useRoute()
 const { koyu } = useGorunum()
 const kok = ref<HTMLElement>()
 const sol = ref(0)
+/** Masaüstünde yalnızca ana ve ara sürüm: v1.3 */
+const SURUM = __SURUM__.split('.').slice(0, 2).join('.')
 const id = computed(() => rota.meta.uygulama ?? 'masa')
 const ter = computed(() => s.k.tercih)
-const MENULER = computed((): Record<string, (Oge | null)[]> => ({
+const MENULER = computed((): Record<string, (Oge | string | null)[]> => ({
   temrin: [
-    { ad: t('Temrin hakkında'), is: () => git('/ayarlar/hakkinda') },
+    { ad: t('Ana ekran'), simge: 'ev', is: () => git('/'), secili: id.value === 'masa' },
+    { ad: t('Müzik'), simge: 'muzik', is: muzikAcKapa, secili: muzik.acik },
+    { ad: t('Haberler'), simge: 'haber', is: () => git('/haberler'), secili: id.value === 'haber' },
+    { ad: t('Son yorumlar'), simge: 'yorum', yan: t('Yakında'), kapali: true, is: () => undefined },
+    t('Ayarlar'),
+    { ad: t('Görünüm ayarları'), simge: 'masa', is: () => git('/ayarlar/gorunum') },
+    { ad: t('Eşitleme'), simge: 'esitle', is: () => git('/ayarlar/kimlik') },
+    { ad: t('Bütün ayarlar'), simge: 'ayar', is: () => git('/ayarlar') },
+    t('Yardım'),
+    { ad: t('Öğretici'), simge: 'ogren', is: rehberDegis, secili: os.rehber !== null },
+    { ad: t('Kurulumu yeniden aç'), simge: 'geri', is: kurulumuAc },
+    { ad: t('Temrin hakkında'), simge: 'bilgi', is: () => git('/ayarlar/hakkinda') },
     null,
-    { ad: t('Ayarlar'), is: () => git('/ayarlar') },
-    { ad: t('Eşitleme'), is: () => git('/ayarlar/kimlik') },
-    { ad: t('Öğretici'), is: rehberDegis, secili: os.rehber !== null },
-    { ad: t('Kurulumu yeniden aç'), is: kurulumuAc },
-    null,
-    { ad: t('Temrin’i kapat'), is: kapat },
+    { ad: t('Temrin’i kapat'), simge: 'kapat', is: kapat },
   ],
   git: UYGULAMALAR.map((u) => ({ ad: u.ad, is: () => git(u.yol), secili: u.id === id.value })),
   yol: [
@@ -53,7 +64,7 @@ const MENULER = computed((): Record<string, (Oge | null)[]> => ({
     { ad: t('Tam ekran pencere'), is: () => (os.tamEkran = !os.tamEkran), secili: os.tamEkran, kapali: id.value === 'masa' },
     { ad: t('Nasıl çalışıyor?'), is: () => (ter.value.teknik ? teknikKapat() : s.tercih({ teknik: true })), secili: ter.value.teknik },
     null,
-    { ad: t('Renk ve yüzey'), is: () => git('/ayarlar/gorunum') },
+    { ad: t('Görünüm ayarları'), is: () => git('/ayarlar/gorunum') },
   ],
 }))
 async function ac(e: Event, m: string, dokun = true) {
@@ -91,6 +102,7 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="c-logo"
+      :disabled="os.kurulum"
       :title="t('Temrin menüsü')"
       aria-haspopup="menu"
       :aria-expanded="os.menu === 'temrin'"
@@ -98,18 +110,21 @@ onBeforeUnmount(() => {
       @click="ac($event, 'temrin')"
       @mouseenter="uzerinden($event, 'temrin')"
     >
-      <Svg :kod="isaret(20)" />
+      <Svg :kod="isaret(20)" /><b>{{ id === 'masa' ? t('Temrin') : uygulama(id).ad }}</b>
     </button>
-    <b>{{ id === 'masa' ? t('Temrin') : uygulama(id).ad }}</b>
+    <button v-if="id === 'masa'" type="button" class="c-surum" :title="t('Bu sürümde neler geldi')" @click="git('/ayarlar/surumler')">
+      v{{ SURUM }}
+    </button>
     <button
-      v-for="[m, a] in [
-        ['git', t('Git')],
-        ['yol', t('Yol')],
-        ['gorunum', t('Görünüm')],
+      v-for="[m, a, ne] in [
+        ['git', t('Git'), t('Bir uygulamaya git')],
+        ['yol', t('Yol'), t('Yolunu sürdür ya da duraklat')],
+        ['gorunum', t('Görünüm'), t('Açık, koyu ve pencere')],
       ] as const"
       :key="m"
       type="button"
       class="c-menu"
+      :title="ne"
       aria-haspopup="menu"
       :aria-expanded="os.menu === m"
       @click="ac($event, m)"
@@ -118,6 +133,21 @@ onBeforeUnmount(() => {
       {{ a }}
     </button>
     <span class="bosluk" />
+    <button type="button" class="c-haber" :aria-label="t('Haberler')" :title="t('Haberleri aç')" @click="git('/haberler')">
+      <Simge ad="haber" />
+    </button>
+    <button
+      type="button"
+      class="c-muzik"
+      data-muzik
+      :class="{ caliyor: muzik.caliyor }"
+      :aria-label="t('Müzik')"
+      :aria-pressed="muzik.acik"
+      :title="muzik.simdi || t('Müzik')"
+      @click="muzikAcKapa"
+    >
+      <Simge ad="muzik" />
+    </button>
     <button
       :key="os.parla"
       type="button"
@@ -136,11 +166,13 @@ onBeforeUnmount(() => {
       ><time>{{ saat(simdi) }}</time>
     </button>
     <div v-if="os.menu === 'seri'" class="menu menu-seri" :style="{ left: `${sol}px` }"><SeriKart /></div>
-    <div v-else-if="os.menu" class="menu" role="menu" :style="{ left: `${sol}px` }">
+    <div v-else-if="os.menu" class="menu" :class="`menu-${os.menu}`" role="menu" :style="{ left: `${sol}px` }">
       <template v-for="(o, i) in MENULER[os.menu]" :key="i">
         <hr v-if="!o" />
+        <p v-else-if="typeof o === 'string'" role="presentation">{{ o }}</p>
         <button v-else type="button" role="menuitem" :disabled="o.kapali" @click="sec(o)">
-          <i>{{ o.secili ? '✓' : '' }}</i>{{ o.ad }}
+          <Simge v-if="o.simge" :ad="o.simge" /><i v-else>{{ o.secili ? '✓' : '' }}</i
+          >{{ o.ad }}<small v-if="o.yan || (o.simge && o.secili)">{{ o.yan ?? '✓' }}</small>
         </button>
       </template>
     </div>

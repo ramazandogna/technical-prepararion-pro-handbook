@@ -2,8 +2,6 @@
  * Arayüz dili. Anahtar Türkçe cümlenin kendisidir, İngilizcesi sözlükten gelir.
  * Dil açılışta bir kez okunur, değişince sayfa yenilenir. Böylece sabitler de tek dilde kurulur.
  */
-import { EN } from './sozluk'
-
 export type Dil = 'tr' | 'en'
 export const DILLER: readonly (readonly [Dil, string])[] = [
   ['tr', 'Türkçe'],
@@ -22,6 +20,8 @@ function oku(): Dil {
   }
 }
 export const DIL = oku()
+// Sözlük yalnızca arayüz İngilizceyken iner
+const EN: Record<string, string> = DIL === 'en' ? (await import('./sozluk')).EN : {}
 
 /**
  * t('{0} soru', 5). Sözlükte yoksa Türkçesi görünür.

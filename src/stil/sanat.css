@@ -10,16 +10,16 @@
   --kr-yazi: oklch(0.8 0.1 var(--h));
 }
 .z-kolay {
-  --z: var(--olumlu);
+  --z: color-mix(in oklab, var(--olumlu) 40%, #0f9d58);
 }
 .z-orta {
-  --z: var(--uyari);
+  --z: color-mix(in oklab, var(--uyari) 35%, #ea8a00);
 }
 .z-zor {
-  --z: var(--olumsuz);
+  --z: color-mix(in oklab, var(--olumsuz) 40%, #d92f2f);
 }
 :is(.z-kolay, .z-orta, .z-zor) {
-  --z-yazi: color-mix(in srgb, var(--z) 62%, var(--yazi));
+  --z-yazi: color-mix(in srgb, var(--z) 52%, var(--yazi));
 }
 .amblem {
   width: 1.25em;
@@ -72,8 +72,8 @@
   display: flex;
   align-items: center;
   border-radius: var(--k2);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--z) 15%, var(--yuz)), color-mix(in srgb, var(--z) 4%, var(--yuz)) 42%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z) 26%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--z) 27%, var(--yuz)), color-mix(in srgb, var(--z) 8%, var(--yuz)) 46%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--z) 46%, transparent);
   transition:
     translate 0.2s var(--hareket),
     box-shadow 0.2s;
@@ -81,7 +81,7 @@
 .soru-karti:hover {
   translate: 0 -2px;
   box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--z) 62%, transparent),
+    inset 0 0 0 1.5px var(--z),
     0 12px 22px -16px var(--golge);
 }
 .soru-karti .satir {
@@ -126,7 +126,7 @@
   min-height: 34px;
   padding: 0 14px;
   border-radius: var(--hap);
-  background: color-mix(in srgb, var(--z) 18%, transparent);
+  background: color-mix(in srgb, var(--z) 26%, transparent);
   font-weight: 550;
   color: var(--z-yazi);
   transition: background 0.2s;
@@ -201,7 +201,7 @@
   min-height: 42px;
   padding: 0 16px 0 12px;
   border-radius: var(--hap);
-  background: color-mix(in srgb, var(--z) 12%, transparent);
+  background: color-mix(in srgb, var(--z) 24%, var(--yuz));
   font-weight: 550;
   color: var(--z-yazi);
   transition:
@@ -209,7 +209,7 @@
     scale 0.2s var(--hareket);
 }
 .zorluk-sec button:hover {
-  background: color-mix(in srgb, var(--z) 22%, transparent);
+  background: color-mix(in srgb, var(--z) 34%, var(--yuz));
 }
 .zorluk-sec button:active,
 .durum-sec button:active {
@@ -221,7 +221,7 @@
   font-variant-numeric: tabular-nums;
 }
 .zorluk-sec [aria-pressed='true'] {
-  background: color-mix(in srgb, var(--z) 30%, var(--yuz));
+  background: color-mix(in srgb, var(--z) 42%, var(--yuz));
   box-shadow: inset 0 0 0 2px var(--z);
   color: var(--yazi);
 }
@@ -790,10 +790,10 @@
 
 /* Soru ekranı: kapak ve beş adım. Zorluk pencereyi hafifçe boyar. */
 .pencere.zorluklu > .govde {
-  background: linear-gradient(color-mix(in srgb, var(--z) 17%, transparent), transparent 340px);
+  background: linear-gradient(color-mix(in srgb, var(--z) 30%, transparent), transparent 380px);
 }
 .pencere.zorluklu > header {
-  background: color-mix(in srgb, var(--z) 17%, transparent);
+  background: color-mix(in srgb, var(--z) 30%, transparent);
 }
 .s-kapak {
   display: flex;
@@ -830,7 +830,7 @@
   flex: 1;
   height: 6px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--z) 26%, transparent);
+  background: color-mix(in srgb, var(--z) 42%, transparent);
 }
 .adimlar .tamam {
   background: var(--z);
@@ -846,7 +846,7 @@
   min-height: 38px;
   padding: 0 14px 0 10px;
   border-radius: var(--hap);
-  background: color-mix(in srgb, var(--z) 22%, var(--yuz));
+  background: color-mix(in srgb, var(--z) 36%, var(--yuz));
   font-weight: 600;
   color: var(--z-yazi);
 }
@@ -863,7 +863,7 @@
   padding: 12px 20px 12px 14px;
   border-radius: var(--k2);
   background: var(--yuz);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--z) 30%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--z) 52%, transparent);
 }
 .s-adimlar ol {
   display: flex;
@@ -925,15 +925,89 @@
   flex: 1 1 300px;
 }
 .cevabin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
+  display: grid;
+  gap: 10px;
   scroll-margin-top: 12px;
 }
 .cevabin h2 {
-  font-size: calc(17px * var(--olcek));
+  font-size: calc(20px * var(--olcek));
+  letter-spacing: -0.015em;
+}
+.cevabin p {
+  color: var(--soluk);
+  font-size: var(--f1);
+  line-height: 1.45;
+}
+.kendin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kendin .cizgi {
+  flex: none;
+  width: 18px;
+  color: var(--vurgu);
+}
+/* Araçlar tek tek açılıp kapanır: solundaki kutu birden fazla seçilebildiğini söyler */
+.araclar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.arac {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: var(--k2);
+  background: var(--dolgu);
+  box-shadow: inset 0 0 0 1px var(--cizgi);
+  font-weight: 550;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s,
+    scale 0.18s var(--hareket);
+}
+.arac:hover {
+  background: var(--dolgu-koyu);
+}
+.arac:active {
+  scale: 0.97;
+}
+.arac i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--yazi) 42%, transparent);
+}
+.arac i .cizgi {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.arac > .cizgi {
+  width: 19px;
+  height: 19px;
+}
+.arac[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--vurgu) 13%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--vurgu);
+}
+.arac[aria-pressed='true'] i {
+  background: var(--vurgu);
+  color: var(--vurgu-ustu);
+  box-shadow: none;
+}
+.arac-yok {
+  padding: 28px 20px;
+  border: 1.5px dashed color-mix(in srgb, var(--yazi) 22%, transparent);
+  border-radius: var(--k2);
+  color: var(--soluk);
+  text-align: center;
 }
 .yardim {
   scroll-margin-top: 12px;
@@ -944,17 +1018,17 @@
 }
 @media (min-width: 861px) {
   /* Solda soru ve yardım, sağda başlığıyla birlikte cevap */
-  .ikili .soru-metni {
+  .soru-metni {
     grid-row: 1 / span 2;
   }
-  .ikili .cevabin {
+  .cevabin {
     grid-column: 2;
     grid-row: 1;
   }
-  .soru.ikili > .cevaplar {
+  .soru > .cevaplar {
     grid-row: 2 / span 2;
   }
-  .ikili .yardim {
+  .yardim {
     grid-column: 1;
     grid-row: 3;
   }
@@ -1256,10 +1330,11 @@
     width: 32px;
     height: 32px;
   }
-  .cevabin h2 {
-    width: 100%;
+  .arac {
+    gap: 7px;
+    padding: 0 10px;
   }
-  .araclar {
-    width: 100%;
+  .arac > .cizgi {
+    display: none;
   }
 }

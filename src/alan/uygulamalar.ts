@@ -8,6 +8,7 @@ export const UYGULAMALAR: { id: UygulamaId; ad: string; yol: string }[] = [
   { id: 'kitap', ad: t('Kitaplık'), yol: '/kitaplik' },
   { id: 'not', ad: t('Notlar'), yol: '/notlar' },
   { id: 'gecmis', ad: t('Geçmiş'), yol: '/gecmis' },
+  { id: 'haber', ad: t('Haberler'), yol: '/haberler' },
   { id: 'ayar', ad: t('Ayarlar'), yol: '/ayarlar' },
 ]
 export const uygulama = (id: UygulamaId) => UYGULAMALAR.find((u) => u.id === id)!
@@ -38,6 +39,11 @@ export const TEKNIK: Partial<Record<UygulamaId, [string, string, string]>> = {
     t('Ekran kabuğu hazır gelir.'),
     t('Takvim mühürlerinden hesaplanır (CSR): kolay 2, orta 3, zor 5 puan.'),
     t('Seri ve puan ayrıca saklanmaz, hep mühürlerle tutarlı kalır.'),
+  ],
+  haber: [
+    t('Kaynakları üç saatte bir Rust ile yazılmış bir toplayıcı okur, son 100 haberi tek dosyaya yazar.'),
+    t('Dosya tarayıcına iner ve saklanır, süzgeç cihazında çalışır (CSR).'),
+    t('Yeni haber için site yeniden yayınlanmaz, bağlantı yoksa son liste görünür.'),
   ],
   ayar: [
     t('Renk paletleri rei-kit paketinden gelir.'),

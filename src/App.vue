@@ -1,30 +1,42 @@
 <script setup lang="ts">
 import { dilDegisiyor, t } from '@/alan/dil'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GRADYAN, isaret } from '@/alan/simgeler'
-import { icerikAl, soru } from '@/alan/sorular'
+import { gunAnahtari } from '@/alan/zaman'
 import { gorunumuBaslat } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
+import { agiIzle, cevrimdisiHazirla } from '@/durum/ag'
 import { bildir, os, sonEkran } from '@/durum/os'
 import { muzik } from '@/durum/muzik'
 import { sekmeBasliginiIzle } from '@/durum/sekme'
-import Arama from '@/parcalar/Arama.vue'
+import Acilis from '@/parcalar/Acilis.vue'
 import Centik from '@/parcalar/Centik.vue'
 import Dock from '@/parcalar/Dock.vue'
 import CanliDuvar from '@/parcalar/CanliDuvar.vue'
 import Duvar from '@/parcalar/Duvar.vue'
 import Iletisim from '@/parcalar/Iletisim.vue'
-import Kurulum from '@/parcalar/Kurulum.vue'
 import Masaustu from '@/parcalar/Masaustu.vue'
 import MenuCubugu from '@/parcalar/MenuCubugu.vue'
-import MenuSayfasi from '@/parcalar/MenuSayfasi.vue'
-import MuzikPenceresi from '@/parcalar/MuzikPenceresi.vue'
 import Etiket from '@/parcalar/Etiket.vue'
 import Sekmeler from '@/parcalar/Sekmeler.vue'
 import Pencere from '@/parcalar/Pencere.vue'
-import Rehber from '@/parcalar/Rehber.vue'
 import Svg from '@/parcalar/Svg.vue'
+import { ekranlariIndir } from '@/yonlendirici'
+
+// Masaüstünün ilk görüntüsünde olmayanlar sonradan iner
+const SONRA = {
+  arama: () => import('@/parcalar/Arama.vue'),
+  kurulum: () => import('@/parcalar/Kurulum.vue'),
+  menu: () => import('@/parcalar/MenuSayfasi.vue'),
+  muzik: () => import('@/parcalar/MuzikPenceresi.vue'),
+  rehber: () => import('@/parcalar/Rehber.vue'),
+}
+const Arama = defineAsyncComponent(SONRA.arama)
+const Kurulum = defineAsyncComponent(SONRA.kurulum)
+const MenuSayfasi = defineAsyncComponent(SONRA.menu)
+const MuzikPenceresi = defineAsyncComponent(SONRA.muzik)
+const Rehber = defineAsyncComponent(SONRA.rehber)
 
 const s = useKayit()
 const rota = useRoute()
@@ -49,25 +61,49 @@ function kaynak(e: Element, kapanis = false) {
         : { x: innerWidth / 2, y: innerHeight }
   h.style.transformOrigin = `${n.x - h.offsetLeft}px ${n.y - h.offsetTop}px`
 }
+const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const sade = matchMedia('(prefers-reduced-motion: reduce)').matches
+function perdeyiAc() {
+  os.hazir = true
+  setTimeout(() => (perde.value = false), 260)
+}
 async function ac() {
-  const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  const sade = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [tasinan] = await Promise.all([s.ac(), yon.isReady(), bekle(sade ? 150 : 1100)])
+  const bas = performance.now()
+  const [tasinan] = await Promise.all([s.ac(), yon.isReady()])
+  // İşareti yalnızca ilk kez gelen seyreder, geri dönen beklemez
+  if (!s.kurulu && !sade) {
+    await SONRA.kurulum()
+    await bekle(900 - (performance.now() - bas))
+  }
   // Masaüstünden girildiyse son açık pencere geri gelir
   if (rota.path === '/' && s.kurulu && sonEkran !== '/') await yon.replace(sonEkran)
-  const q = soru(String(rota.params.id ?? ''))
-  if (q) await Promise.race([icerikAl(q.id).catch(() => null), bekle(2500)])
-  os.hazir = true
-  setTimeout(() => (perde.value = false), 450)
+  if (!sade && uyg.value === 'masa' && s.kurulu && s.gecerli.length && gununIlki()) os.acilis = true
+  perdeyiAc()
+  agiIzle()
   if (tasinan) bildir(t('Eski ilerlemen taşındı'), t('{0} mühür ve not yeni masanda.', tasinan))
+  const bosta = window.requestIdleCallback ?? ((is: () => void) => setTimeout(is, 600))
+  bosta(() => {
+    ekranlariIndir()
+    cevrimdisiHazirla()
+    Object.values(SONRA).forEach((y) => void y().catch(() => null))
+  })
+}
+function gununIlki() {
+  const gun = gunAnahtari(s.bugun)
+  try {
+    if (localStorage.getItem('temrin-acilis') === gun) return false
+    localStorage.setItem('temrin-acilis', gun)
+    return true
+  } catch {
+    return false
+  }
 }
 async function yenidenAc() {
   os.hazir = false
   os.kapali = false
   perde.value = true
-  await new Promise((r) => setTimeout(r, 1100))
-  os.hazir = true
-  setTimeout(() => (perde.value = false), 450)
+  await bekle(500)
+  perdeyiAc()
 }
 gorunumuBaslat()
 sekmeBasliginiIzle()
@@ -94,12 +130,13 @@ onMounted(() => {
   <div class="gizli" aria-hidden="true" v-html="GRADYAN" />
   <div
     class="os"
-    :class="{ hazir: os.hazir, tam: os.tamEkran && uyg !== 'masa', kuruluyor: kurulsun }"
+    :class="{ hazir: os.hazir, tam: os.tamEkran && uyg !== 'masa', kuruluyor: kurulsun, acilis: os.acilis }"
     :data-uyg="uyg"
     :inert="!os.hazir || os.kapali"
   >
     <Duvar :tur="s.k.tercih.duvar" :canli="s.k.tercih.canli" />
     <CanliDuvar v-if="s.k.tercih.canli" :duvar="s.k.tercih.duvar" :palet="s.k.tercih.palet" />
+    <Transition name="acilis" :duration="450"><Acilis v-if="os.acilis" /></Transition>
     <main>
       <Masaustu v-if="!kurulsun" :class="{ arkada: uyg !== 'masa' }" :inert="uyg !== 'masa'" />
       <div class="pencereler">

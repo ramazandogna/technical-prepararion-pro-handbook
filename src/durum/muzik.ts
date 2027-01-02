@@ -4,7 +4,7 @@ import { cozumle, parcaAdresi, type Parca } from '@/alan/youtube'
 import { bildir } from './os'
 
 /**
- * Müzik: YouTube'un kendi oynatıcısı küçük bir pencerede durur, çentikten yönetilir.
+ * Müzik: YouTube'un kendi oynatıcısı Müzik penceresinde durur, düğmeleri bizimdir ve video sarılmaz.
  * YouTube koşulları gereği oynatıcı gizlenmez ve 200 pikselden küçük olmaz. Betiği ilk parçaya kadar inmez.
  */
 interface Oynatici {
@@ -13,6 +13,8 @@ interface Oynatici {
   playVideo(): void
   pauseVideo(): void
   nextVideo(): void
+  previousVideo(): void
+  playVideoAt(n: number): void
   getPlaylist(): string[] | null
   getPlaylistIndex(): number
   getVideoData(): { title?: string }
@@ -29,6 +31,8 @@ declare global {
   }
 }
 const ANAHTAR = 'temrin-muzik'
+/** mini: köşede yalnızca video. orta: sıra ve düğmelerle. genis: büyük video. */
+export type MuzikBoyu = 'mini' | 'orta' | 'genis'
 function oku(): { sira: Parca[]; no: number; ses: number } {
   try {
     const h = JSON.parse(localStorage.getItem(ANAHTAR) ?? '{}') as { sira?: unknown; no?: unknown; ses?: unknown }
@@ -46,11 +50,17 @@ function oku(): { sira: Parca[]; no: number; ses: number } {
 }
 export const muzik = reactive({
   ...oku(),
-  /** çentikteki yönetim paneli */
-  panel: false,
-  /** oynatıcı penceresi ekranda */
+  /** pencere ekranda */
   acik: false,
+  boy: 'orta' as MuzikBoyu,
+  /** YouTube oynatıcısı indi, pencere kapanana kadar durur */
+  yuklu: false,
   caliyor: false,
+  /** çalma listesinin içi: videolar ve çalanın yeri */
+  liste: [] as string[],
+  listeNo: 0,
+  /** videoların adları, göründükçe öğrenilir */
+  adlar: {} as Record<string, string>,
   /** listede çalan videonun adı */
   simdi: '',
 })
@@ -88,6 +98,7 @@ function yukle() {
   const p = muzik.sira[muzik.no]
   if (!p || !oynatici || !hazir) return
   muzik.simdi = ''
+  muzik.liste = []
   if (p.tur === 'liste') oynatici.loadPlaylist({ list: p.id, listType: 'playlist' })
   else oynatici.loadVideoById(p.id)
 }
@@ -100,7 +111,8 @@ export async function oynaticiKur(yer: HTMLElement) {
       host: 'https://www.youtube-nocookie.com',
       width: '100%',
       height: '100%',
-      playerVars: { playsinline: 1, rel: 0, autoplay: 1 },
+      // Sarma çubuğu, tam ekran ve klavye kısayolları kapalı: dinlenir, kurcalanmaz
+      playerVars: { playsinline: 1, rel: 0, autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
       events: {
         onReady: () => {
           hazir = true
@@ -113,6 +125,7 @@ export async function oynaticiKur(yer: HTMLElement) {
             muzik.simdi = oynatici?.getVideoData().title ?? ''
             const p = muzik.sira[muzik.no]
             if (p?.tur === 'video' && muzik.simdi) p.ad = muzik.simdi
+            if (p?.tur === 'liste') listeyiOku()
           }
           if (data === 0 && listeBitti()) sonraki()
         },
@@ -133,6 +146,20 @@ function listeBitti() {
   const l = oynatici?.getPlaylist()
   return muzik.sira[muzik.no]?.tur !== 'liste' || !l?.length || oynatici!.getPlaylistIndex() >= l.length - 1
 }
+function listeyiOku() {
+  muzik.liste = oynatici?.getPlaylist() ?? []
+  muzik.listeNo = Math.max(0, oynatici?.getPlaylistIndex() ?? 0)
+  const id = muzik.liste[muzik.listeNo]
+  if (id && muzik.simdi) muzik.adlar[id] = muzik.simdi
+  // Yalnızca çalanın çevresindeki adlar sorulur, uzun listede yüzlerce istek gitmez
+  for (const v of muzik.liste.slice(Math.max(0, muzik.listeNo - 2), muzik.listeNo + 10))
+    if (!muzik.adlar[v]) void adSor(parcaAdresi({ tur: 'video', id: v })).then((ad) => ad && (muzik.adlar[v] ??= ad))
+}
+const adSor = (adres: string) =>
+  fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(adres)}`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ title?: string }>) : null))
+    .then((j) => j?.title)
+    .catch(() => undefined)
 export function oynaticiBirak() {
   oynatici?.destroy()
   oynatici = null
@@ -142,11 +169,13 @@ export function oynaticiBirak() {
 }
 export function parcaCal(n: number) {
   muzik.no = n
-  if (muzik.acik) yukle()
-  else muzik.acik = true
+  muzik.acik = true
+  if (muzik.yuklu) yukle()
+  else muzik.yuklu = true
 }
+export const listedenCal = (n: number) => oynatici?.playVideoAt(n)
 export function calDurdur() {
-  if (!muzik.acik) return parcaCal(muzik.no)
+  if (!muzik.yuklu) return parcaCal(muzik.no)
   if (muzik.caliyor) oynatici?.pauseVideo()
   else oynatici?.playVideo()
 }
@@ -155,21 +184,32 @@ export function sonraki() {
   if (!listeBitti()) return oynatici?.nextVideo()
   if (muzik.no < muzik.sira.length - 1) parcaCal(muzik.no + 1)
 }
-export const onceki = () => muzik.no > 0 && parcaCal(muzik.no - 1)
+export function onceki() {
+  if (muzik.liste.length && muzik.listeNo > 0) return oynatici?.previousVideo()
+  if (muzik.no > 0) parcaCal(muzik.no - 1)
+}
 export function sesAyarla(n: number) {
   muzik.ses = n
   oynatici?.setVolume(n)
 }
 export function muzikKapat() {
   muzik.acik = false
+  muzik.yuklu = false
   muzik.caliyor = false
+}
+/** Simge ve kart: kapalıysa açar, çalarken küçültür (video görünür kalmalı), çalmıyorsa kapatır */
+export function muzikAcKapa() {
+  if (!muzik.acik) Object.assign(muzik, { acik: true, boy: 'orta' })
+  else if (muzik.boy === 'mini') muzik.boy = 'orta'
+  else if (muzik.yuklu) muzik.boy = 'mini'
+  else muzik.acik = false
 }
 export function parcaSil(n: number) {
   const calan = n === muzik.no
   muzik.sira.splice(n, 1)
   if (n < muzik.no || muzik.no >= muzik.sira.length) muzik.no = Math.max(0, muzik.no - 1)
-  if (!muzik.sira.length) muzikKapat()
-  else if (calan && muzik.acik) yukle()
+  if (!muzik.sira.length) muzik.yuklu = muzik.caliyor = false
+  else if (calan && muzik.yuklu) yukle()
 }
 /** Bağlantıyı sıraya ekler. İlk parçaysa hemen açar. false: YouTube bağlantısı değil. */
 export function parcaEkle(metin: string): boolean {
@@ -177,11 +217,8 @@ export function parcaEkle(metin: string): boolean {
   if (!p) return false
   muzik.sira.push(p)
   const n = muzik.sira.length - 1
-  if (!muzik.acik) parcaCal(n)
+  if (!muzik.yuklu) parcaCal(n)
   const yeni = muzik.sira[n]!
-  void fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(parcaAdresi(p))}`)
-    .then((r) => (r.ok ? (r.json() as Promise<{ title?: string }>) : null))
-    .then((j) => j?.title && (yeni.ad ??= j.title))
-    .catch(() => null)
+  void adSor(parcaAdresi(p)).then((ad) => ad && (yeni.ad ??= ad))
   return true
 }

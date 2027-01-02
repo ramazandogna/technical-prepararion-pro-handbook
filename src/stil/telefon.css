@@ -10,16 +10,22 @@
     align-items: center;
     padding: env(safe-area-inset-top) 10px 0;
   }
-  .cubuk > b,
+  .cubuk .c-surum,
   .cubuk .c-logo,
   .cubuk .bosluk {
     display: none;
   }
-  .cubuk .c-saat {
+  .cubuk .c-saat,
+  .cubuk .c-muzik {
     order: -1;
-    margin-right: auto;
-    padding: 0 12px;
+  }
+  .cubuk .c-saat {
+    order: -2;
+    padding: 0 6px 0 12px;
     font-size: var(--f2);
+  }
+  .cubuk .c-muzik {
+    margin-right: auto;
   }
   .centik {
     --ce-en: 112px;
@@ -51,9 +57,6 @@
     transform-origin: 50% -30px;
     box-shadow: 0 18px 44px -14px #000a;
   }
-  .muzik-paneli {
-    padding: 18px;
-  }
   .centik-enter-active {
     transition:
       transform 0.55s cubic-bezier(0.22, 1.26, 0.36, 1),
@@ -72,21 +75,6 @@
   }
   .bildirim .dugme {
     min-height: 40px;
-  }
-  .mz-dugmeler button {
-    width: 44px;
-    height: 44px;
-  }
-  .mz-sira button {
-    min-height: 46px;
-  }
-  .mz-ekle input {
-    height: 44px;
-  }
-  .muzik-pencere {
-    right: 10px;
-    bottom: calc(var(--sekme) + 10px);
-    width: 208px;
   }
 
   /* Sekme çubuğu */
@@ -386,10 +374,10 @@
   }
 
   /* Ayarlar: önce liste, dokununca bölüm. Yana kayan sekme yok. */
-  .ayarlar nav {
+  .ayarlar > nav {
     display: none;
   }
-  .ayarlar.kok nav {
+  .ayarlar.kok > nav {
     display: grid;
     gap: 0;
     margin: 0;
@@ -398,7 +386,7 @@
     background: var(--dolgu);
     overflow: hidden;
   }
-  .ayarlar.kok nav button {
+  .ayarlar.kok > nav button {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -410,10 +398,10 @@
     font-size: var(--okuma);
     text-align: left;
   }
-  .ayarlar.kok nav button + button {
+  .ayarlar.kok > nav button + button {
     border-top: 1px solid var(--cizgi);
   }
-  .ayarlar.kok nav button::after {
+  .ayarlar.kok > nav button::after {
     content: '';
     width: 9px;
     height: 9px;
@@ -421,7 +409,7 @@
     border-width: 2px 2px 0 0;
     rotate: 45deg;
   }
-  .ayarlar.kok .ayar-ici {
+  .ayarlar.kok .ayar-alan {
     display: none;
   }
   .not-listesi {
@@ -460,7 +448,7 @@
   }
   .ms-uyg {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 10px;
     margin-bottom: 18px;
   }

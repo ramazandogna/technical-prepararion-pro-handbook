@@ -24,13 +24,21 @@ const menude = computed(() => ['not', 'gecmis', 'ayar'].includes(id.value))
       :key="k"
       type="button"
       :data-id="k"
+      :title="ad"
       :class="{ 'se-calis': k === 'calis' }"
       :aria-current="k === id ? 'page' : undefined"
       @click="yol ? git(yol) : devamEt()"
     >
       <i><Simge :ad="simge" /></i>{{ ad }}
     </button>
-    <button type="button" data-id="menu" :aria-current="menude ? 'page' : undefined" aria-haspopup="dialog" @click="os.sayfa = true">
+    <button
+      type="button"
+      data-id="menu"
+      :title="t('Menü')"
+      :aria-current="menude ? 'page' : undefined"
+      aria-haspopup="dialog"
+      @click="os.sayfa = true"
+    >
       <i><Simge ad="menu" /></i>{{ t('Menü') }}
     </button>
   </nav>

@@ -8,6 +8,7 @@ import { ORNEK, ORNEK_NOT } from '@/alan/ornek'
 import { icerikAl, KONU, PUAN, soru, SORULAR, ZORLUK, type Icerik } from '@/alan/sorular'
 import { durakAdi } from '@/alan/yollar'
 import { sonrakiHedef } from '@/alan/zaman'
+import { cizimOku } from '@/durum/cizim'
 import { useKayit } from '@/durum/kayit'
 import { git, listeyeKoy } from '@/durum/komutlar'
 import { bildir, konum, os, sor } from '@/durum/os'
@@ -57,7 +58,18 @@ const YONERGE: Record<string, string> = {
   '': t('Bu soruyu öğrendin. İstersen sıradakine geç.'),
 }
 const gotur = (h: string) => document.querySelector(`.govde ${h}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
-const ikili = computed(() => konum.arac.not || konum.arac.ciz || konum.arac.kod)
+const ARACLAR = [
+  { id: 'not', ad: t('Not yaz'), ne: t('Cevabını yaz, renklerle vurgula') },
+  { id: 'ciz', ad: t('Çiz'), ne: t('Fare, parmak ya da kalemle çiz') },
+  { id: 'kod', ad: t('Kod yaz'), ne: t('Kodunu dene') },
+] as const
+const aracAcik = computed(() => konum.arac.not || konum.arac.ciz || konum.arac.kod)
+/** Yeni soruda not açık gelir. Çizim ve kod yalnızca bu soruda daha önce kullanıldıysa açılır. */
+async function araclariSec(id: string) {
+  konum.arac = { not: true, ciz: false, kod: Object.values(s.k.kodlar[id]?.k ?? {}).some((x) => x.trim()) }
+  const cizim = await cizimOku(id)
+  if (cizim.length && q.value?.id === id) konum.arac.ciz = true
+}
 
 async function yukle() {
   const id = q.value?.id
@@ -66,12 +78,19 @@ async function yukle() {
   yeni.value = false
   hata.value = false
   if (!id) return
-  if (konum.soru !== id) Object.assign(konum, { soru: id, ipucu: 0, acik: false })
+  if (konum.soru !== id) {
+    Object.assign(konum, { soru: id, ipucu: 0, acik: false })
+    void araclariSec(id)
+  }
   icerik.value = null
   document.querySelector('.govde')?.scrollTo(0, 0)
   try {
     const i = await icerikAl(id)
-    if (q.value?.id === id) icerik.value = i
+    if (q.value?.id !== id) return
+    icerik.value = i
+    // Sıradaki soru şimdiden iner, geçince beklenmez
+    const n = siradaki()
+    if (n) void icerikAl(n).catch(() => null)
   } catch {
     if (q.value?.id === id) hata.value = true
   }
@@ -123,18 +142,22 @@ function geriAl() {
   konum.acik = true
   s.muhurGeriAl(q.value!.id)
 }
-function sonraki() {
+function siradaki(): string | undefined {
   // Kitaplıktan açılan sorunun sonrası da aynı konudandır, yola atlamaz
   const p = kitaptan.value ? null : s.aktif
   const l = p ? s.adimlar(p) : []
   const i = l.indexOf(q.value!.id)
   const n = [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find((x) => !s.bittiMi(p!, x))
-  if (n) return git(`/soru/${n}`)
+  if (n) return n
   // Kendi seçenin listesi yoksa ya da bittiyse aynı konudan sürer
   const x = q.value!
   const ayni = s.k.tercih.serbest || kitaptan.value ? SORULAR.filter((y) => y.konu === x.konu && y.id !== x.id && !s.ogrenildi(y.id)) : []
   const yeni = ayni.find((y) => SORULAR.indexOf(y) > SORULAR.indexOf(x)) ?? ayni[0]
-  git(yeni ? `/soru/${yeni.id}` : (konum.nereden ?? '/'))
+  return yeni?.id
+}
+function sonraki() {
+  const n = siradaki()
+  git(n ? `/soru/${n}` : (konum.nereden ?? '/'))
 }
 </script>
 <template>
@@ -165,7 +188,12 @@ function sonraki() {
     <div v-if="!hata" class="s-adimlar" :class="`z-${q.zorluk}`">
       <ol>
         <li v-for="(a, i) in adimlar" :key="a.id" :class="{ tamam: a.tamam, simdi: a.id === simdi }">
-          <button type="button" :aria-current="a.id === simdi ? 'step' : undefined" @click="gotur(a.hedef)">
+          <button
+            type="button"
+            :aria-current="a.id === simdi ? 'step' : undefined"
+            :title="t('{0} adımına git', a.ad)"
+            @click="gotur(a.hedef)"
+          >
             <i>{{ a.tamam ? '' : i + 1 }}<Simge v-if="a.tamam" ad="tik" /></i>{{ a.ad }}
           </button>
         </li>
@@ -175,9 +203,9 @@ function sonraki() {
     <div v-if="hata">
       <h1>{{ t('Soru inemedi') }}</h1>
       <p class="soluk">{{ t('Bağlantını kontrol edip yeniden dene.') }}</p>
-      <Dugme tur="ana" @click="yukle">{{ t('Yeniden dene') }}</Dugme>
+      <Dugme tur="ana" :title="t('Soruyu yeniden indir')" @click="yukle">{{ t('Yeniden dene') }}</Dugme>
     </div>
-    <div v-else class="soru" :class="{ ikili }">
+    <div v-else class="soru">
       <div class="soru-metni">
         <h1>{{ q.baslik }}</h1>
         <template v-if="icerik"
@@ -187,7 +215,7 @@ function sonraki() {
           <template v-if="soruDili === 'en'">
             <p class="metin en-soru" lang="en">{{ icerik.en }}</p>
             <details class="tr-soru">
-              <summary>{{ t('Türkçesini göster') }}</summary>
+              <summary :title="t('Sorunun Türkçesini aç ya da kapat')">{{ t('Türkçesini göster') }}</summary>
               <div class="metin" lang="tr" v-html="icerik.soru" />
             </details>
           </template>
@@ -198,32 +226,29 @@ function sonraki() {
         <div v-else class="iskelet" :aria-label="t('Soru iniyor')"><i /><i /><i /></div>
       </div>
       <div class="cevabin">
-        <h2>{{ t('Senin cevabın') }}</h2>
-        <div class="araclar" role="group" :aria-label="t('Cevap araçları')">
-          <Dugme
-            simge="not"
-            :title="t('Cevabını yaz, renklerle vurgula')"
-            :secili="konum.arac.not"
-            @click="konum.arac.not = !konum.arac.not"
-            >{{ t('Not yaz') }}</Dugme
+        <h2>{{ t('Cevabını yaz') }}</h2>
+        <p>{{ t('Birini ya da birkaçını birlikte aç. Yazdıkların kendiliğinden kaydedilir.') }}</p>
+        <div class="araclar" role="group" :aria-label="t('Cevap araçları, birden fazla seçilebilir')">
+          <button
+            v-for="a in ARACLAR"
+            :key="a.id"
+            type="button"
+            class="arac"
+            :title="`${a.ne}\n${konum.arac[a.id] ? t('Kapatmak için bas, yazdıkların silinmez') : t('Öbürleriyle birlikte açılır')}`"
+            :aria-pressed="konum.arac[a.id]"
+            @click="konum.arac[a.id] = !konum.arac[a.id]"
           >
-          <Dugme
-            simge="ciz"
-            :title="t('Fare, parmak ya da kalemle çiz')"
-            :secili="konum.arac.ciz"
-            @click="konum.arac.ciz = !konum.arac.ciz"
-            >{{ t('Çiz') }}</Dugme
-          >
-          <Dugme simge="kod" :title="t('Kodunu dene')" :secili="konum.arac.kod" @click="konum.arac.kod = !konum.arac.kod">{{
-            t('Kod yaz')
-          }}</Dugme>
+            <i><Simge v-if="konum.arac[a.id]" ad="tik" /></i><Simge :ad="a.id" />{{ a.ad }}
+          </button>
         </div>
+        <p class="kendin"><Simge ad="goz" />{{ t('Cevabını kimse notlamaz. Kilidi açınca örnek cevapla sen karşılaştırırsın.') }}</p>
       </div>
-      <div v-if="ikili" class="cevaplar">
+      <div class="cevaplar">
         <NotEditoru v-if="konum.arac.not" :id="q.id" /><CizimTahtasi v-if="konum.arac.ciz" :id="q.id" /><KodEditoru
           v-if="konum.arac.kod"
           :id="q.id"
         />
+        <p v-if="!aracAcik" class="arac-yok">{{ t('Yukarıdan bir araç seç ya da cevabını sesli anlat.') }}</p>
       </div>
       <div v-if="icerik" class="yardim">
         <div v-for="(h, i) in icerik.ipuclari.slice(0, konum.ipucu)" :key="i" class="ipucu">
@@ -232,13 +257,20 @@ function sonraki() {
         </div>
         <template v-if="!acik">
           <div class="eylem">
-            <Dugme v-if="konum.ipucu < icerik.ipuclari.length" simge="ampul" class="genis" @click="konum.ipucu++">{{
-              konum.ipucu
-                ? t('Sonraki ipucu ({0} / {1})', konum.ipucu, icerik.ipuclari.length)
-                : os.dar
-                  ? t('İpucu al ({0})', icerik.ipuclari.length)
-                  : t('İpucu al ({0} ipucu var)', icerik.ipuclari.length)
-            }}</Dugme>
+            <Dugme
+              v-if="konum.ipucu < icerik.ipuclari.length"
+              simge="ampul"
+              class="genis"
+              :title="t('Cevabı vermeden yol gösterir')"
+              @click="konum.ipucu++"
+              >{{
+                konum.ipucu
+                  ? t('Sonraki ipucu ({0} / {1})', konum.ipucu, icerik.ipuclari.length)
+                  : os.dar
+                    ? t('İpucu al ({0})', icerik.ipuclari.length)
+                    : t('İpucu al ({0} ipucu var)', icerik.ipuclari.length)
+              }}</Dugme
+            >
             <Dugme
               tur="ana"
               simge="kilit"
@@ -258,14 +290,16 @@ function sonraki() {
           </article>
           <div class="son-dugmeler eylem">
             <template v-if="muhurlu"
-              ><OynatDugmesi kucuk :yuzde="s.aktif ? s.yuzde(s.aktif) : 0" @click="sonraki">{{ t('Sonraki soru') }}</OynatDugmesi
-              ><Dugme tur="sade" @click="geriAl">{{ t('Mührü geri al') }}</Dugme></template
+              ><OynatDugmesi kucuk :title="t('Sıradaki soruyu aç')" :yuzde="s.aktif ? s.yuzde(s.aktif) : 0" @click="sonraki">{{
+                t('Sonraki soru')
+              }}</OynatDugmesi
+              ><Dugme tur="sade" :title="t('Soruyu öğrenilmemiş sayar')" @click="geriAl">{{ t('Mührü geri al') }}</Dugme></template
             >
             <template v-else
               ><Dugme tur="tehlike" class="ogrendim" :title="t('Soruyu öğrenilmiş sayar, takvimine işler')" @click="muhurle">{{
                 t('Öğrendim, mührü bas')
               }}</Dugme
-              ><Dugme tur="sade" @click="sonraki">{{ t('Şimdilik geç') }}</Dugme></template
+              ><Dugme tur="sade" :title="t('Mühürlemeden sıradakine geç')" @click="sonraki">{{ t('Şimdilik geç') }}</Dugme></template
             >
           </div>
         </template>

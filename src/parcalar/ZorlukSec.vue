@@ -16,6 +16,7 @@ defineEmits<{ sec: [Zorluk | ''] }>()
       :class="`z-${z}`"
       :aria-pressed="secili === z"
       :aria-label="t('{0}, {1} soru', a, sayilar[z])"
+      :title="secili === z ? t('Süzgeci kaldır') : t('Yalnızca bu zorluğu göster')"
       @click="$emit('sec', secili === z ? '' : z)"
     >
       <Svg :kod="daglar(z)" /><span>{{ a }}</span

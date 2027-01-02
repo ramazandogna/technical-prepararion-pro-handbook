@@ -1,3 +1,4 @@
+import { haberOku, oneCikan } from '@/durum/haber'
 import 'fake-indexeddb/auto'
 import { openDB } from 'idb'
 import { describe, expect, it, vi } from 'vitest'
@@ -84,7 +85,8 @@ describe('kayıt', () => {
   it('bu sürümden önceki kaydı eksik alanları tamamlayarak okur', () => {
     const k = kayitOku({ v: 1, tercih: { ad: 'Ali', aktif: 'fe', z: 1 } })!
     expect(k.liste).toEqual({})
-    expect(k.tercih).toMatchObject({ ad: 'Ali', aktif: 'fe', serbest: false, duvar: 'dag', yazi: 'sistem', boy: 'normal' })
+    expect(k.tercih).toMatchObject({ ad: 'Ali', aktif: 'fe', serbest: false, duvar: 'sehir', yazi: 'sistem', boy: 'normal' })
+    expect(kayitOku({ v: 1, tercih: { duvar: 'sade' } })!.tercih.duvar).toBe('ankara')
   })
   it('bozuk ve kötü niyetli veriyi ayıklar', () => {
     expect(kayitOku(null)).toBeNull()
@@ -291,5 +293,25 @@ describe('örnek soru', () => {
     expect(SORULAR.some((q) => q.id === ORNEK)).toBe(false)
     expect(soru(ORNEK)?.baslik).toBe('Hello world')
     expect(temizle(ORNEK_NOT)).toBe(ORNEK_NOT)
+  })
+})
+
+describe('haberler', () => {
+  const h = { baslik: 'A', adres: 'https://a.dev/1', kaynak: 'K', konu: ['ai'], tarih: '2027-01-01T10:00:00Z' }
+  it('bozuk kayıt ve güvensiz bağlantı ekrana çıkmaz', () => {
+    const kotu = [
+      { ...h, adres: 'javascript:alert(1)' },
+      { ...h, adres: 'http://a.dev' },
+      { ...h, tarih: 'dün' },
+      { ...h, konu: ['toString'] },
+      null,
+      {},
+    ]
+    expect(haberOku({ guncel: h.tarih, haberler: [...kotu, h] })?.liste.map((x) => x.adres)).toEqual([h.adres])
+    for (const x of [null, [], {}, { haberler: 'x' }, { haberler: kotu }]) expect(haberOku(x)).toBeNull()
+  })
+  it('öne çıkanlar ayrı konulardan seçilir, konu yetmezse sıradakiyle dolar', () => {
+    const l = haberOku({ haberler: ['ai', 'ai', 'dil', 'ai'].map((k, i) => ({ ...h, adres: `https://a.dev/${i}`, konu: [k] })) })!.liste
+    expect(oneCikan(l).map((x) => x.adres.at(-1))).toEqual(['0', '2', '1'])
   })
 })

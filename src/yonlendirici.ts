@@ -1,4 +1,5 @@
 import { t } from '@/alan/dil'
+import { defineAsyncComponent, h, type Component } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { UygulamaId } from '@/alan/simgeler'
 import { KONU, konuBasligi, soru } from '@/alan/sorular'
@@ -6,6 +7,7 @@ import { uygulama } from '@/alan/uygulamalar'
 import { soruYeri } from '@/durum/iz'
 import { devamYolu } from '@/durum/komutlar'
 import { konum, os } from '@/durum/os'
+import Iskelet from '@/parcalar/Iskelet.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -17,6 +19,28 @@ declare module 'vue-router' {
 const yerler = new Map<string, number>()
 const govde = () => document.querySelector('.pencere:not(.pencere-leave-active) .govde')
 const Bos = { render: () => null }
+const EKRANLAR = {
+  calis: () => import('@/ekranlar/Calisma.vue'),
+  yol: () => import('@/ekranlar/Yollar.vue'),
+  kitap: () => import('@/ekranlar/Kitaplik.vue'),
+  not: () => import('@/ekranlar/Notlar.vue'),
+  gecmis: () => import('@/ekranlar/Gecmis.vue'),
+  haber: () => import('@/ekranlar/Haberler.vue'),
+  ayar: () => import('@/ekranlar/Ayarlar.vue'),
+}
+/** Pencere hemen açılır. Ekranın dosyası gecikirse içinde iskeleti durur, inince yerine geçer. */
+function ekran(ad: keyof typeof EKRANLAR): Component {
+  const C = defineAsyncComponent({
+    loader: EKRANLAR[ad] as () => Promise<Component>,
+    loadingComponent: Iskelet,
+    errorComponent: Iskelet,
+    delay: 80,
+    onError: (_, yeniden, vazgec, n) => (n < 3 ? setTimeout(yeniden, 600 * n) : vazgec()),
+  })
+  return { render: () => h(C) }
+}
+/** Masaüstü açıldıktan sonra boş anda bütün ekranlar iner, pencereler beklemeden açılır */
+export const ekranlariIndir = () => Object.values(EKRANLAR).forEach((y) => void y().catch(() => null))
 export const yonlendirici = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   // Kaydırılan sayfa değil penceredir. Geri dönünce bırakılan yer, ileri gidince baş gösterilir.
@@ -33,16 +57,17 @@ export const yonlendirici = createRouter({
     // Paylaşılabilen İngilizce giriş, dili alan/dil.ts okur
     { path: '/en', component: Bos, meta: { uygulama: 'masa' } },
     { path: '/calis', redirect: () => devamYolu() },
-    { path: '/soru/:id', component: () => import('@/ekranlar/Calisma.vue'), meta: { uygulama: 'calis' } },
+    { path: '/soru/:id', component: ekran('calis'), meta: { uygulama: 'calis' } },
     {
       path: '/yollar/:yol(ffs|fs|fe|be|sp|liste)?/:durak(\\d+)?',
-      component: () => import('@/ekranlar/Yollar.vue'),
+      component: ekran('yol'),
       meta: { uygulama: 'yol' },
     },
-    { path: '/kitaplik/:konu?', component: () => import('@/ekranlar/Kitaplik.vue'), meta: { uygulama: 'kitap' } },
-    { path: '/notlar/:id?', component: () => import('@/ekranlar/Notlar.vue'), meta: { uygulama: 'not' } },
-    { path: '/gecmis/:gun(\\d{4}-\\d{2}-\\d{2})?', component: () => import('@/ekranlar/Gecmis.vue'), meta: { uygulama: 'gecmis' } },
-    { path: '/ayarlar/:bolum?', component: () => import('@/ekranlar/Ayarlar.vue'), meta: { uygulama: 'ayar' } },
+    { path: '/kitaplik/:konu?', component: ekran('kitap'), meta: { uygulama: 'kitap' } },
+    { path: '/notlar/:id?', component: ekran('not'), meta: { uygulama: 'not' } },
+    { path: '/gecmis/:gun(\\d{4}-\\d{2}-\\d{2})?', component: ekran('gecmis'), meta: { uygulama: 'gecmis' } },
+    { path: '/haberler', component: ekran('haber'), meta: { uygulama: 'haber' } },
+    { path: '/ayarlar/:bolum?', component: ekran('ayar'), meta: { uygulama: 'ayar' } },
     { path: '/:kalan(.*)*', redirect: '/' },
   ],
 })

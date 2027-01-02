@@ -7,7 +7,7 @@ import { uygulama } from '@/alan/uygulamalar'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { git } from '@/durum/komutlar'
-import { muzik } from '@/durum/muzik'
+import { muzik, muzikAcKapa } from '@/durum/muzik'
 import { os } from '@/durum/os'
 import { rehberDegis } from '@/durum/rehber'
 import Simge from './Simge.vue'
@@ -15,10 +15,10 @@ import Svg from './Svg.vue'
 const s = useKayit()
 const { koyu } = useGorunum()
 const d = ref<HTMLDialogElement>()
-const APP: UygulamaId[] = ['not', 'gecmis', 'ayar']
+const APP: UygulamaId[] = ['not', 'gecmis', 'haber', 'ayar']
 const ISLER = computed((): { ad: string; simge: CizgiAd; yan?: string; is?: () => void }[] => [
   { ad: t('Ara'), simge: 'ara', is: () => (os.arama = true) },
-  { ad: t('Müzik'), simge: 'muzik', yan: muzik.acik ? t('Açık') : '', is: () => (muzik.panel = true) },
+  { ad: t('Müzik'), simge: 'muzik', yan: muzik.yuklu ? t('Açık') : '', is: muzikAcKapa },
   {
     ad: koyu.value ? t('Açık görünüm') : t('Koyu görünüm'),
     simge: 'gunesAy',
@@ -26,7 +26,8 @@ const ISLER = computed((): { ad: string; simge: CizgiAd; yan?: string; is?: () =
   },
   { ad: t('Öğretici'), simge: 'ogren', is: rehberDegis },
   { ad: DIL === 'tr' ? 'English' : 'Türkçe', simge: 'dil', is: () => dilSec(DIL === 'tr' ? 'en' : 'tr') },
-  { ad: t('Haberler'), simge: 'haber', yan: t('Yakında') },
+  { ad: t('Görünüm ayarları'), simge: 'masa', is: () => git('/ayarlar/gorunum') },
+  { ad: t('Son yorumlar'), simge: 'yorum', yan: t('Yakında') },
 ])
 const kapa = () => (os.sayfa = false)
 function sec(is: () => void) {

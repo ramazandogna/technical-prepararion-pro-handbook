@@ -67,13 +67,21 @@ defineExpose({ gonder })
         spellcheck="false"
         @input="hata = ''"
       />
-      <button type="button" :aria-label="acik ? t('Şifreyi gizle') : t('Şifreyi göster')" :aria-pressed="acik" @click="acik = !acik">
+      <button
+        type="button"
+        :aria-label="acik ? t('Şifreyi gizle') : t('Şifreyi göster')"
+        :title="acik ? t('Şifreyi gizle') : t('Şifreyi göster')"
+        :aria-pressed="acik"
+        @click="acik = !acik"
+      >
         <Simge ad="goz" />
       </button>
     </div>
     <small id="sifre-not" class="kural" :class="{ hata }" aria-live="polite">{{
       hata || t('Öbür cihazında aynı ad ve şifreyi gir, kayıtların gelsin. Unutursan kimse geri getiremez, bir yere yaz.')
     }}</small>
-    <button type="button" class="baglanti" @click="oner">{{ t('Güçlü bir şifre öner') }}</button>
+    <button type="button" class="bag" :title="t('Akılda kalan, tahmini zor bir şifre yazar')" @click="oner">
+      {{ t('Güçlü bir şifre öner') }}
+    </button>
   </div>
 </template>

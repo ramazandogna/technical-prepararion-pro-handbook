@@ -274,6 +274,36 @@ a {
   border-radius: 50%;
 }
 
+/* Bağlantı: yazının renginde, altında mühür kırmızısı ince bir iz. Üstüne gelince iz dolar. */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.bag,
+.metin a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 1px;
+  background: linear-gradient(var(--muhur) 0 0) 0 100% / 100% 1.5px no-repeat;
+  color: var(--yazi);
+  font-weight: 600;
+  transition:
+    background-size 0.28s var(--hareket),
+    color 0.18s;
+}
+.metin a {
+  display: inline;
+}
+:is(.bag, .metin a):hover {
+  background-size: 100% 100%;
+  color: var(--muhur-yazi);
+}
+.bag .cizgi {
+  width: 14px;
+  height: 14px;
+}
+
 /* Düğmeler: düz yüzey, hap biçimi, basınca hafifçe içeri girer */
 .dugme {
   display: inline-flex;

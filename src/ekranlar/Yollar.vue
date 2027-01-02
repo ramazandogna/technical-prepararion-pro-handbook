@@ -102,7 +102,14 @@ const atlas = computed(() => [
       </div>
     </div>
     <div class="atlas" role="group" :aria-label="t('Yollar')">
-      <button v-for="a in atlas" :key="a.id" type="button" :class="{ yurunen: a.durum }" @click="git(`/yollar/${a.id}`)">
+      <button
+        v-for="a in atlas"
+        :key="a.id"
+        type="button"
+        :title="`${a.ad}\n${t('Haritasını ve duraklarını aç')}`"
+        :class="{ yurunen: a.durum }"
+        @click="git(`/yollar/${a.id}`)"
+      >
         <MiniHarita :duraklar="a.duraklar" :yuzde="a.yuzde" />
         <span class="at-metin">
           <em v-if="a.durum">{{ a.durum }}</em>
@@ -123,9 +130,11 @@ const atlas = computed(() => [
   <template v-else-if="durak">
     <ZihinDali :key="no" :konu="durak.konu" :ad="durakAdi(durak)" :ids="durak.ids" :bitti="bitti" />
     <div class="durak-gec">
-      <Dugme v-if="no > 0" @click="git(`/yollar/${ad}/${no}`)">‹ {{ durakAdi(plan.duraklar[no - 1]!) }}</Dugme>
+      <Dugme v-if="no > 0" :title="t('Önceki durak')" @click="git(`/yollar/${ad}/${no}`)">‹ {{ durakAdi(plan.duraklar[no - 1]!) }}</Dugme>
       <span>{{ t('{0}. durak, toplam {1}', no + 1, plan.duraklar.length) }}</span>
-      <Dugme v-if="plan.duraklar[no + 1]" @click="git(`/yollar/${ad}/${no + 2}`)">{{ durakAdi(plan.duraklar[no + 1]!) }} ›</Dugme>
+      <Dugme v-if="plan.duraklar[no + 1]" :title="t('Sonraki durak')" @click="git(`/yollar/${ad}/${no + 2}`)"
+        >{{ durakAdi(plan.duraklar[no + 1]!) }} ›</Dugme
+      >
     </div>
   </template>
 
@@ -143,20 +152,29 @@ const atlas = computed(() => [
       </div>
       <div class="dugmeler">
         <template v-if="taslak"
-          ><Dugme tur="sade" @click="taslak = hazirSeviyeler(y)">{{ t('Hazır haline dön') }}</Dugme
-          ><Dugme @click="taslak = null">{{ t('Vazgeç') }}</Dugme
-          ><Dugme tur="ana" @click="kaydet">{{ t('Kaydet') }}</Dugme></template
+          ><Dugme tur="sade" :title="t('Yolun ilk ayarlarını geri getirir')" @click="taslak = hazirSeviyeler(y)">{{
+            t('Hazır haline dön')
+          }}</Dugme
+          ><Dugme :title="t('Değişiklikleri kaydetmeden kapat')" @click="taslak = null">{{ t('Vazgeç') }}</Dugme
+          ><Dugme tur="ana" :title="t('Yolu bu ayarlarla yeniden kur')" @click="kaydet">{{ t('Kaydet') }}</Dugme></template
         >
         <template v-else>
-          <Dugme v-if="bitti.size" tur="sade" @click="bastan">{{ t('Baştan başlat') }}</Dugme><Dugme
-            v-if="aktif && !s.k.tercih.durdu"
-            simge="duraklat"
-            @click="duraklat"
-            >{{ t('Duraklat') }}</Dugme
-          ><Dugme simge="ayar" @click="taslak = { ...plan.sev }">{{ t('Düzenle') }}</Dugme>
-          <OynatDugmesi v-if="aktif" kucuk :yuzde="s.yuzde(plan)" @click="devamEt">{{
+          <Dugme v-if="bitti.size" tur="sade" :title="t('Bu yoldaki ilerlemeyi sıfırlar')" @click="bastan">{{
+            t('Baştan başlat')
+          }}</Dugme><Dugme v-if="aktif && !s.k.tercih.durdu" simge="duraklat" :title="t('Yola ara ver, yerin korunur')" @click="duraklat">{{
+            t('Duraklat')
+          }}</Dugme
+          ><Dugme simge="ayar" :title="t('Konuların ağırlığını değiştir')" @click="taslak = { ...plan.sev }">{{ t('Düzenle') }}</Dugme>
+          <OynatDugmesi v-if="aktif" kucuk :title="t('Sıradaki soruyu aç')" :yuzde="s.yuzde(plan)" @click="devamEt">{{
             s.k.tercih.durdu ? t('Yola dön') : bitti.size ? t('Devam et') : t('Başla')
-          }}</OynatDugmesi><OynatDugmesi v-else kucuk :yuzde="s.yuzde(plan)" @click="sec">{{ t('Bu yolla devam et') }}</OynatDugmesi>
+          }}</OynatDugmesi><OynatDugmesi
+            v-else
+            kucuk
+            :title="t('Bu yolu seç, öbürleri yerinde kalır')"
+            :yuzde="s.yuzde(plan)"
+            @click="sec"
+            >{{ t('Bu yolla devam et') }}</OynatDugmesi
+          >
         </template>
       </div>
     </div>

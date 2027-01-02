@@ -52,14 +52,20 @@ const sol = computed(() => {
 })
 watch(no, () => kart.value?.focus({ preventScroll: true }))
 let birak: (() => void) | undefined
+/** Esc nerede olursa olsun atlar, üstte açık başka bir şey yoksa */
+const esc = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && !os.arama && !os.iletisim && !os.menu && !os.sayfa) rehberKapat()
+}
 onMounted(() => {
   izle()
   birak = rehberIzle()
+  addEventListener('keydown', esc)
   kart.value?.focus({ preventScroll: true })
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(kare)
   birak?.()
+  removeEventListener('keydown', esc)
 })
 </script>
 <template>
@@ -72,13 +78,12 @@ onBeforeUnmount(() => {
       :aria-label="t('Öğretici')"
       tabindex="-1"
       :style="isik ? { left: sol, top: `${ust}px` } : undefined"
-      @keydown.esc="rehberKapat()"
     >
       <small>{{ no + 1 }} / {{ adimlar.length }}</small>
       <h2>{{ a.baslik }}</h2>
       <p aria-live="polite">{{ a.metin }}</p>
       <footer>
-        <Dugme tur="sade" @click="rehberKapat()">{{ no ? t('Kapat') : t('Gerek yok') }}</Dugme>
+        <Dugme tur="sade" @click="rehberKapat()">{{ t('Öğreticiyi atla') }}</Dugme>
         <Dugme v-if="!yerinde" tur="ana" @click="git(a.yer!)">{{ t('Öğreticiye dön') }}</Dugme>
         <Dugme v-else-if="!a.oldu || a.dugme" tur="ana" @click="rehberIleri">{{ a.dugme ?? t('Devam') }}</Dugme>
         <span v-else class="soluk">{{ t('Sen yapınca geçer') }}</span>

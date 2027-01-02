@@ -123,7 +123,14 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
     <div class="suzgec">
       <ZorlukSec :secili="zorluk" :sayilar="sayilar" @sec="suz({ zorluk: $event })" />
       <div class="durum-sec" role="group" :aria-label="t('Durum')">
-        <button v-for="(a, d) in DURUM" :key="d" type="button" :aria-pressed="durum === d" @click="suz({ durum: durum === d ? '' : d })">
+        <button
+          v-for="(a, d) in DURUM"
+          :key="d"
+          type="button"
+          :title="durum === d ? t('Süzgeci kaldır') : t('Yalnızca bunları göster')"
+          :aria-pressed="durum === d"
+          @click="suz({ durum: durum === d ? '' : d })"
+        >
           {{ a }}
         </button>
       </div>
@@ -139,7 +146,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
         <i class="bos-halka" />
         <h2>{{ t('Uyan soru yok') }}</h2>
         <p>{{ t('Süzgeci azalt ya da başka bir kelime dene.') }}</p>
-        <Dugme @click="temizle">{{ t('Süzgeçleri temizle') }}</Dugme>
+        <Dugme :title="t('Bütün soruları yeniden göster')" @click="temizle">{{ t('Süzgeçleri temizle') }}</Dugme>
       </div>
     </template>
     <div v-else class="raflar">
@@ -152,6 +159,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
             class="kn kitap"
             :style="{ '--h': konuAcisi(b.k), '--boy': `${b.boy}px`, '--kalin': b.n, '--oran': b.oran }"
             :aria-label="t('{0}, {1} soru, {2} öğrenildi', b.ad, b.n, b.biten)"
+            :title="`${b.ad}\n${b.biten ? t('{0} soru, {1} öğrenildi', b.n, b.biten) : t('{0} soru, henüz başlamadın', b.n)}`"
             @click="git(`/kitaplik/${b.k}`)"
           >
             <i v-if="b.biten" class="ayrac-serit" />
@@ -161,7 +169,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
         </div>
         <h2>{{ r.ad }}</h2>
       </section>
-      <button type="button" class="hepsi" @click="git(`/kitaplik/${HEPSI}`)">
+      <button type="button" class="hepsi" :title="t('Konulara ayırmadan aç')" @click="git(`/kitaplik/${HEPSI}`)">
         {{ t('Bütün soruları tek listede gör') }}<small>{{ t('{0} soru, {1} öğrenildi', SORULAR.length, ogrenilen) }}</small>
       </button>
     </div>

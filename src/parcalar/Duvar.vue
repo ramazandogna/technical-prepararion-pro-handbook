@@ -1,18 +1,27 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import type { Tercih } from '@/alan/kayit'
 import {
-  AKDAMAR,
+  ANIT,
   ARKA,
+  ASLAN,
+  ATAKULE,
   BALON,
   BALONLAR,
+  BASAK,
+  BASAKLAR,
+  BAYRAK,
   CAMI,
   CAMI_ISIK,
   GALATA,
   GALATA_ISIK,
+  KALE,
+  KAVAK,
   KEMER_ISIK,
   KEMERLI,
   KOPRU,
+  KULE,
+  MAHALLE,
   ON,
   PALMIYE,
   PENCERELER,
@@ -22,15 +31,21 @@ import {
   periKat,
   periOda,
   periSapka,
+  REVAK,
   SAAT_KULESI,
   SAAT_OYUK,
   VAPUR,
 } from '@/alan/manzara'
+import { KULTUR } from '@/alan/kultur'
+import Kultur from './Kultur.vue'
 
 /** Arka planlar tek paletten boyanır, günün vaktiyle birlikte değişir. Kurulumdaki küçük resimler de bu bileşendir. */
 /** canli: tekneyi ve dalga pullarını üstteki canlı katman çizer */
-defineProps<{ tur: Tercih['duvar']; canli?: boolean }>()
+const p = defineProps<{ tur: Tercih['duvar']; canli?: boolean }>()
 const no = useId()
+/** Hareketli ögeleri canlı katman çizer */
+const arka = computed(() => KULTUR[p.tur].filter((o) => o.arka))
+const on = computed(() => KULTUR[p.tur].filter((o) => !o.arka && !(p.canli && o.hareket)))
 const d = (n: number) => `url(#${no}d${n})`
 
 const YILDIZ = [
@@ -46,10 +61,18 @@ const YILDIZ = [
   [860, 300, 1.2],
 ]
 /** Küçük resimde ve hareketsiz duvarda pencerelerin üçte biri yanar */
-const YANAN = PENCERELER.filter((p) => (p.i * 7 + p.b * 5) % 11 < 4)
+const YANAN = PENCERELER.filter((w) => (w.i * 7 + w.b * 5) % 11 < 4)
 /** Saat kulesi gerçek saati gösterir */
 const simdi = new Date()
 const [akrep, yelkovan] = [(simdi.getHours() % 12) * 30 + simdi.getMinutes() / 2, simdi.getMinutes() * 6]
+/** Anıttepe'nin çamları */
+const CAMLAR = Array.from({ length: 34 }, (_, i) => {
+  const x = 838 + i * 18.4 + ((i * 7) % 9)
+  const h = 20 + ((i * 11) % 17)
+  // Merdivenin önü açık kalır
+  if (x > 1036 && x < 1234) return ''
+  return `M${x} 524v-${h}c-4 6-8 12-8 20h16c0-8-4-14-8-20z`
+}).join('')
 const ISILTI = [
   [30, 4, 96],
   [52, 5, 150],
@@ -79,7 +102,7 @@ const ISILTI = [
     <g class="yildiz" fill="#fff"><circle v-for="([x, y, r], i) in YILDIZ" :key="i" :cx="x" :cy="y" :r="r" /></g>
     <g class="gunes">
       <circle r="420" cx="1120" cy="0" :fill="`url(#${no}hale)`" />
-      <circle v-if="tur !== 'sade'" class="disk" r="58" cx="1120" cy="0" />
+      <circle class="disk" r="58" cx="1120" cy="0" />
     </g>
     <template v-if="tur === 'dag'">
       <path :fill="d(1)" d="M0 560l120-46 90 30 150-84 110 62 130-40 160 66 140-58 120 44 150-92 130 70 140-34v460H0z" />
@@ -91,6 +114,7 @@ const ISILTI = [
         <path class="peri-sapka" :d="periSapka(p)" />
         <path class="isikli oda" :d="periOda(p)" />
       </g>
+      <Kultur :ogeler="arka" />
       <path :fill="d(3)" d="M0 680c180-52 330 2 520-18s300-48 480-30 260 30 440 6v262H0z" />
       <path :fill="d(4)" d="M0 786c110-40 220-38 330-6s250 46 420 30 260-36 380-40 200-22 310-36v166H0z" />
       <g v-for="p in PERI_ON" :key="p[0]">
@@ -107,6 +131,7 @@ const ISILTI = [
     <template v-else-if="tur === 'deniz'">
       <path :fill="d(1)" d="M180 522c70-64 130-78 190-60 50-50 120-56 190-4 60 10 110 34 150 64z" />
       <path :fill="d(1)" d="M780 522c70-30 120-72 200-88 90-22 150 10 230 4s150-40 230-34v118z" />
+      <Kultur :ogeler="arka" />
       <g :fill="d(2)">
         <rect
           v-for="n in 19"
@@ -180,13 +205,54 @@ const ISILTI = [
         </g>
       </template>
     </template>
-    <template v-else>
-      <ellipse cx="260" cy="840" rx="760" ry="420" :fill="`url(#${no}hale)`" opacity=".55" />
-      <path :fill="d(1)" opacity=".5" d="M560 606c150-22 250-62 340-116 50-30 90-52 130-50s84 28 130 58c90 54 180 88 280 108z" />
-      <path class="kar" opacity=".6" d="M942 466c34-18 60-27 88-26s56 12 90 32l-30-4-22 16-30-18-28 16-24-16z" />
-      <path :fill="d(1)" opacity=".75" d="M0 600h1440v300H0z" />
-      <g transform="translate(1010 496)" class="cami" v-html="AKDAMAR" />
-      <path :fill="d(2)" opacity=".35" d="M0 690c240-26 420 20 700 2s480-30 740-4v212H0z" />
+    <template v-else-if="tur === 'ankara'">
+      <path :fill="d(1)" d="M0 560c90-14 150-58 236-76 70-14 190-14 270 0 90 16 150 60 250 70 130 12 420-30 684-20v366H0z" />
+      <g class="uzak">
+        <path :d="KALE" transform="translate(222 366)" />
+        <path :d="ATAKULE" transform="translate(720 360)" />
+      </g>
+      <path :fill="d(2)" d="M0 606c120-26 220-20 330-4s230 20 330 0 140-76 210-106h520l50 10v400H0z" />
+      <g v-if="!canli" class="isikli"><rect v-for="[x, y] in MAHALLE" :key="x" :x="x" :y="y" width="4" height="4" rx="1" /></g>
+      <g transform="translate(985 318)">
+        <path class="anit revak" :d="REVAK" />
+        <path class="anit revak" :d="KULE" />
+        <path class="anit golge" :d="ANIT.arka" />
+        <path class="isikli" :d="ANIT.isik" />
+        <path class="anit kapi" :d="ANIT.kapi" />
+        <path class="anit" :d="ANIT.sutun + ANIT.ust + ANIT.taban" />
+        <path class="anit merdiven" :d="ANIT.merdiven" />
+        <path class="basamak" :d="ANIT.basamak" />
+        <path class="anit-cizgi" d="M8 36h284M64 32h172M6 137h288" />
+        <g class="anit aslan" transform="translate(20 160)" v-html="ASLAN" />
+        <g class="anit aslan" transform="translate(280 160) scale(-1 1)" v-html="ASLAN" />
+      </g>
+      <g class="direk">
+        <path class="gonder" d="M918 498V274h3v224zM914 494h11v6h-11z" />
+        <circle class="gonder" cx="919.500" cy="272" r="2.600" />
+        <g v-if="!canli" transform="translate(921 277)" v-html="BAYRAK" />
+      </g>
+      <path :fill="d(3)" d="M0 660c180-40 330-10 520-26s270-66 390-84c150-16 330-16 530-4v354H0z" />
+      <path class="agac" :d="CAMLAR" />
+      <path :fill="d(4)" d="M0 764c170-36 340-20 540-4s360-36 520-44 260 8 380 0v184H0z" />
+      <path :fill="d(5)" d="M0 846c240-34 470 20 740 4s480-34 700-10v60H0z" />
     </template>
+    <template v-else>
+      <path :fill="d(1)" d="M0 566c150-60 250-70 380-38s230-34 360-52 220 48 350 40 220-60 350-46v430H0z" />
+      <path class="bozkir b1" d="M0 610c170-50 330-54 500-50s330-20 490-14 290 44 450 22v340H0z" />
+      <Kultur :ogeler="arka" />
+      <path class="agac" :d="KAVAK" />
+      <path class="bozkir b2" d="M0 706c220-60 420-30 620-12s330-60 500-66 220 22 320 6v266H0z" />
+      <path
+        class="bozkir-iz"
+        d="M0 742c220-56 420-26 620-10s330-58 500-64 220 22 320 8M0 776c240-50 440-18 640-4s330-54 480-60 220 22 320 10"
+      />
+      <ellipse class="gol" cx="760" cy="514" rx="150" ry="13" />
+      <path class="bozkir b3" d="M0 812c200-36 420-22 640-4s380-40 520-46 200 12 280 4v134H0z" />
+      <template v-if="!canli">
+        <g v-for="[x, y, w] in BASAKLAR" :key="x" :transform="`translate(${x} ${y - w * 2.25}) scale(${w / 40})`" v-html="BASAK" />
+      </template>
+      <path :fill="d(5)" d="M0 874c260-22 480 14 760 2s460-26 680-6v30H0z" />
+    </template>
+    <Kultur :ogeler="on" />
   </svg>
 </template>

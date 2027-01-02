@@ -15,7 +15,14 @@ export const PALET = {
 export const YUZEY = { cam: t('Cam'), sade: t('Sade'), yumusak: t('Yumuşak'), sert: t('Sert') }
 export const GORUNUM = { sistem: t('Cihaza göre'), acik: t('Açık'), koyu: t('Koyu') }
 export const VAKIT = { oto: t('Saate göre'), sabah: t('Sabah'), ogle: t('Gündüz'), aksam: t('Akşam'), gece: t('Gece') }
-export const DUVAR = { dag: t('Kapadokya'), sehir: t('İstanbul'), deniz: t('İzmir'), dalga: t('Şanlıurfa'), sade: t('Van') }
+export const DUVAR = {
+  dag: t('Kapadokya'),
+  sehir: t('İstanbul'),
+  ankara: t('Ankara'),
+  deniz: t('İzmir'),
+  kirsehir: t('Kırşehir'),
+  dalga: t('Şanlıurfa'),
+}
 export const DOCK = { buyutec: t('Büyüteç'), dalga: t('Dalga'), yay: t('Yay'), egil: t('Eğilme'), isik: t('Işık'), sakin: t('Sakin') }
 export const DOCK_NOT: Record<keyof typeof DOCK, string> = {
   buyutec: t('Yaklaştıkça büyür, komşular yer açar'),

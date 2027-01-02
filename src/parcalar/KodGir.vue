@@ -32,7 +32,9 @@ async function bagla() {
       autocapitalize="characters"
       spellcheck="false"
     />
-    <button class="dugme ana" :disabled="suruyor || !kod.trim()">{{ suruyor ? t('Bakılıyor') : t('Bağlan') }}</button>
+    <button class="dugme ana" :title="t('Bu kodla öbür cihazına bağlan')" :disabled="suruyor || !kod.trim()">
+      {{ suruyor ? t('Bakılıyor') : t('Bağlan') }}
+    </button>
   </form>
   <small class="kural" :class="{ hata }" aria-live="polite">{{ hata || t('Buradaki kayıtların silinmez, koddakilerle birleşir.') }}</small>
 </template>

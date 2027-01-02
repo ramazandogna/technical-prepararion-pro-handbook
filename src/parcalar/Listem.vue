@@ -23,13 +23,18 @@ const DAL_SINIRI = 14
       </p>
     </div>
     <div class="dugmeler">
-      <Dugme simge="zar" @click="rastgele()">{{ t('Rastgele soru') }}</Dugme><Dugme simge="arti" @click="git('/kitaplik')">{{
-        t('Soru ekle')
-      }}</Dugme>
-      <OynatDugmesi v-if="!s.k.tercih.serbest" kucuk :yuzde="s.listePlani ? s.yuzde(s.listePlani) : 0" @click="listeyleCalis">{{
-        t('Böyle çalışayım')
-      }}</OynatDugmesi>
-      <OynatDugmesi v-else-if="s.aktifSirada" kucuk :yuzde="s.yuzde(s.aktif!)" @click="devamEt">{{
+      <Dugme simge="zar" :title="t('Öğrenmediğin sorulardan rastgele birini açar')" @click="rastgele()">{{
+        t('Rastgele soru')
+      }}</Dugme><Dugme simge="arti" :title="t('Kitaplık’tan listene soru seç')" @click="git('/kitaplik')">{{ t('Soru ekle') }}</Dugme>
+      <OynatDugmesi
+        v-if="!s.k.tercih.serbest"
+        kucuk
+        :title="t('Yol yerine kendi listenle çalış')"
+        :yuzde="s.listePlani ? s.yuzde(s.listePlani) : 0"
+        @click="listeyleCalis"
+        >{{ t('Böyle çalışayım') }}</OynatDugmesi
+      >
+      <OynatDugmesi v-else-if="s.aktifSirada" kucuk :title="t('Sıradaki soruyu aç')" :yuzde="s.yuzde(s.aktif!)" @click="devamEt">{{
         s.biten(s.aktif!) ? t('Devam et') : t('Başla')
       }}</OynatDugmesi>
     </div>
@@ -49,6 +54,6 @@ const DAL_SINIRI = 14
     <i class="bos-halka" />
     <h2>{{ t('Listen boş') }}</h2>
     <p>{{ t('Kitaplık’ta soruların yanındaki artıya basınca buraya gelir. Liste kurmadan da istediğin soruyu açabilirsin.') }}</p>
-    <Dugme tur="ana" simge="kitap" @click="git('/kitaplik')">{{ t('Kitaplığı aç') }}</Dugme>
+    <Dugme tur="ana" simge="kitap" :title="t('Kitaplık’tan listene soru seç')" @click="git('/kitaplik')">{{ t('Kitaplığı aç') }}</Dugme>
   </div>
 </template>

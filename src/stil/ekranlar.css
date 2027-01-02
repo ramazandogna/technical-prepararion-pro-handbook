@@ -15,11 +15,6 @@
 .soru {
   display: grid;
   gap: 20px 36px;
-  max-width: 760px;
-  margin: 0 auto;
-}
-.soru.ikili {
-  max-width: none;
 }
 .soru h1 {
   font-size: calc(26px * var(--olcek));
@@ -54,18 +49,47 @@
 .ipucu b {
   font-size: var(--f1);
 }
+/* İskelet: hemen gelen ekranda hiç görünmez, gecikirse belirir */
 .iskelet {
   display: grid;
   gap: 12px;
   margin-top: 20px;
+  animation: belir 0.25s 0.12s backwards;
 }
-.iskelet i {
+.iskelet :is(i, b) {
   height: 16px;
   border-radius: 6px;
   background: var(--dolgu-koyu);
+  animation: iskelet 1.1s ease-in-out infinite alternate;
 }
-.iskelet i:last-child {
+.iskelet i:last-of-type {
   width: 60%;
+}
+.ekran-iskeleti {
+  margin: 0;
+}
+.ekran-iskeleti i:first-child {
+  width: 220px;
+  height: 30px;
+  border-radius: 9px;
+}
+.ekran-iskeleti span {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.ekran-iskeleti b {
+  height: 112px;
+  border-radius: var(--k2);
+}
+.ekran-iskeleti b:nth-child(even) {
+  animation-delay: -0.5s;
+}
+@keyframes iskelet {
+  to {
+    opacity: 0.45;
+  }
 }
 .cevap {
   position: relative;
@@ -752,24 +776,41 @@ pre code {
   gap: 40px;
   justify-content: center;
 }
-.ayarlar nav {
+.ayarlar > nav {
   position: sticky;
   top: 0;
   align-self: start;
   display: grid;
   gap: 2px;
 }
-.ayarlar nav button {
+.ayarlar > nav button {
   min-height: 32px;
   padding: 0 12px;
   border-radius: var(--k1);
 }
-.ayarlar nav button:hover {
+.ayarlar > nav button:hover {
   background: var(--dolgu);
 }
-.ayarlar nav [aria-current='true'] {
+.ayarlar > nav [aria-current='true'] {
   background: var(--vurgu);
   color: var(--vurgu-ustu);
+}
+/* Bölüm değişirken eskisi yerinde söner, yenisi üstünde belirir: yükseklik ve hiza oynamaz */
+.ayar-alan {
+  position: relative;
+}
+.bolum-enter-active {
+  transition: opacity 0.2s 0.05s ease-out;
+}
+.bolum-leave-active {
+  transition: opacity 0.09s;
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.bolum-enter-from,
+.bolum-leave-to {
+  opacity: 0;
 }
 .ayar-ici {
   display: grid;
@@ -889,11 +930,11 @@ dt {
 }
 
 @media (min-width: 861px) {
-  .soru.ikili {
+  .soru {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto auto 1fr;
   }
-  .ikili .cevaplar {
+  .cevaplar {
     grid-column: 2;
     grid-row: 1 / span 3;
     position: sticky;
@@ -915,14 +956,6 @@ dt {
 @media (max-width: 860px) {
   .soru h1 {
     font-size: calc(24px * var(--olcek));
-  }
-  .araclar .dugme {
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
-    min-height: 58px;
-    border-radius: 16px;
-    font-size: var(--f1);
   }
   .genis,
   .son-dugmeler > * {
@@ -1020,7 +1053,7 @@ dt {
     grid-template-columns: 1fr;
     gap: 18px;
   }
-  .ayarlar nav {
+  .ayarlar > nav {
     position: static;
     display: flex;
     margin: 0 -18px;
@@ -1028,7 +1061,7 @@ dt {
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .ayarlar nav button {
+  .ayarlar > nav button {
     flex: none;
     min-height: 44px;
     padding: 0 14px;

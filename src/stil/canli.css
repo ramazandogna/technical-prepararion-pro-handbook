@@ -1,5 +1,5 @@
 /* Canlı arka plan. Ölçü birimi --u, duvarın 1440x900 çiziminin bir birimidir: çizimle aynı kırpılır, aynı büyür. */
-.canli {
+div.canli {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -928,44 +928,336 @@
   }
 }
 
-/* Sade: birbirinin içinden geçen ışıklar, güneşten yayılan halkalar */
-.c-kure {
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--vurgu) 46%, var(--isik)), transparent);
-  opacity: 0.4;
-  animation: kure calc(22s + var(--n) * 5s) calc(var(--n) * -7s) ease-in-out infinite alternate;
+/* Ankara: Anıtkabir, dalgalanan bayrak, çiğdemler */
+.uzak {
+  fill: color-mix(in srgb, var(--dag) 30%, var(--gok2));
 }
-.c-kure:nth-of-type(even) {
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--uyari) 42%, var(--isik)), transparent);
-  animation-direction: alternate-reverse;
+.anit {
+  --tas: color-mix(in srgb, var(--dag) 18%, color-mix(in srgb, var(--isik) 20%, #ecdcbd));
+  fill: var(--tas);
 }
-@keyframes kure {
+.anit.revak {
+  fill: color-mix(in srgb, var(--dag) 26%, var(--tas));
+}
+.anit.merdiven {
+  fill: color-mix(in srgb, #fff 20%, var(--tas));
+}
+.anit.golge {
+  fill: color-mix(in srgb, var(--dag) 62%, var(--tas));
+}
+.anit.kapi {
+  fill: color-mix(in srgb, var(--dag) 78%, #1a120c);
+}
+.anit.aslan {
+  fill: color-mix(in srgb, var(--dag) 40%, var(--tas));
+}
+.basamak,
+.anit-cizgi {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dag) 70%, #2b1a14);
+  stroke-width: 1;
+  opacity: 0.28;
+}
+/* Geceleri alttan aydınlatılır */
+[data-vakit='gece'] .anit {
+  --tas: color-mix(in srgb, var(--dag) 26%, #e3bd80);
+}
+.gonder {
+  fill: color-mix(in srgb, var(--dag) 30%, #dfe3e6);
+}
+.by-al {
+  fill: #e30a17;
+}
+.by-ak {
+  fill: #fff;
+}
+.agac {
+  fill: color-mix(in srgb, var(--dag) 72%, #10231a);
+}
+.c-pencere.mahalle {
+  height: calc(var(--u) * 4);
+}
+:root:not([data-vakit='gece'], [data-vakit='aksam']) .mahalle {
+  display: none;
+}
+.c-bayrak .serit {
+  animation: bayrak 1.5s calc(var(--n) * -0.13s) ease-in-out infinite alternate-reverse;
+}
+.c-bayrak .golge {
+  fill: #3a0006;
+  opacity: 0;
+  animation: bayrak-golge 1.5s calc(var(--n) * -0.13s - 0.7s) ease-in-out infinite alternate-reverse;
+}
+/* Gönderde sakin, uçta geniş dalga */
+@keyframes bayrak {
   from {
-    transform: translate(calc(var(--u) * -130), calc(var(--u) * 50)) scale(0.85);
+    transform: translateY(calc(var(--n) * -0.16px));
   }
   to {
-    transform: translate(calc(var(--u) * 150), calc(var(--u) * -70)) scale(1.15);
+    transform: translateY(calc(var(--n) * 0.16px));
   }
 }
-.c-halkalar {
-  aspect-ratio: 1;
-  border: 1.5px solid color-mix(in srgb, var(--isik) 70%, #fff);
-  border-radius: 50%;
-  opacity: 0;
-  animation: halkalar 24s calc(var(--n) * -6s) linear infinite;
+@keyframes bayrak-golge {
+  to {
+    opacity: 0.26;
+  }
 }
-@keyframes halkalar {
+.c-cigdem,
+.c-basak {
+  transform-origin: 50% 100%;
+  animation: esinti calc(3.6s + var(--n) * 0.17s) calc(var(--n) * -0.45s) ease-in-out infinite alternate;
+}
+.c-cigdem .sap {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dag) 50%, #5f8f4a);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.c-cigdem .cicek {
+  fill: color-mix(in srgb, var(--dag) 12%, #f0a81e);
+}
+.c-cigdem .ic {
+  fill: color-mix(in srgb, var(--dag) 8%, #ffd04a);
+}
+@keyframes esinti {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* Kırşehir: bozkır, göl, abdalın sazından havalanan notalar */
+.bozkir.b1 {
+  fill: color-mix(in srgb, var(--dag) 44%, #e2b765);
+}
+.bozkir.b2 {
+  fill: color-mix(in srgb, var(--dag) 52%, #d79f45);
+}
+.bozkir.b3 {
+  fill: color-mix(in srgb, var(--dag) 64%, #b9802f);
+}
+.bozkir-iz {
+  fill: none;
+  stroke: #ffe3a1;
+  stroke-width: 2;
+  opacity: 0.16;
+}
+[data-vakit='gece'] .bozkir {
+  filter: brightness(0.62);
+}
+.sz-govde {
+  fill: color-mix(in srgb, var(--dag) 14%, #6d3319);
+}
+.sz-dilim {
+  fill: none;
+  stroke: #2b0f05;
+  stroke-width: 2;
+  opacity: 0.35;
+}
+.sz-yuz {
+  fill: color-mix(in srgb, var(--dag) 8%, #d99a55);
+}
+.sz-damar {
+  fill: none;
+  stroke: #8a4b1e;
+  stroke-width: 1.4;
+  opacity: 0.3;
+}
+.sz-sap,
+.sz-bas {
+  fill: color-mix(in srgb, var(--dag) 16%, #4b2412);
+}
+.sz-perde {
+  fill: none;
+  stroke: #f2dcb0;
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+.sz-burgu {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dag) 16%, #7d4523);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+.sz-esik {
+  fill: #f6e6c4;
+}
+.bs-sap {
+  fill: none;
+  stroke: color-mix(in srgb, var(--dag) 34%, #c8953c);
+  stroke-width: 1.8;
+}
+.bs-tane {
+  fill: color-mix(in srgb, var(--dag) 22%, #eebc55);
+}
+[data-vakit='gece'] .bs-tane {
+  fill: color-mix(in srgb, var(--dag) 52%, #b98a3c);
+}
+.c-nota {
+  fill: color-mix(in srgb, var(--isik) 40%, #fff);
+  opacity: 0;
+  animation: nota 8s calc(var(--n) * -2s) linear infinite;
+}
+:root:not([data-vakit='gece']) .c-nota {
+  fill: color-mix(in srgb, var(--dag) 70%, #6d3319);
+}
+@keyframes nota {
   0% {
     opacity: 0;
-    transform: scale(0.1);
+    transform: scale(0.5);
   }
-  20% {
-    opacity: 0.4;
+  8% {
+    opacity: 0.85;
+  }
+  33% {
+    transform: translate(calc(var(--u) * 18), calc(var(--u) * -36)) rotate(12deg);
+  }
+  66% {
+    opacity: 0.6;
+    transform: translate(calc(var(--u) * 8), calc(var(--u) * -80)) rotate(-10deg);
   }
   100% {
     opacity: 0;
-    transform: scale(1.7);
+    transform: translate(calc(var(--u) * 26), calc(var(--u) * -130)) rotate(8deg);
+  }
+}
+.gol {
+  fill: color-mix(in srgb, var(--gok1) 60%, #a9d3de);
+}
+.c-kuslar.turna {
+  animation-duration: 52s;
+  animation-delay: -20s;
+}
+/* Şehirlerin küçük ögeleri, kultur.ts */
+[data-vakit='gece'] .kultur {
+  filter: brightness(0.64) saturate(0.85);
+}
+[data-vakit='aksam'] .kultur {
+  filter: brightness(0.9);
+}
+.h-abdal .vuran {
+  transform-origin: 28px 42px;
+  animation: vur 0.62s ease-in-out infinite alternate;
+}
+@keyframes vur {
+  to {
+    transform: rotate(-9deg);
+  }
+}
+.h-keci .basi {
+  transform-origin: 62px 30px;
+  animation: otla 9s calc(var(--n) * -4s) ease-in-out infinite;
+}
+@keyframes otla {
+  0%,
+  30%,
+  100% {
+    transform: none;
+  }
+  42%,
+  52%,
+  66% {
+    transform: rotate(52deg) translate(4px, 4px);
+  }
+  47%,
+  58% {
+    transform: rotate(46deg) translate(4px, 4px);
+  }
+}
+.h-degirmen .kanat-d {
+  transform-origin: 32px 36px;
+  animation: don calc(16s + var(--n) * 5s) linear infinite;
+}
+@keyframes don {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Geçenler: bir kez geçer, sonra yol bir süre boş kalır */
+.h-tren,
+.h-tramvay,
+.h-at {
+  animation: gec var(--sure, 30s) var(--ilk, -3s) linear infinite;
+}
+@keyframes gec {
+  from {
+    transform: translateX(calc(var(--u) * var(--bas)));
+  }
+  65%,
+  to {
+    transform: translateX(calc(var(--u) * var(--son)));
+  }
+}
+.h-tren {
+  --bas: -900;
+  --son: 840;
+  --sure: 26s;
+}
+.h-tramvay {
+  --bas: 340;
+  --son: -1260;
+  --sure: 64s;
+  --ilk: -6s;
+}
+/* Yazının üstünden geçmez, ortada gökyüzüne karışır */
+.h-kelaynak {
+  animation: kelaynak 32s -4s linear infinite;
+}
+@keyframes kelaynak {
+  from {
+    transform: translateX(calc(var(--u) * 760));
+  }
+  55% {
+    opacity: 1;
+  }
+  65%,
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--u) * -180), calc(var(--u) * -70));
+  }
+}
+.h-at {
+  --bas: -460;
+  --son: 1300;
+  --sure: 34s;
+  --ilk: -6s;
+}
+.kanat-k {
+  transform-origin: 40px 24px;
+  animation: kanat-k 0.9s calc(var(--n) * -0.3s) ease-in-out infinite alternate;
+}
+@keyframes kanat-k {
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+.h-at > g {
+  animation: kos 0.42s calc(var(--n) * -0.15s) ease-in-out infinite alternate;
+}
+@keyframes kos {
+  from {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+  to {
+    transform: translateY(-5px) rotate(-2.5deg);
+  }
+}
+.h-at .bacak {
+  transform-origin: 22px 42px;
+  animation: bacak 0.42s calc(var(--n) * -0.15s) ease-in-out infinite alternate;
+}
+.h-at .bacak.on {
+  transform-origin: 54px 40px;
+  animation-direction: alternate-reverse;
+}
+@keyframes bacak {
+  from {
+    transform: rotate(14deg);
+  }
+  to {
+    transform: rotate(-34deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -973,7 +1265,22 @@
     animation: none !important;
   }
   .canli
-    :is(.c-kayan, .c-kuslar, .c-yunus, .c-vapur, .c-koi, .c-isilti, .c-balon, .c-gemi, .c-ucak, .c-araba, .c-kagit, .c-halkalar, .parca) {
+    :is(
+      .c-kayan,
+      .c-kuslar,
+      .c-yunus,
+      .c-vapur,
+      .c-koi,
+      .c-isilti,
+      .c-balon,
+      .c-gemi,
+      .c-ucak,
+      .c-araba,
+      .c-kagit,
+      .c-nota,
+      .tezene,
+      .parca
+    ) {
     display: none;
   }
 }
@@ -1000,6 +1307,22 @@
   }
   .os [data-duvar='dalga'] {
     --asagi: 56px;
+  }
+  .os [data-duvar='ankara'] {
+    --asagi: 104px;
+  }
+  .os [data-duvar='kirsehir'] {
+    --asagi: 92px;
+  }
+  /* Bayrak düğmelerin altında kalmasın */
+  .os > .duvar .direk {
+    transform: translateY(66px);
+  }
+  .os .c-bayrak {
+    translate: 0 calc(var(--u) * 66);
+  }
+  .os > :is([data-duvar='ankara'], [data-duvar='kirsehir']) .gunes {
+    transform: translateY(390px);
   }
   .os > [data-duvar='deniz'] .gunes {
     transform: translateY(410px);

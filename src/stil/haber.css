@@ -1,0 +1,152 @@
+/* Haberler: pencere, masaüstündeki kart ve menü grupları */
+.haberler {
+  display: grid;
+  gap: 16px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  justify-items: start;
+}
+.haberler ol {
+  display: grid;
+  width: 100%;
+  border-top: 1px solid var(--cizgi);
+}
+.haberler li {
+  border-bottom: 1px solid var(--cizgi);
+}
+.haberler li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 16px;
+  padding: 13px 12px;
+  border-radius: var(--k1);
+  color: var(--yazi);
+  text-decoration: none;
+}
+.haberler li b {
+  font-weight: 550;
+  line-height: 1.4;
+}
+.haberler li small {
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.haberler li .cizgi {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 16px;
+  height: 16px;
+  color: var(--soluk);
+  transition: translate 0.2s var(--hareket);
+}
+.haberler li a:hover {
+  background: var(--dolgu);
+}
+.haberler li a:hover :is(b, .cizgi) {
+  color: var(--vurgu);
+}
+.haberler li a:hover .cizgi {
+  translate: 2px -2px;
+}
+
+/* Masaüstünde üç soluk başlık, üstüne gelince belirginleşir */
+.kart-ikili {
+  grid-template-rows: auto 1fr;
+}
+.kart-haber {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 13px 16px 10px;
+}
+.kart-haber a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--yazi);
+  font-size: calc(12.5px * var(--olcek));
+  line-height: 1.35;
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 0.2s;
+}
+.kart-haber a:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: var(--vurgu);
+}
+.kart-haber p {
+  color: var(--soluk);
+  font-size: var(--f1);
+}
+.kart-haber > button {
+  align-self: flex-start;
+  margin-top: auto;
+  min-height: 24px;
+  color: var(--vurgu);
+  font-size: var(--f1);
+  font-weight: 600;
+}
+.kart-haber > button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .kartlar .kart-ikili {
+    grid-template-columns: 1fr;
+  }
+  .kart-haber a {
+    padding: 5px 0;
+    font-size: var(--f1);
+  }
+  .kart-haber > button {
+    min-height: 40px;
+  }
+  .haberler .secenekler {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .haberler .secenekler button {
+    flex: 1 1 auto;
+    padding: 0 5px;
+    font-size: var(--f1);
+  }
+  .cubuk .c-haber {
+    display: none;
+  }
+}
+
+/* Menü grupları */
+.menu p {
+  padding: 5px 12px 3px 10px;
+  color: var(--soluk);
+  font-size: calc(11.5px * var(--olcek));
+  font-weight: 600;
+}
+.menu button .cizgi {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 9px 0 6px;
+}
+.menu button small {
+  margin-left: auto;
+  padding-left: 18px;
+  color: inherit;
+  opacity: 0.75;
+}
+.menu-temrin {
+  min-width: 244px;
+}
+.menu-temrin button {
+  min-height: 30px;
+}
+.cubuk > .c-logo {
+  gap: 8px;
+  padding: 0 9px 0 7px;
+}
+.c-logo b {
+  font-weight: 650;
+}

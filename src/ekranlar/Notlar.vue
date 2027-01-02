@@ -46,7 +46,14 @@ const liste = computed(() => {
   <div v-if="secili && soru(secili)" class="notlar">
     <div class="not-listesi">
       <input v-model="ara" class="girdi" type="search" :placeholder="t('Notlarda ara')" :aria-label="t('Notlarda ara')" />
-      <button v-for="n in liste" :key="n.id" type="button" :aria-current="n.id === secili" @click="git(`/notlar/${n.id}`)">
+      <button
+        v-for="n in liste"
+        :key="n.id"
+        type="button"
+        :title="`${n.baslik}\n${t('Bu notu aç')}`"
+        :aria-current="n.id === secili"
+        @click="git(`/notlar/${n.id}`)"
+      >
         <b class="kn sk-konu" :style="{ '--h': konuAcisi(soru(n.id)!.konu) }"><Svg :kod="amblem(soru(n.id)!.konu)" />{{ n.baslik }}</b
         ><small>{{ n.ozet || t('Boş not') }}</small>
       </button>
@@ -55,10 +62,13 @@ const liste = computed(() => {
       <h1>{{ soru(secili)!.baslik }}</h1>
       <NotEditoru :id="secili" />
       <div class="dugmeler">
-        <Dugme simge="ok" @click="git(`/soru/${secili}`)">{{ secili === ORNEK ? t('Örnek soruyu aç') : t('Soruyu aç') }}</Dugme><Dugme
+        <Dugme simge="ok" :title="t('Bu notun sorusuna git')" @click="git(`/soru/${secili}`)">{{
+          secili === ORNEK ? t('Örnek soruyu aç') : t('Soruyu aç')
+        }}</Dugme><Dugme
           v-if="s.k.notlar[secili]?.h"
           tur="sade"
           simge="sil"
+          :title="t('Notu siler, hemen geri alabilirsin')"
           @click="sil(secili)"
           >{{ t('Notu sil') }}</Dugme
         >
@@ -69,6 +79,6 @@ const liste = computed(() => {
     <Svg :kod="SIMGE.not()" />
     <h1>{{ t('Henüz not yok') }}</h1>
     <p>{{ t('Çalışırken “Not yaz” dediğinde burada birikir.') }}</p>
-    <Dugme tur="ana" @click="devamEt">{{ t('Çalışmaya başla') }}</Dugme>
+    <Dugme tur="ana" :title="t('Sıradaki soruyu aç')" @click="devamEt">{{ t('Çalışmaya başla') }}</Dugme>
   </div>
 </template>

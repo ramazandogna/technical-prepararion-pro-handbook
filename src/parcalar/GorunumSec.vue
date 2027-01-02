@@ -21,6 +21,7 @@ const { koyu } = useGorunum()
           :key="k"
           type="button"
           :class="{ dark: koyu }"
+          :title="`${a}\n${t('Rengi uygula')}`"
           :aria-pressed="k === s.k.tercih.palet"
           @click="s.tercih({ palet: k })"
         >
@@ -43,6 +44,7 @@ const { koyu } = useGorunum()
           v-for="[k, a] in ciftler(DUVAR)"
           :key="k"
           type="button"
+          :title="`${a}\n${t('Arka planı uygula')}`"
           :aria-pressed="k === s.k.tercih.duvar"
           @click="s.tercih({ duvar: k })"
         >
@@ -61,7 +63,14 @@ const { koyu } = useGorunum()
     <template v-else-if="bolum === 'dock'">
       <div class="dock-sahne"><Dock deneme /></div>
       <div class="yazilar" role="group" :aria-label="t('Dock efekti')">
-        <button v-for="[k, a] in ciftler(DOCK)" :key="k" type="button" :aria-pressed="k === s.k.tercih.dock" @click="s.tercih({ dock: k })">
+        <button
+          v-for="[k, a] in ciftler(DOCK)"
+          :key="k"
+          type="button"
+          :title="`${a}\n${DOCK_NOT[k]}`"
+          :aria-pressed="k === s.k.tercih.dock"
+          @click="s.tercih({ dock: k })"
+        >
           <span
             >{{ a }}<small>{{ DOCK_NOT[k] }}</small></span
           >
@@ -75,6 +84,7 @@ const { koyu } = useGorunum()
           :key="k"
           type="button"
           :data-yazi="k"
+          :title="`${a}\n${t('Yazıyı uygula')}`"
           :aria-pressed="k === s.k.tercih.yazi"
           @click="s.tercih({ yazi: k })"
         >

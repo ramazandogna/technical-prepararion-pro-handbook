@@ -82,6 +82,7 @@ const susler = computed(() => {
         <button
           type="button"
           :aria-label="t('{0}. durak, {1}, {2} / {3}', i + 1, durakAdi(d), biten(d), d.ids.length)"
+          :title="`${durakAdi(d)}\n${t('{0} sorudan {1} tanesi bitti', d.ids.length, biten(d))}`"
           @click="$emit('ac', i)"
         >
           <i

@@ -5,7 +5,7 @@ import type { Tercih } from '@/alan/kayit'
 import { t } from '@/alan/dil'
 defineProps<{ duvar: Tercih['duvar'] }>()
 const OYUNCAK: Record<Tercih['duvar'], string> = {
-  // küçük balon, simit, kelebek, balık, yumak
+  // küçük balon, simit, tiftik yumağı, kelebek, nota, balık
   dag: '<path fill="#d9483b" d="M0-9c-6 0-8 4-8 8 0 5 5 8 6 10h4C3 7 8 4 8-1c0-4-2-8-8-8z"/><path fill="#ffe9c7" d="M0-9c-3 3-3 14-1 18h2C3 5 3-6 0-9z"/><path fill="#8a5a34" d="M-2 11h4v3h-4z"/>',
   sehir:
     '<circle r="6.500" fill="none" stroke="#b56a2c" stroke-width="4.600"/><g fill="#ffe6b8"><circle cx="-6" cy="-2" r=".9"/><circle cx="-2" cy="-6.500" r=".9"/><circle cx="4" cy="-5" r=".9"/><circle cx="6.500" cy="1" r=".9"/><circle cx="2" cy="6.500" r=".9"/><circle cx="-4" cy="5" r=".9"/></g>',
@@ -13,7 +13,9 @@ const OYUNCAK: Record<Tercih['duvar'], string> = {
     '<g class="kanat"><path fill="#f0a63c" d="M0 0C-3-9-11-9-10-3c0 3 4 4 10 3zM0 0c-7 0-9 5-6 7s6-2 6-7zM0 0C3-9 11-9 10-3 10 0 6 1 0 0zM0 0c7 0 9 5 6 7S0 5 0 0z"/></g><path stroke="#3a2a20" stroke-width="1.600" stroke-linecap="round" d="M0-4v9"/>',
   dalga:
     '<path fill="#fff6ec" d="M-10 0c4-6 12-6 16-1l5-4v10L6 1C2 6-6 6-10 0z"/><path fill="#d9483b" d="M-4-3.800c3-1.200 6-.8 7.500.3-1.500 3-5 3-7.500-.3z"/><circle cx="-7" cy="-.6" r=".9" fill="#20262b"/>',
-  sade: '<circle r="8" fill="#c65a7c"/><path fill="none" stroke="#f3c1d0" stroke-width="1.300" d="M-7-3c5-2 10 0 13 5M-6 4C-3-1 2-5 6-5M-2 7.500C1 3 4 0 7.600-1"/><path fill="none" stroke="#c65a7c" stroke-width="1.400" stroke-linecap="round" d="M6 5c5 3 7 0 11 3"/>',
+  ankara:
+    '<circle r="8" fill="#c65a7c"/><path fill="none" stroke="#f3c1d0" stroke-width="1.300" d="M-7-3c5-2 10 0 13 5M-6 4C-3-1 2-5 6-5M-2 7.500C1 3 4 0 7.600-1"/><path fill="none" stroke="#c65a7c" stroke-width="1.400" stroke-linecap="round" d="M6 5c5 3 7 0 11 3"/>',
+  kirsehir: '<path fill="#8a4b2a" d="M-4-9L9-12V5.500a4.200 3.400 0 11-2.400-3V-6.500L-1.600-4.500V9a4.200 3.400 0 11-2.400-3z"/>',
 }
 const oyun = ref(false)
 const oyuncak = ref<SVGGElement>()
@@ -46,6 +48,7 @@ onBeforeUnmount(() => clearTimeout(z))
   <button
     type="button"
     class="kedi"
+    :title="t('Kediyle oyna')"
     :class="{ oyun }"
     :data-duvar="duvar"
     :aria-label="t('Kediyle oyna')"

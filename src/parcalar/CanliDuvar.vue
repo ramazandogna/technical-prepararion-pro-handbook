@@ -5,10 +5,12 @@
  */
 import { computed, useId } from 'vue'
 import type { Tercih } from '@/alan/kayit'
-import { BALON, BALONLAR, KOPRU, MAHYA, PENCERELER, VAPUR } from '@/alan/manzara'
+import { BALON, BALONLAR, BASAK, BASAKLAR, BAYRAK, KOPRU, MAHALLE, MAHYA, PENCERELER, VAPUR } from '@/alan/manzara'
+import { KULTUR } from '@/alan/kultur'
 const p = defineProps<{ duvar: Tercih['duvar']; palet: Tercih['palet'] }>()
 
 const no = useId()
+const hareketli = computed(() => KULTUR[p.duvar].filter((o) => o.hareket))
 type Hareket = 'dus' | 'yuksel' | 'gez' | 'yagmur'
 /** Palet parçası: nasıl süzülür ve 20x20 çizimi */
 const PARCA: Record<Tercih['palet'], [Hareket, string]> = {
@@ -80,21 +82,19 @@ const dalga = (h: number) =>
 <template>
   <div class="canli" :data-duvar="duvar" aria-hidden="true">
     <div class="sahne">
-      <template v-if="duvar !== 'sade'">
-        <svg
-          v-for="[x, y, w, n] in [
-            [120, 96, 250, 1],
-            [640, 210, 190, 2],
-            [1060, 70, 300, 3],
-          ]"
-          :key="n"
-          class="sp c-bulut"
-          :style="{ '--x': x, '--y': y, '--w': w, '--n': n }"
-          viewBox="0 0 120 30"
-        >
-          <path d="M6 26c-8-1-7-10 2-10 1-8 14-10 18-3 5-9 22-9 25 1 7-6 19-3 20 4 9-4 20-1 20 5 8-1 12 3 6 3z" />
-        </svg>
-      </template>
+      <svg
+        v-for="[x, y, w, n] in [
+          [120, 96, 250, 1],
+          [640, 210, 190, 2],
+          [1060, 70, 300, 3],
+        ]"
+        :key="n"
+        class="sp c-bulut"
+        :style="{ '--x': x, '--y': y, '--w': w, '--n': n }"
+        viewBox="0 0 120 30"
+      >
+        <path d="M6 26c-8-1-7-10 2-10 1-8 14-10 18-3 5-9 22-9 25 1 7-6 19-3 20 4 9-4 20-1 20 5 8-1 12 3 6 3z" />
+      </svg>
       <i class="sp c-kayan" style="--x: 860; --y: 70; --w: 120" />
 
       <template v-if="duvar === 'dag'">
@@ -285,25 +285,105 @@ const dalga = (h: number) =>
           <circle cx="14" cy="18" r="1.800" />
         </svg>
       </template>
-      <template v-else>
+      <template v-else-if="duvar === 'ankara'">
         <i
-          v-for="n in 4"
-          :key="n"
-          class="sp c-kure"
+          v-for="([x, y], i) in MAHALLE"
+          :key="x"
+          class="sp c-pencere mahalle"
+          :class="{ sik: i % 2 }"
+          :style="{ '--x': x, '--y': y, '--w': 4, '--sure': `${9 + sira(i, 7, 15)}s`, '--gecikme': `${-sira(i, 29, 24)}s` }"
+        />
+        <!-- Bayrak ince şeritlere bölünür, her şerit bir öncekinin ardından yükselir: kumaş gibi dalgalanır -->
+        <svg class="sp c-bayrak" style="--x: 921; --y: 277; --w: 51" viewBox="0 0 51 34">
+          <defs>
+            <clipPath v-for="n in 17" :id="`${no}b${n}`" :key="n"><rect :x="(n - 1) * 3" width="3.400" height="34" /></clipPath>
+          </defs>
+          <g v-for="n in 17" :key="n" class="serit" :style="{ '--n': n }">
+            <g :clip-path="`url(#${no}b${n})`">
+              <g v-html="BAYRAK" />
+              <rect class="golge" :x="(n - 1) * 3" width="3.400" height="34" />
+            </g>
+          </g>
+        </svg>
+        <svg class="sp c-kuslar" style="--x: -90; --y: 250; --w: 74" viewBox="0 0 78 34">
+          <path
+            v-for="[x, y] in [
+              [0, 14],
+              [20, 4],
+              [38, 18],
+              [58, 8],
+            ]"
+            :key="x"
+            :transform="`translate(${x} ${y})`"
+            d="M0 4q5-6 9 0 4-6 9 0"
+          />
+        </svg>
+        <!-- Ankara çiğdemi -->
+        <svg
+          v-for="n in 9"
+          :key="`c${n}`"
+          class="sp c-cigdem"
           :style="{
-            '--x': [380, 820, -160, 1040][n - 1],
-            '--y': [120, 360, 420, -120][n - 1],
-            '--w': [620, 720, 640, 560][n - 1],
+            '--x': [128, 372, 452, 962, 1138, 1284, 1344, 1404, 400][n - 1],
+            '--y': 806 + ((n * 29) % 44),
+            '--w': 20 + (n % 3) * 5,
             '--n': n,
           }"
-        />
-        <i
+          viewBox="0 0 24 40"
+        >
+          <path class="sap" d="M12 40Q11 28 12 20M12 40Q5 32 3 22M12 40q7-7 9-16" />
+          <path class="cicek" d="M12 22C5 20 5 9 7 4c3 2 4 4 5 7 1-3 2-5 5-7 2 5 2 16-5 18z" />
+          <path class="ic" d="M12 22c-3-4-3-12 0-19 3 7 3 15 0 19z" />
+        </svg>
+      </template>
+      <template v-else>
+        <svg
           v-for="n in 4"
-          :key="`p${n}`"
-          class="sp c-pirilti"
-          :style="{ '--x': 960 + n * 30, '--y': 620 + n * 18, '--w': 220 - n * 26, '--n': n }"
-        />
-        <i v-for="n in 4" :key="`h${n}`" class="sp c-halkalar" :style="{ '--x': 1120 - 260, '--y': 120, '--w': 520, '--n': n }" />
+          :key="`n${n}`"
+          class="sp c-nota"
+          :style="{ '--x': 1084 + ((n * 17) % 30), '--y': 462, '--w': 12 + (n % 3) * 3, '--n': n }"
+          viewBox="0 0 24 28"
+        >
+          <path v-if="n % 2" d="M9 3l12-3v18a4.500 3.600 0 11-2.400-3.200V6L11.400 8v14a4.500 3.600 0 11-2.400-3.200z" />
+          <path v-else d="M11 0c1 5 8 6 7 13-1-3-3-4.500-4.600-5v14a4.800 3.800 0 11-2.400-3.300z" />
+        </svg>
+        <!-- Turnalar: türkülerdeki gibi, ok biçiminde -->
+        <svg class="sp c-kuslar turna" style="--x: -140; --y: 230; --w: 120" viewBox="0 0 120 60">
+          <path
+            v-for="[x, y] in [
+              [96, 26],
+              [74, 14],
+              [74, 38],
+              [50, 4],
+              [50, 50],
+              [26, -4],
+            ]"
+            :key="`${x}${y}`"
+            :transform="`translate(${x} ${y})`"
+            d="M0 4q5-6 9 0 4-6 9 0"
+          />
+        </svg>
+        <svg
+          v-for="([x, y, w], i) in BASAKLAR"
+          :key="x"
+          class="sp c-basak"
+          :style="{ '--x': x, '--y': y - w * 2.25, '--w': w, '--n': i }"
+          viewBox="0 0 40 90"
+        >
+          <g v-html="BASAK" />
+        </svg>
+      </template>
+      <template v-for="(o, k) in hareketli" :key="duvar + k">
+        <svg
+          v-for="([x, taban, b], n) in o.yer"
+          :key="n"
+          class="sp kultur"
+          :class="o.hareket"
+          :style="{ '--x': x, '--y': taban - o.boy * Math.abs(b), '--w': o.en * Math.abs(b), '--n': n }"
+          :viewBox="`0 0 ${o.en} ${o.boy}`"
+        >
+          <g :transform="b < 0 ? `translate(${o.en} 0) scale(-1 1)` : undefined" v-html="o.c" />
+        </svg>
       </template>
     </div>
     <svg

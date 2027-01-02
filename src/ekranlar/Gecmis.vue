@@ -70,14 +70,20 @@ const konular = computed(() => {
     </section>
     <section class="gun">
       <div class="gun-basi">
-        <button type="button" :aria-label="t('Önceki gün')" @click="sec(gunAnahtari(gunEkle(gun, -1)))">‹</button>
+        <button type="button" :aria-label="t('Önceki gün')" :title="t('Önceki gün')" @click="sec(gunAnahtari(gunEkle(gun, -1)))">‹</button>
         <div>
           <h1>{{ secili === bugun ? t('Bugün') : `${gun.getDate()} ${AY[gun.getMonth()]}` }}</h1>
           <p>
             {{ GUN[gun.getDay()] }}<template v-if="secili === bugun">, {{ gun.getDate() }} {{ AY[gun.getMonth()] }}</template>
           </p>
         </div>
-        <button type="button" :aria-label="t('Sonraki gün')" :disabled="secili >= bugun" @click="sec(gunAnahtari(gunEkle(gun, 1)))">
+        <button
+          type="button"
+          :aria-label="t('Sonraki gün')"
+          :title="t('Sonraki gün')"
+          :disabled="secili >= bugun"
+          @click="sec(gunAnahtari(gunEkle(gun, 1)))"
+        >
           ›
         </button>
       </div>
@@ -86,6 +92,7 @@ const konular = computed(() => {
           v-for="(d, i) in hafta(gun)"
           :key="i"
           type="button"
+          :title="`${d.getDate()} ${AY[d.getMonth()]}\n${t('{0} puan', s.puan(gunAnahtari(d)))}`"
           :aria-pressed="gunAnahtari(d) === secili"
           :disabled="gunAnahtari(d) > bugun"
           @click="sec(gunAnahtari(d))"
@@ -100,7 +107,7 @@ const konular = computed(() => {
         </p>
         <ol class="akis">
           <li v-for="(m, i) in liste" :key="m.t">
-            <time>{{ saat(m.t) }}</time><button type="button" @click="git(`/soru/${m.q}`)">
+            <time>{{ saat(m.t) }}</time><button type="button" :title="t('Soruyu ve cevabını yeniden aç')" @click="git(`/soru/${m.q}`)">
               <Svg :kod="muhurSvg(38, [-10, 7, -4][i % 3], m.t)" /><span
                 ><b>{{ soru(m.q)!.baslik }}</b
                 ><small>{{
@@ -114,7 +121,7 @@ const konular = computed(() => {
       <div v-else class="bos">
         <i class="bos-halka" />
         <h2>{{ secili === bugun ? t('Bugün henüz mühür yok') : t('O gün mühür yok') }}</h2>
-        <Dugme v-if="secili === bugun" tur="ana" @click="devamEt">{{ t('Bir soru çöz') }}</Dugme>
+        <Dugme v-if="secili === bugun" tur="ana" :title="t('Sıradaki soruyu aç')" @click="devamEt">{{ t('Bir soru çöz') }}</Dugme>
       </div>
     </section>
   </div>

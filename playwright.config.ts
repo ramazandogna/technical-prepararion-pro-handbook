@@ -17,6 +17,8 @@ export default defineConfig({
     navigationTimeout: 10_000,
     // Sürekli dönen arka plan test makinesini yormasın. Hareketi sınayan testler bunu kendileri açar.
     contextOptions: { reducedMotion: 'reduce' },
+    // Saklanan dosyalar testleri birbirine karıştırmasın, çevrimdışı testi bunu kendisi açar
+    serviceWorkers: 'block',
     locale: 'tr-TR',
     timezoneId: 'Europe/Istanbul',
     trace: 'retain-on-failure',

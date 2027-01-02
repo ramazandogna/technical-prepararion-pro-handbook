@@ -1,0 +1,360 @@
+/* Seri kartı, nazar boncuğu ve günün ilk açılışı */
+.seri-kart {
+  display: grid;
+  gap: 12px;
+}
+.seri-kart p {
+  font-size: var(--f1);
+  line-height: 1.4;
+}
+.seri-ust {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.seri-ust b {
+  display: block;
+  font-size: var(--f4);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.seri-ates {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+}
+.seri-ates .svg {
+  display: grid;
+}
+.seri-halka {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: var(--dolgu-koyu);
+  stroke-width: 4;
+}
+.seri-halka circle + circle {
+  stroke: #ee7a35;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.8s var(--hareket);
+}
+.seri-halka circle[stroke-dasharray^='0 '] {
+  opacity: 0;
+}
+/* Ateş büyüdükçe rengi de ısınır: yanardağdan sonra beyaza, yıldızdan sonra maviye döner */
+[data-basamak='6'] .seri-ates .alev {
+  filter: saturate(1.5) brightness(1.06);
+}
+:is([data-basamak='7'], [data-basamak='8']) .seri-ates .alev {
+  filter: hue-rotate(178deg) saturate(1.25) brightness(1.12);
+}
+:is([data-basamak='7'], [data-basamak='8']) .seri-halka circle + circle {
+  stroke: #3f9be6;
+}
+[data-basamak='9'] .seri-ates .alev {
+  filter: brightness(1.25) drop-shadow(0 0 10px #ffc24a);
+}
+.seri-kivilcim {
+  position: absolute;
+  left: calc(50% + (var(--n) - 3) * 6px);
+  bottom: 62%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffb13d;
+  animation: kivilcim 1.9s calc(var(--n) * -0.47s) ease-out infinite;
+}
+@keyframes kivilcim {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc((var(--n) - 3) * 5px) -26px;
+  }
+}
+.seri-gunler {
+  display: flex;
+  justify-content: space-between;
+}
+.seri-gunler span {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-size: var(--f1);
+  color: var(--soluk);
+}
+.seri-gunler i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--dolgu-koyu);
+}
+.seri-gunler .var i {
+  background: color-mix(in srgb, #f2a33a 30%, transparent);
+}
+.seri-gunler .bugun {
+  color: var(--yazi);
+  font-weight: 600;
+}
+.seri-gunler .bugun i {
+  box-shadow: 0 0 0 1.5px #e8632f;
+}
+/* Son sekiz hafta: sütun bir hafta, kare bir gün */
+.seri-mozaik {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 3px;
+  padding: 2px 0;
+}
+.seri-mozaik i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--dolgu-koyu);
+  transition: scale 0.2s var(--hareket);
+}
+.seri-mozaik:hover i:not([data-ton='0']) {
+  scale: 1.14;
+}
+.seri-mozaik [data-ton='1'] {
+  background: #f6c77a;
+}
+.seri-mozaik [data-ton='2'] {
+  background: #f2a33a;
+}
+.seri-mozaik [data-ton='3'] {
+  background: #ee7a35;
+}
+.seri-mozaik [data-ton='4'] {
+  background: #d9483b;
+}
+.seri-mozaik .bugun {
+  box-shadow: 0 0 0 1.5px #e8632f;
+}
+.seri-mozaik .gelecek {
+  opacity: 0.4;
+}
+
+/* Boncuk çentiğe asılıdır, hafif rüzgârda sallanır. Camı temanın vurgusundan gelir. */
+.boncuk {
+  position: absolute;
+  top: calc(var(--ce-boy) - 1px);
+  left: 44px;
+  width: 15px;
+  translate: 0 var(--asili, 0);
+  transition: translate 0.52s cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+.boncuk > button {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 50% 0;
+  animation: salin 3.6s ease-in-out infinite alternate;
+}
+.bo-kart {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: 250px;
+  padding: 14px 16px;
+  border-radius: var(--k2);
+  background: color-mix(in srgb, var(--yuz) 97%, transparent);
+  color: var(--yazi);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--yazi) 24%, transparent),
+    0 18px 44px -14px #0009;
+  font-size: var(--f1);
+  line-height: 1.4;
+  translate: -50% 0;
+  transform-origin: 50% -12px;
+}
+/* Boncukla kart arasındaki boşlukta fare kartı kapatmaz */
+.bo-kart::before {
+  content: '';
+  position: absolute;
+  inset: -14px 0 100%;
+}
+.bo-kart b {
+  font-size: var(--f2);
+}
+.bo-kart p {
+  margin: 2px 0 10px;
+  color: var(--soluk);
+}
+.bo-kart a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  color: var(--vurgu);
+  font-weight: 600;
+}
+.bo-kart a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bo-kart .cizgi {
+  width: 13px;
+  height: 13px;
+}
+.bo-kart-enter-active {
+  transition:
+    opacity 0.16s,
+    scale 0.28s var(--hareket);
+}
+.bo-kart-leave-active {
+  transition: opacity 0.14s;
+}
+.bo-kart-enter-from {
+  opacity: 0;
+  scale: 0.86;
+}
+.bo-kart-leave-to {
+  opacity: 0;
+}
+.boncuk svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+}
+.bo-ip {
+  stroke: var(--muhur);
+  stroke-width: 1.3;
+}
+.bo-cam {
+  fill: color-mix(in srgb, var(--vurgu) 72%, #0c1a22);
+}
+.bo-ak {
+  fill: #f4f1ea;
+}
+.bo-goz {
+  fill: color-mix(in srgb, var(--vurgu) 62%, #cfe3ea);
+}
+.bo-bebek {
+  fill: #0c1a22;
+}
+.bo-isik {
+  stroke: #fff9;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.boncuk-enter-active,
+.boncuk-leave-active {
+  transition:
+    opacity 0.2s,
+    scale 0.4s var(--hareket);
+}
+.boncuk-enter-from,
+.boncuk-leave-to {
+  opacity: 0;
+  scale: 1 0;
+}
+/* Küçük durur ama parmakla rahat basılır */
+.boncuk > button::after {
+  content: '';
+  position: absolute;
+  inset: 0 -14px -12px;
+}
+.boncuk > button:hover {
+  animation-duration: 0.9s;
+}
+@keyframes salin {
+  from {
+    rotate: 9deg;
+  }
+  to {
+    rotate: -9deg;
+  }
+}
+
+/* Günün ilk açılışı */
+.acilis-mozaik {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  pointer-events: none;
+}
+.acilis-mozaik i {
+  background: color-mix(in srgb, var(--gok2) 70%, var(--masa-yazi) 6%);
+  opacity: var(--o);
+  animation: mozaik-coz 0.6s calc(1s + var(--g)) cubic-bezier(0.4, 0, 0.7, 0.3) forwards;
+}
+@keyframes mozaik-coz {
+  to {
+    opacity: 0;
+    scale: 0.55;
+    rotate: 8deg;
+  }
+}
+.acilis-leave-active i {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+/* Karoların üstünde, masaüstünün de önünde durur: kök katman açmaz */
+.acilis-kart {
+  position: absolute;
+  top: 50%;
+  right: 18px;
+  left: 18px;
+  z-index: 4;
+  translate: 0 -50%;
+  color: var(--yazi);
+  animation: belir 0.3s;
+}
+.acilis-leave-active .acilis-kart {
+  opacity: 0;
+  translate: 0 -30%;
+  scale: 0.94;
+  transition: 0.4s var(--hareket);
+}
+.os:not(.acilis) :is(.masa > header, .imza, .kart:not(.kart-seri), .kedi) {
+  transition:
+    filter 0.7s,
+    opacity 0.7s,
+    translate 0.25s var(--hareket);
+}
+.acilis :is(.masa > header, .imza, .kart:not(.kart-seri), .kedi) {
+  filter: blur(14px);
+  opacity: 0.3;
+}
+.kart-seri {
+  transition: scale 0.7s var(--hareket);
+}
+.acilis .kart-seri {
+  scale: 1.07;
+}
+.acilis .seri-mozaik i {
+  animation: mozaik-kur 0.5s calc(0.2s + var(--i) * 14ms) var(--hareket) backwards;
+}
+@keyframes mozaik-kur {
+  from {
+    opacity: 0;
+    scale: 2.6;
+    translate: 0 -18px;
+  }
+}
+@media (max-width: 860px) {
+  .boncuk {
+    left: 22px;
+  }
+  .seri-mozaik {
+    grid-template-columns: repeat(28, 1fr);
+  }
+  .acilis .masa .kart-seri {
+    scale: none;
+    filter: blur(14px);
+    opacity: 0.3;
+  }
+}

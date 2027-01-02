@@ -70,7 +70,7 @@ export const bosKayit = (): Kayit => ({
     yuzey: 'cam',
     gorunum: 'sistem',
     vakit: 'oto',
-    duvar: 'dag',
+    duvar: 'sehir',
     canli: true,
     dock: 'buyutec',
     yazi: 'sistem',
@@ -164,7 +164,8 @@ export function kayitOku(x: unknown): Kayit | null {
       yuzey: secenek(t.yuzey, YUZEY, e.yuzey),
       gorunum: secenek(t.gorunum, GORUNUM, e.gorunum),
       vakit: secenek(t.vakit, VAKIT, e.vakit),
-      duvar: secenek(t.duvar, DUVAR, e.duvar),
+      // 'sade' eski Van manzarasıydı, yerini Ankara aldı
+      duvar: secenek(t.duvar === 'sade' ? 'ankara' : t.duvar, DUVAR, e.duvar),
       canli: t.canli !== false,
       dock: secenek(t.dock, DOCK, e.dock),
       yazi: secenek(t.yazi, YAZI, e.yazi),

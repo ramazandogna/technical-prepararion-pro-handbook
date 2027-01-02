@@ -37,14 +37,25 @@ function dilSec(d: string) {
 <template>
   <div class="panel kod-panel">
     <div class="diller" role="group" :aria-label="t('Dil')">
-      <button v-for="(_, d) in ORNEK" :key="d" type="button" :aria-pressed="d === dil" @click="dilSec(String(d))">{{ d }}</button>
+      <button
+        v-for="(_, d) in ORNEK"
+        :key="d"
+        type="button"
+        :title="t('{0} ile yaz', d)"
+        :aria-pressed="d === dil"
+        @click="dilSec(String(d))"
+      >
+        {{ d }}
+      </button>
     </div>
     <div class="kod-alani">
       <pre aria-hidden="true" v-html="renklendir(metin)" />
       <textarea ref="alan" :value="metin" :aria-label="t('Kod')" spellcheck="false" autocapitalize="off" autocomplete="off" @input="yaz" />
     </div>
     <div class="tuslar">
-      <button v-for="t in TUSLAR[dil]" :key="t" type="button" @mousedown.prevent @click="ekle(t)">{{ t }}</button>
+      <button v-for="x in TUSLAR[dil]" :key="x" type="button" :title="t('İmlecin yerine ekle')" @mousedown.prevent @click="ekle(x)">
+        {{ x }}
+      </button>
     </div>
   </div>
 </template>

@@ -1,6 +1,6 @@
 {
   "name": "temrin",
-  "version": "1.0.0-beta.1",
+  "version": "1.3.0",
   "private": true,
   "description": "Teknik mülakata yazarak çalıştıran, işletim sistemi gibi davranan ücretsiz kılavuz",
   "type": "module",
@@ -9,11 +9,12 @@
   },
   "scripts": {
     "icerik": "node scripts/icerik-derle.mjs",
+    "surum": "node scripts/surum-yaz.mjs",
     "predev": "npm run icerik",
     "dev": "vite",
     "type-check": "vue-tsc --build",
     "prebuild": "npm run icerik",
-    "build": "vite build && node scripts/sayfa-uret.mjs",
+    "build": "vite build && node scripts/sayfa-uret.mjs && node scripts/cevrimdisi.mjs",
     "preview": "vite preview",
     "test:icerik": "node scripts/icerik-kontrol.mjs",
     "pretest": "npm run icerik",

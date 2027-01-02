@@ -15,11 +15,6 @@
   opacity: 0.8;
   text-shadow: 0 1px 6px #0003;
   rotate: -4deg;
-  pointer-events: none;
-}
-:root:not([data-vakit='gece']) .imza[data-duvar='sade'] {
-  color: var(--masa-yazi);
-  text-shadow: none;
 }
 .imza::after {
   content: '';
@@ -67,13 +62,21 @@
   --goz1: #e9a93c;
   --goz2: #e9a93c;
 }
-/* Van kedisi: beyaz, bir gözü mavi bir gözü kehribar */
-.kedi[data-duvar='sade'] {
+/* Ankara kedisi: beyaz, bir gözü mavi bir gözü kehribar */
+.kedi[data-duvar='ankara'] {
   --k1: #fbfaf7;
   --k2: #fff;
   --desen: transparent;
   --goz1: #58b7ea;
   --goz2: #eea63a;
+}
+/* Bozkırın tekiri */
+.kedi[data-duvar='kirsehir'] {
+  --k1: #b3936c;
+  --k2: #efe0c6;
+  --desen: #5f452c;
+  --goz1: #a9cf62;
+  --goz2: #a9cf62;
 }
 .ke-k1 {
   fill: var(--k1);
@@ -239,6 +242,7 @@
   }
   .imza {
     position: relative;
+    text-shadow: 0 1px 5px #0007;
     left: 4px;
     bottom: auto;
     align-self: flex-start;

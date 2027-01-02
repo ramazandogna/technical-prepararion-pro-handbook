@@ -1,7 +1,7 @@
 import { DIL, t } from './dil'
 import { AY_KISA } from './zaman'
 
-export type UygulamaId = 'masa' | 'calis' | 'yol' | 'kitap' | 'not' | 'gecmis' | 'ayar'
+export type UygulamaId = 'masa' | 'calis' | 'yol' | 'kitap' | 'not' | 'gecmis' | 'haber' | 'ayar'
 
 /** Küçük çizgi simgeler, 24x24 */
 export const CIZGI = {
@@ -35,6 +35,14 @@ export const CIZGI = {
   geriSar: 'M19 6v12l-8-6zM11 6v12l-8-6z',
   kapat: 'M6 6l12 12M18 6L6 18',
   ogren: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2.500 7 2.500 10 0v-5M21 9v5',
+  kopuk:
+    'M3 3l18 18M8.500 16a5 5 0 017 0M5 12.500a10 10 0 014-2.400M19 12.500a10 10 0 00-2.300-1.700M2 9a15 15 0 014.200-2.600M22 9A15 15 0 0010.500 5M12 20h.01',
+  kablosuz: 'M8.500 16a5 5 0 017 0M5 12.500a10 10 0 0114 0M2 9a15 15 0 0120 0M12 20h.01',
+  yorum: 'M4 5h16v11H10l-4.500 4v-4H4zM8 9h8M8 12.500h5',
+  bilgi: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v5.500M12 7.500h.01',
+  esitle: 'M4 11a8 8 0 0114-4l2 2M20 4v5h-5M20 13a8 8 0 01-14 4l-2-2M4 20v-5h5',
+  disari: 'M8 6h10v10M18 6L6 18',
+  dokun: 'M9 11V5.500a1.500 1.500 0 013 0V11l5 1.200a2 2 0 011.500 2.300l-.8 4.500H10l-4-5.500c1-1 2-.8 3 .5z',
   gunesAy: 'M12 4a8 8 0 100 16 6.500 6.500 0 010-16z',
 } as const
 export type CizgiAd = keyof typeof CIZGI
@@ -51,6 +59,7 @@ export const GRADYAN = `<svg width="0" height="0" style="position:absolute" aria
   ['gb', '#ffffff', '#e6eaee'],
   ['ga', '#e3e7ea', '#9aa5ad'],
   ['gd', '#8b979f', '#4d5961'],
+  ['gn', '#6fb0c6', '#2a6a86'],
   ['gy', '#ffd466', '#f2ad2e'],
   ['gf', '#ffc24a', '#e8452f'],
 ]
@@ -91,6 +100,11 @@ export const SIMGE: Record<UygulamaId, () => string> = {
     kare(
       'gb',
       `<path d="M2 21v-4.500A14.500 14.500 0 0116.500 2h31A14.500 14.500 0 0162 16.500V21z" fill="#d9483b"/><text x="32" y="16.500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.500" font-weight="700" fill="#fff">${AY_KISA[new Date().getMonth()]!.toLocaleUpperCase(DIL)}</text><text x="32" y="53" text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" font-weight="600" letter-spacing="-1" fill="#1c2b33">${new Date().getDate()}</text>`,
+    ),
+  haber: () =>
+    kare(
+      'gn',
+      '<g filter="url(#gol)"><path d="M46 20h7a3 3 0 013 3v24a5 5 0 01-5 5h-5z" fill="#d8dfe3"/><path d="M10 15a3 3 0 013-3h31a3 3 0 013 3v34a5 5 0 004 3H15a5 5 0 01-5-5z" fill="#fff"/></g><path d="M15.500 18h26" stroke="#1c2b33" stroke-width="4.500" stroke-linecap="round"/><rect x="15" y="25" width="12.500" height="11" rx="2" fill="#d9483b"/><path d="M32 27h10M32 31h10M32 35h7M15.500 41.500h26.500M15.500 46h20" stroke="#8b979f" stroke-width="2.200" stroke-linecap="round"/>',
     ),
   ayar: () =>
     kare(

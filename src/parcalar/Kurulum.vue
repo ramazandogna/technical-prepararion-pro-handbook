@@ -7,7 +7,7 @@ import { KONU, SORULAR } from '@/alan/sorular'
 import { YOL_IDLER, YOLLAR, type YolId } from '@/alan/yollar'
 import { useKayit } from '@/durum/kayit'
 import { git } from '@/durum/komutlar'
-import { os } from '@/durum/os'
+import { bildir, os } from '@/durum/os'
 import { rehberAc } from '@/durum/rehber'
 import AdAlani from './AdAlani.vue'
 import Dugme from './Dugme.vue'
@@ -69,13 +69,23 @@ function baglandi(geldi: boolean) {
   eskiKod.value = false
   sira.value = ad.value ? 2 : 1
 }
-function bitir() {
+/** Hızlı biten kurulum öğreticiyi açmaz, yalnızca yerini söyler */
+function bitir(hizli = false) {
   if (secim.value === 'serbest') s.serbestSec()
   else s.yolSec(secim.value)
   kapat()
   if (secim.value === 'serbest' && !s.liste.length) git('/kitaplik')
   // İlk kurulumda öğretici kendiliğinden başlar, sonra menüden açılır
-  if (!yeniden) rehberAc()
+  if (yeniden) return
+  if (!hizli) return rehberAc()
+  bildir(
+    t('Masan hazır'),
+    t('İstersen iki dakikalık bir turla başla. Görünümü Ayarlar’dan değiştirebilirsin.'),
+    { ad: t('Öğretici'), is: rehberAc },
+    'bilgi',
+    undefined,
+    12_000,
+  )
 }
 const kapat = () => (os.kurulum = false)
 </script>
@@ -113,7 +123,7 @@ const kapat = () => (os.kurulum = false)
             </button>
             <template v-if="ortak">
               <SifreGir ref="sifre" v-model:suruyor="suruyor" :ad="ad" @bagli="baglandi" />
-              <button type="button" class="baglanti" @click="eskiKod = true">{{ t('Elimde bir eşitleme kodu var') }}</button>
+              <button type="button" class="bag" @click="eskiKod = true">{{ t('Elimde bir eşitleme kodu var') }}</button>
             </template>
           </div>
           <p v-else class="soluk">{{ t('Eşitleme açık, kayıtların bütün cihazlarında.') }}</p>
@@ -141,7 +151,9 @@ const kapat = () => (os.kurulum = false)
         </h1>
         <p>
           {{
-            dondu && s.kurulu ? t('Kayıtların geldi, masan bıraktığın gibi.') : t('Masanı birlikte hazırlayalım. Bir dakika bile sürmez.')
+            dondu && s.kurulu
+              ? t('Kayıtların geldi, masan bıraktığın gibi.')
+              : t('İstanbul manzarası, cihazının rengi ve saatiyle hemen başlayabilirsin. Her şeyi sonra da değiştirirsin.')
           }}
         </p>
         <ul>
@@ -152,7 +164,10 @@ const kapat = () => (os.kurulum = false)
             ><Dugme tur="ana" @click="kapat">{{ t('Masamı aç') }}</Dugme
             ><Dugme @click="sira++">{{ t('Görünümü değiştir') }}</Dugme></template
           >
-          <Dugme v-else tur="ana" @click="sira++">{{ t('Hazırlayalım') }}</Dugme>
+          <template v-else
+            ><Dugme tur="ana" @click="bitir(true)">{{ t('Hemen başla') }}</Dugme
+            ><Dugme @click="sira++">{{ t('Kendim ayarlayayım') }}</Dugme></template
+          >
         </div>
       </div>
 
@@ -188,8 +203,11 @@ const kapat = () => (os.kurulum = false)
         </div>
         <footer>
           <Dugme tur="sade" @click="sira--">{{ t('Geri') }}</Dugme>
-          <Dugme v-if="adim === 'calisma'" tur="ana" @click="bitir">{{ t('Masamı aç') }}</Dugme>
-          <Dugme v-else tur="ana" @click="sira++">{{ t('Devam') }}</Dugme>
+          <Dugme v-if="adim === 'calisma'" tur="ana" @click="bitir()">{{ t('Masamı aç') }}</Dugme>
+          <template v-else
+            ><Dugme tur="sade" class="k-atla" @click="bitir(true)">{{ t('Gerisini atla') }}</Dugme
+            ><Dugme tur="ana" @click="sira++">{{ t('Devam') }}</Dugme></template
+          >
         </footer>
       </div>
     </Transition>

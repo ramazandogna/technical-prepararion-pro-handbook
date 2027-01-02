@@ -15,3 +15,4 @@ public/veri/
 public/img/
 test-results/
 playwright-report/
+/rust/target
