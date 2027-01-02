@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { muhurSvg } from '@/alan/simgeler'
 import { ORNEK } from '@/alan/ornek'
@@ -10,9 +11,13 @@ import { devamEt, devamYolu, git, rastgele, yolAdi } from '@/durum/komutlar'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { konum } from '@/durum/os'
+import { muzik, parcaAdi } from '@/durum/muzik'
 import Dugme from './Dugme.vue'
+import { IMZA } from '@/alan/manzara'
+import Kedi from './Kedi.vue'
 import OynatDugmesi from './OynatDugmesi.vue'
 import SeriKart from './SeriKart.vue'
+import Simge from './Simge.vue'
 import Svg from './Svg.vue'
 
 const s = useKayit()
@@ -43,43 +48,54 @@ const sonNot = computed(() => {
         >
       </p>
       <template v-if="s.k.tercih.durdu"
-        ><h1>Yolun seni bekliyor</h1>
-        <p class="alt">{{ yolAdi() }}, %{{ yuzde }} tamam.</p>
-        <OynatDugmesi :yuzde="yuzde" @click="devamEt">Yola dön</OynatDugmesi></template
+        ><h1>{{ t('Yolun seni bekliyor') }}</h1>
+        <p class="alt">{{ t('{0}, %{1} tamam.', yolAdi(), yuzde) }}</p>
+        <OynatDugmesi :yuzde="yuzde" @click="devamEt">{{ t('Yola dön') }}</OynatDugmesi></template
       >
       <template v-else-if="q">
         <h1>{{ q.baslik }}</h1>
         <p class="alt">
-          {{ durak ? `${durakAdi(durak)}, ${durak.ids.indexOf(q.id) + 1}. ${serbest ? 'soru' : 'adım'}` : KONU[q.konu] }}.
-          {{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dakika.
+          {{
+            t(
+              '{0}. {1}, {2} dakika.',
+              durak
+                ? `${durakAdi(durak)}, ${serbest ? t('{0}. soru', durak.ids.indexOf(q.id) + 1) : t('{0}. adım', durak.ids.indexOf(q.id) + 1)}`
+                : KONU[q.konu],
+              ZORLUK[q.zorluk],
+              q.dakika,
+            )
+          }}
         </p>
         <div class="dugmeler">
-          <OynatDugmesi :yuzde="yuzde" @click="devamEt">{{ basladi ? 'Devam et' : 'Başla' }}</OynatDugmesi><Dugme
+          <OynatDugmesi :yuzde="yuzde" @click="devamEt">{{ basladi ? t('Devam et') : t('Başla') }}</OynatDugmesi><Dugme
             simge="kitap"
             @click="git('/kitaplik')"
-            >{{ serbest ? 'Başka soru seç' : 'Kendim seçeyim' }}</Dugme
+            >{{ serbest ? t('Başka soru seç') : t('Kendim seçeyim') }}</Dugme
           >
         </div>
       </template>
       <template v-else-if="serbest"
-        ><h1>{{ s.aktif ? 'Listendeki sorular bitti' : 'Bugün ne çalışmak istersin?' }}</h1>
-        <p class="alt">İstediğin soruyu aç ya da artıyla listene ekle.</p>
+        ><h1>{{ s.aktif ? t('Listendeki sorular bitti') : t('Bugün ne çalışmak istersin?') }}</h1>
+        <p class="alt">{{ t('İstediğin soruyu aç ya da artıyla listene ekle.') }}</p>
         <div class="dugmeler">
-          <OynatDugmesi :yuzde="yuzde" @click="git('/kitaplik')">Soru seç</OynatDugmesi
-          ><Dugme simge="zar" @click="rastgele()">Rastgele bir soru</Dugme>
+          <OynatDugmesi :yuzde="yuzde" @click="git('/kitaplik')">{{ t('Soru seç') }}</OynatDugmesi><Dugme simge="zar" @click="rastgele()">{{
+            t('Rastgele bir soru')
+          }}</Dugme>
         </div></template
       >
       <template v-else-if="s.aktif"
-        ><h1>Yol bitti</h1>
-        <p class="alt">Bütün duraklar mühürlü.</p>
-        <OynatDugmesi :yuzde="100" @click="git('/yollar')">Yeni yol seç</OynatDugmesi></template
+        ><h1>{{ t('Yol bitti') }}</h1>
+        <p class="alt">{{ t('Bütün duraklar mühürlü.') }}</p>
+        <OynatDugmesi :yuzde="100" @click="git('/yollar')">{{ t('Yeni yol seç') }}</OynatDugmesi></template
       >
     </header>
+    <span class="imza" :data-duvar="s.k.tercih.duvar" aria-hidden="true">{{ IMZA[s.k.tercih.duvar] }}</span>
     <div class="kartlar">
+      <Kedi :duvar="s.k.tercih.duvar" />
       <button v-if="s.aktif" type="button" class="kart kart-yol" @click="git(`/yollar/${serbest ? 'liste' : s.k.tercih.aktif}`)">
         <span class="kart-ust"
           ><b>{{ yolAdi() }}</b
-          ><small>%{{ yuzde }}</small></span
+          ><small>{{ t('%{0}', yuzde) }}</small></span
         >
         <span class="hat"
           ><i
@@ -89,27 +105,47 @@ const sonNot = computed(() => {
             :style="{ '--o': `${(ids.filter((x) => s.bittiMi(s.aktif!, x)).length / ids.length) * 100}%` }"
         /></span>
         <small
-          >{{ s.biten(s.aktif) }} / {{ s.adimlar(s.aktif).length }} {{ serbest ? 'soru' : 'adım'
-          }}<template v-if="s.aktif.duraklar[no + 1]">, sonra {{ KONU[s.aktif.duraklar[no + 1]!.konu] }}</template></small
+          >{{ s.biten(s.aktif) }} / {{ s.adimlar(s.aktif).length }} {{ serbest ? t('soru#sayı') : t('adım')
+          }}<template v-if="s.aktif.duraklar[no + 1]">{{ t(', sonra {0}', KONU[s.aktif.duraklar[no + 1]!.konu]) }}</template></small
         >
       </button>
       <button v-else type="button" class="kart kart-yol" @click="git('/yollar')">
-        <b>Kendi listem</b><span>Henüz boş. Kitaplık’tan ekledikçe burada ilerlemeni görürsün.</span>
+        <b>{{ t('Kendi listem') }}</b><span>{{ t('Henüz boş. Kitaplık’tan ekledikçe burada ilerlemeni görürsün.') }}</span>
       </button>
       <section class="kart"><SeriKart /></section>
       <button type="button" class="kart" @click="git('/gecmis')">
-        <b>Bugün</b>
+        <b>{{ t('Bugün') }}</b>
         <span class="muhurler"
           ><template v-for="i in 4" :key="i"
             ><Svg v-if="s.bugunku.at(-i)" :kod="muhurSvg(44, [-10, 7, -4, 9][i - 1], s.bugunku.at(-i)!.t)" /><i
               v-else
               class="bos-halka" /></template
         ></span>
-        <small>{{ s.bugunku.length ? `${s.bugunku.length} mühür` : 'Henüz mühür yok' }}</small>
+        <small>{{ s.bugunku.length ? t('{0} mühür', s.bugunku.length) : t('Henüz mühür yok') }}</small>
       </button>
       <button type="button" class="kart" @click="git(sonNot ? `/notlar/${sonNot.id}` : '/notlar')">
-        <b>Son notun</b><span class="kart-not">{{ sonNot?.metin ?? 'Çalışırken yazdıkların burada görünür.' }}</span>
+        <b>{{ t('Son notun') }}</b><span class="kart-not">{{ sonNot?.metin ?? t('Çalışırken yazdıkların burada görünür.') }}</span>
       </button>
+      <div class="kart-ikili">
+        <button
+          type="button"
+          class="kart kart-mini"
+          data-muzik
+          :title="t('YouTube bağlantısı yapıştır, çalışırken çalsın')"
+          @click="muzik.panel = !muzik.panel"
+        >
+          <Simge ad="muzik" /><span
+            ><b>{{ t('Müzik') }}</b
+            ><small>{{ muzik.acik ? muzik.simdi || parcaAdi(muzik.sira[muzik.no]) : t('Çalışırken dinle') }}</small></span
+          >
+        </button>
+        <div class="kart kart-mini yakinda" :title="t('Yapay zekâ, framework ve yazılım gündemi burada toplanacak')">
+          <Simge ad="haber" /><span
+            ><b>{{ t('Haberler') }}</b
+            ><small>{{ t('Yakında') }}</small></span
+          >
+        </div>
+      </div>
     </div>
   </div>
 </template>

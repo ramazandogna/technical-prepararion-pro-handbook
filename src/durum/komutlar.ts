@@ -1,3 +1,4 @@
+import { t } from '@/alan/dil'
 import { bildir, konum, os, sor } from './os'
 import { useKayit } from './kayit'
 import { SORULAR } from '@/alan/sorular'
@@ -36,16 +37,16 @@ export function rastgele(konu = '') {
 export function listeyeKoy(id: string) {
   const s = useKayit()
   s.listeDegistir(id)
-  if (!s.k.liste[id]?.var) return bildir('Listenden çıkarıldı')
+  if (!s.k.liste[id]?.var) return bildir(t('Listenden çıkarıldı'))
   bildir(
-    'Listene eklendi',
-    `Listende ${s.liste.length} soru var.`,
-    s.k.tercih.serbest ? undefined : { ad: 'Listemle çalış', is: listeyleCalis },
+    t('Listene eklendi'),
+    t('Listende {0} soru var.', s.liste.length),
+    s.k.tercih.serbest ? undefined : { ad: t('Listemle çalış'), is: listeyleCalis },
   )
 }
 export function listeyleCalis() {
   useKayit().serbestSec()
-  bildir('Kendi listenle çalışıyorsun', 'Yolların duruyor, istediğinde dönersin.', { ad: 'Masaüstü', is: () => git('/') })
+  bildir(t('Kendi listenle çalışıyorsun'), t('Yolların duruyor, istediğinde dönersin.'), { ad: t('Masaüstü'), is: () => git('/') })
 }
 export function devamEt() {
   const s = useKayit()
@@ -58,18 +59,18 @@ export function kurulumuAc() {
 }
 export function duraklat() {
   useKayit().tercih({ durdu: true })
-  bildir('Yol duraklatıldı', 'Serin ve mühürlerin yerinde.')
+  bildir(t('Yol duraklatıldı'), t('Serin ve mühürlerin yerinde.'))
 }
 export function teknikKapat() {
   useKayit().tercih({ teknik: false })
-  bildir('“Nasıl çalışıyor?” kapandı', 'Yeniden açmak için Ayarlar, Davranış bölümünü kullan.', {
-    ad: 'Ayarları aç',
+  bildir(t('“Nasıl çalışıyor?” kapandı'), t('Yeniden açmak için Ayarlar, Davranış bölümünü kullan.'), {
+    ad: t('Ayarları aç'),
     is: () => git('/ayarlar/davranis'),
   })
 }
 export function yolAdi() {
   const { aktif: a, serbest } = useKayit().k.tercih
-  return serbest ? 'Kendi listem' : a ? YOLLAR[a].ad : ''
+  return serbest ? t('Kendi listem') : a ? YOLLAR[a].ad : ''
 }
 export function kapat() {
   const s = useKayit()
@@ -81,8 +82,11 @@ export function kapat() {
   os.menu = null
   sor({
     baslik: 'Temrin’i kapatmak istiyor musun?',
-    metin: `${n ? `Bugün ${n} mühür bastın.` : 'Bugün henüz mühür basmadın.'} Yazdıkların kayıtlı, açınca kaldığın yerden sürer.`,
-    secimler: [{ ad: 'Vazgeç' }, { ad: 'Kapat', tur: 'ana', is: son }],
+    metin: t(
+      '{0} Yazdıkların kayıtlı, açınca kaldığın yerden sürer.',
+      n ? t('Bugün {0} mühür bastın.', n) : t('Bugün henüz mühür basmadın.'),
+    ),
+    secimler: [{ ad: t('Vazgeç') }, { ad: t('Kapat'), tur: 'ana', is: son }],
     geriSayim: { saniye: 30, is: son },
   })
 }
@@ -91,6 +95,6 @@ export async function kopyala(metin: string, mesaj: string) {
     await navigator.clipboard.writeText(metin)
     bildir(mesaj)
   } catch {
-    bildir('Kopyalanamadı', 'Tarayıcı izin vermedi.')
+    bildir(t('Kopyalanamadı'), t('Tarayıcı izin vermedi.'))
   }
 }

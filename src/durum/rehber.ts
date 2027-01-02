@@ -1,3 +1,4 @@
+import { t } from '@/alan/dil'
 import { watch } from 'vue'
 import { ORNEK, ORNEK_NOT } from '@/alan/ornek'
 import { yonlendirici } from '@/yonlendirici'
@@ -28,75 +29,79 @@ export function rehberAdimlari(): RehberAdimi[] {
   const muhurlu = () => s.sonMuhur.has(ORNEK)
   return [
     {
-      baslik: `Hoş geldin${s.k.tercih.ad ? `, ${s.k.tercih.ad}` : ''}`,
-      metin: 'Sana iki dakikada nasıl çalışıldığını göstereyim. Örnek bir soruyu birlikte çözeceğiz.',
-      dugme: 'Başlayalım',
+      baslik: t('Hoş geldin{0}', s.k.tercih.ad ? `, ${s.k.tercih.ad}` : ''),
+      metin: t('Sana iki dakikada nasıl çalışıldığını göstereyim. Örnek bir soruyu birlikte çözeceğiz.'),
+      dugme: t('Başlayalım'),
     },
     {
-      baslik: 'Bu senin yolun',
-      metin: 'Her durak bir konu. Noktalar sorular: yeşil kolay, sarı orta, kırmızı zor. Durağa dokununca soruları açılır.',
+      baslik: t('Bu senin yolun'),
+      metin: t('Her durak bir konu. Noktalar sorular: yeşil kolay, sarı orta, kırmızı zor. Durağa dokununca soruları açılır.'),
       hedef: ['.durak.simdi', '.durak'],
       yer: `/yollar/${y}`,
     },
     {
-      baslik: 'Kitaplıkta ise her kitap bir konu',
-      metin: 'Yol izlemek zorunda değilsin. Kitabı açıp istediğin soruyu seçebilir, artıyla listene ekleyebilirsin.',
+      baslik: t('Kitaplıkta ise her kitap bir konu'),
+      metin: t('Yol izlemek zorunda değilsin. Kitabı açıp istediğin soruyu seçebilir, artıyla listene ekleyebilirsin.'),
       hedef: ['.raf'],
       yer: '/kitaplik',
-      dugme: 'Örnek soruyu aç',
+      dugme: t('Örnek soruyu aç'),
     },
     {
-      baslik: 'Önce soruyu oku',
-      metin: 'Üstteki beş adım hep sırada ne olduğunu söyler. Rengi sorunun zorluğudur.',
+      baslik: t('Önce soruyu oku'),
+      metin: t('Üstteki beş adım hep sırada ne olduğunu söyler. Rengi sorunun zorluğudur.'),
       hedef: ['.s-adimlar'],
       yer: ORNEK_YOL,
     },
     {
-      baslik: 'Cevabını sen yaz',
-      metin: 'Örnek not burada hazır. Altına bir cümle de sen ekle. İstersen çizebilir ya da kod yazabilirsin.',
+      baslik: t('Cevabını sen yaz'),
+      metin: t('Örnek not burada hazır. Altına bir cümle de sen ekle. İstersen çizebilir ya da kod yazabilirsin.'),
       hedef: ['.cevaplar', '.cevabin'],
       yer: ORNEK_YOL,
       oldu: () => !!s.k.notlar[ORNEK]?.h && s.k.notlar[ORNEK].h !== ORNEK_NOT,
-      dugme: 'Geç',
+      dugme: t('Geç'),
     },
     {
-      baslik: 'Takılırsan ipucu al',
-      metin: 'İpuçları cevabı söylemez, yolu gösterir. Birini aç.',
-      hedef: ['.yardim'],
+      baslik: t('Takılırsan ipucu al'),
+      metin: t('İpuçları cevabı söylemez, yolu gösterir. Birini aç.'),
+      hedef: ['.eylem'],
       yer: ORNEK_YOL,
       oldu: () => konum.ipucu > 0,
     },
     {
-      baslik: 'Cevabın kilidini aç',
-      metin: 'Düğmeye bas, beş saniye bekle, sonra onayla. Bekleme, hemen bakmadan bir daha düşünesin diye var.',
+      baslik: t('Cevabın kilidini aç'),
+      metin: t('Düğmeye bas, beş saniye bekle, sonra onayla. Bekleme, hemen bakmadan bir daha düşünesin diye var.'),
       hedef: ['.kilit'],
       yer: ORNEK_YOL,
       oldu: () => konum.acik || muhurlu(),
     },
     {
-      baslik: 'Öğrendiysen mührü bas',
-      metin: 'Kimse not vermez, kararı sen verirsin. Mühür bastığın soru öğrenilmiş sayılır.',
+      baslik: t('Öğrendiysen mührü bas'),
+      metin: t('Kimse not vermez, kararı sen verirsin. Mühür bastığın soru öğrenilmiş sayılır.'),
       hedef: ['.son-dugmeler'],
       yer: ORNEK_YOL,
       oldu: muhurlu,
     },
     {
-      baslik: 'Nerede olduğun burada yazar',
-      metin: 'Soldaki düğme seni geldiğin yere döndürür. Sağdaki adların her birine dokunabilirsin.',
-      hedef: ['.yer'],
+      baslik: t('Nerede olduğun burada yazar'),
+      metin: os.dar
+        ? t('Sol üstteki düğme seni geldiğin yere döndürür, nereye döneceği üstünde yazar.')
+        : t('Yolun sol altta durur, her adına dokunabilirsin. Geri ve ileri okları pencerenin sol üstündedir.'),
+      hedef: ['.yer', '.gezinti'],
       yer: ORNEK_YOL,
     },
     {
-      baslik: 'Günün burada birikir',
-      metin: 'Bastığın her mühür takvime, puana ve serine işlenir. Az önceki de burada.',
+      baslik: t('Günün burada birikir'),
+      metin: t('Bastığın her mühür takvime, puana ve serine işlenir. Az önceki de burada.'),
       hedef: ['.akis', '.gun'],
       yer: '/gecmis',
     },
     {
-      baslik: 'Hazırsın',
-      metin: 'Örnek mühür ilerlemene sayılmaz, ilk gerçek mühür seni bekliyor. Bu turu Temrin menüsünden yine açabilirsin.',
+      baslik: t('Hazırsın'),
+      metin: os.dar
+        ? t('Örnek mühür ilerlemene sayılmaz, ilk gerçek mühür seni bekliyor. Bu turu Menü’den yine açabilirsin.')
+        : t('Örnek mühür ilerlemene sayılmaz, ilk gerçek mühür seni bekliyor. Bu turu Temrin menüsünden yine açabilirsin.'),
       yer: '/',
-      dugme: 'Bitir',
+      dugme: t('Bitir'),
     },
   ]
 }
@@ -114,7 +119,8 @@ export function rehberKapat(bildirim = true) {
   os.rehber = null
   // Yarım kalan soru olarak örnek kalmasın
   if (konum.soru === ORNEK && !yolda(ORNEK_YOL)) Object.assign(konum, { soru: null, ipucu: 0, acik: false })
-  if (bildirim) bildir('Öğretici kapandı', 'Temrin menüsünden istediğinde yeniden açarsın.')
+  if (bildirim)
+    bildir(t('Öğretici kapandı'), os.dar ? t('Menü’den istediğinde yeniden açarsın.') : t('Temrin menüsünden istediğinde yeniden açarsın.'))
 }
 export const rehberDegis = () => (os.rehber === null ? rehberAc() : rehberKapat())
 export function rehberIleri() {

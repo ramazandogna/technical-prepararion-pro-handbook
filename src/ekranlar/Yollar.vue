@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Üç kat: bütün yollar (atlas), bir yolun haritası, bir durağın zihin haritası. Hangisinde olduğun adreste yazar. */
+import { t } from '@/alan/dil'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { amblem, konuAcisi } from '@/alan/kimlik'
@@ -52,29 +53,29 @@ function kaydet() {
   s.planKaydet(y.value!, taslak.value!)
   taslak.value = null
   bildir(
-    'Yol kaydedildi',
-    `${s.adimlar(plan.value).length} adım. Sen değiştirmeden değişmez.`,
-    aktif.value ? undefined : { ad: 'Bu yolla devam et', is: sec },
+    t('Yol kaydedildi'),
+    t('{0} adım. Sen değiştirmeden değişmez.', s.adimlar(plan.value).length),
+    aktif.value ? undefined : { ad: t('Bu yolla devam et'), is: sec },
   )
 }
 function sec() {
   s.yolSec(y.value!)
-  bildir(`Yolun: ${YOLLAR[y.value!].ad}`, 'Masaüstünde kaldığın yerden sürer.', { ad: 'Masaüstü', is: () => git('/') })
+  bildir(`Yolun: ${YOLLAR[y.value!].ad}`, t('Masaüstünde kaldığın yerden sürer.'), { ad: t('Masaüstü'), is: () => git('/') })
 }
 const bastan = () =>
   sor({
-    baslik: 'Bu yola baştan başlansın mı?',
-    metin: 'Yol ilk adıma döner. Geçmişin, notların ve serin silinmez.',
-    secimler: [{ ad: 'Vazgeç' }, { ad: 'Baştan başlat', tur: 'tehlike', is: () => s.bastanBaslat(y.value!) }],
+    baslik: t('Bu yola baştan başlansın mı?'),
+    metin: t('Yol ilk adıma döner. Geçmişin, notların ve serin silinmez.'),
+    secimler: [{ ad: t('Vazgeç') }, { ad: t('Baştan başlat'), tur: 'tehlike', is: () => s.bastanBaslat(y.value!) }],
   })
 
 const atlas = computed(() => [
   {
     id: LISTE,
-    ad: 'Kendi listem',
-    alt: s.liste.length ? `${s.liste.length} soru, eklediğin sırayla` : 'Yol izlemeden, soruları sen seçersin',
+    ad: t('Kendi listem'),
+    alt: s.liste.length ? t('{0} soru, eklediğin sırayla', s.liste.length) : t('Yol izlemeden, soruları sen seçersin'),
     yuzde: s.listePlani ? s.yuzde(s.listePlani) : 0,
-    durum: s.k.tercih.serbest ? 'Böyle çalışıyorsun' : '',
+    durum: s.k.tercih.serbest ? t('Böyle çalışıyorsun') : '',
     konular: [] as string[],
     duraklar: [] as { konu: string; oran: number }[],
   },
@@ -83,9 +84,9 @@ const atlas = computed(() => [
     return {
       id: x,
       ad: YOLLAR[x].ad,
-      alt: `${s.adimlar(p).length} adım, ${p.duraklar.length} durak`,
+      alt: t('{0} adım, {1} durak', s.adimlar(p).length, p.duraklar.length),
       yuzde: s.yuzde(p),
-      durum: x === yurunen.value ? (s.k.tercih.durdu ? 'Duraklattın' : 'Bu yoldasın') : '',
+      durum: x === yurunen.value ? (s.k.tercih.durdu ? t('Duraklattın') : t('Bu yoldasın')) : '',
       konular: [...new Set(p.duraklar.map((d) => d.konu))].slice(0, 5),
       duraklar: p.duraklar.map((d) => ({ konu: d.konu, oran: d.ids.filter((i) => s.bittiMi(p, i)).length / d.ids.length })),
     }
@@ -96,17 +97,17 @@ const atlas = computed(() => [
   <template v-if="!ad">
     <div class="ekran-basi">
       <div>
-        <h1>Yollar</h1>
-        <p>Her yol bir harita. Açıp duraklarına bak, beğendiğinle yürü.</p>
+        <h1>{{ t('Yollar') }}</h1>
+        <p>{{ t('Her yol bir harita. Açıp duraklarına bak, beğendiğinle yürü.') }}</p>
       </div>
     </div>
-    <div class="atlas" role="group" aria-label="Yollar">
+    <div class="atlas" role="group" :aria-label="t('Yollar')">
       <button v-for="a in atlas" :key="a.id" type="button" :class="{ yurunen: a.durum }" @click="git(`/yollar/${a.id}`)">
         <MiniHarita :duraklar="a.duraklar" :yuzde="a.yuzde" />
         <span class="at-metin">
           <em v-if="a.durum">{{ a.durum }}</em>
           <b>{{ a.ad }}</b><small
-            >{{ a.alt }}<template v-if="a.yuzde">, %{{ a.yuzde }} bitti</template></small
+            >{{ a.alt }}<template v-if="a.yuzde">{{ t(', %{0} bitti', a.yuzde) }}</template></small
           >
           <span v-if="a.konular.length" class="at-konular"
             ><span v-for="k in a.konular" :key="k" class="kn" :style="{ '--h': konuAcisi(k) }" :title="KONU[k]"
@@ -123,7 +124,7 @@ const atlas = computed(() => [
     <ZihinDali :key="no" :konu="durak.konu" :ad="durakAdi(durak)" :ids="durak.ids" :bitti="bitti" />
     <div class="durak-gec">
       <Dugme v-if="no > 0" @click="git(`/yollar/${ad}/${no}`)">‹ {{ durakAdi(plan.duraklar[no - 1]!) }}</Dugme>
-      <span>{{ no + 1 }}. durak, toplam {{ plan.duraklar.length }}</span>
+      <span>{{ t('{0}. durak, toplam {1}', no + 1, plan.duraklar.length) }}</span>
       <Dugme v-if="plan.duraklar[no + 1]" @click="git(`/yollar/${ad}/${no + 2}`)">{{ durakAdi(plan.duraklar[no + 1]!) }} ›</Dugme>
     </div>
   </template>
@@ -135,28 +136,34 @@ const atlas = computed(() => [
         <p>
           {{
             taslak
-              ? `Düzenliyorsun, ${taslakBoy} adım oldu`
-              : `${s.adimlar(plan).length} adım, ${plan.duraklar.length} durak. Bir durağa dokun, soruları açılsın.`
+              ? t('Düzenliyorsun, {0} adım oldu', taslakBoy)
+              : t('{0} adım, {1} durak. Bir durağa dokun, soruları açılsın.', s.adimlar(plan).length, plan.duraklar.length)
           }}
         </p>
       </div>
       <div class="dugmeler">
         <template v-if="taslak"
-          ><Dugme tur="sade" @click="taslak = hazirSeviyeler(y)">Hazır haline dön</Dugme><Dugme @click="taslak = null">Vazgeç</Dugme
-          ><Dugme tur="ana" @click="kaydet">Kaydet</Dugme></template
+          ><Dugme tur="sade" @click="taslak = hazirSeviyeler(y)">{{ t('Hazır haline dön') }}</Dugme
+          ><Dugme @click="taslak = null">{{ t('Vazgeç') }}</Dugme
+          ><Dugme tur="ana" @click="kaydet">{{ t('Kaydet') }}</Dugme></template
         >
         <template v-else>
-          <Dugme v-if="bitti.size" tur="sade" @click="bastan">Baştan başlat</Dugme
-          ><Dugme v-if="aktif && !s.k.tercih.durdu" simge="duraklat" @click="duraklat">Duraklat</Dugme
-          ><Dugme simge="ayar" @click="taslak = { ...plan.sev }">Düzenle</Dugme>
+          <Dugme v-if="bitti.size" tur="sade" @click="bastan">{{ t('Baştan başlat') }}</Dugme><Dugme
+            v-if="aktif && !s.k.tercih.durdu"
+            simge="duraklat"
+            @click="duraklat"
+            >{{ t('Duraklat') }}</Dugme
+          ><Dugme simge="ayar" @click="taslak = { ...plan.sev }">{{ t('Düzenle') }}</Dugme>
           <OynatDugmesi v-if="aktif" kucuk :yuzde="s.yuzde(plan)" @click="devamEt">{{
-            s.k.tercih.durdu ? 'Yola dön' : bitti.size ? 'Devam et' : 'Başla'
-          }}</OynatDugmesi><OynatDugmesi v-else kucuk :yuzde="s.yuzde(plan)" @click="sec">Bu yolla devam et</OynatDugmesi>
+            s.k.tercih.durdu ? t('Yola dön') : bitti.size ? t('Devam et') : t('Başla')
+          }}</OynatDugmesi><OynatDugmesi v-else kucuk :yuzde="s.yuzde(plan)" @click="sec">{{ t('Bu yolla devam et') }}</OynatDugmesi>
         </template>
       </div>
     </div>
     <template v-if="taslak">
-      <p class="soluk">Neyi daha çok görmek istiyorsan artır. “Çok” dediklerin öne geçer. Algoritma ve yapay zekâ her yolda kalır.</p>
+      <p class="soluk">
+        {{ t('Neyi daha çok görmek istiyorsan artır. “Çok” dediklerin öne geçer. Algoritma ve yapay zekâ her yolda kalır.') }}
+      </p>
       <div class="seviyeler">
         <div v-for="k in KONULAR" :key="k" class="kn" :style="{ '--h': konuAcisi(k) }">
           <span class="sk-konu"><Svg :kod="amblem(k)" />{{ KONU[k] }}</span

@@ -1,3 +1,4 @@
+import { t } from '@/alan/dil'
 import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
 import { indir, kodDuzelt, kodUret, sifredenKod, yukle, EN_AZ_KOD } from '@/alan/esitleme'
@@ -151,7 +152,7 @@ export const useKayit = defineStore('kayit', () => {
       dolu = false
     } else if (!dolu) {
       dolu = true
-      bildir('Kaydedilemedi', 'Tarayıcının deposu dolu ya da kapalı. Ayarlar, Verilerim bölümünden yedek al.')
+      bildir(t('Kaydedilemedi'), t('Tarayıcının deposu dolu ya da kapalı. Ayarlar, Verilerim bölümünden yedek al.'))
     }
   }
 
@@ -207,9 +208,9 @@ export const useKayit = defineStore('kayit', () => {
   /** Başka cihazın kodunu bağlar. Kopya yoksa kod yanlış demektir, sessizce yeni kopya açmaz. */
   async function kodBagla(ham: string) {
     const c = kodDuzelt(ham)
-    if (c.length < EN_AZ_KOD) throw new Error(`Kod en az ${EN_AZ_KOD} karakter olmalı.`)
+    if (c.length < EN_AZ_KOD) throw new Error(t('Kod en az {0} karakter olmalı.', EN_AZ_KOD))
     const uzak = await indir(c, true)
-    if (!uzak) throw new Error('Bu kodla kayıtlı bir kopya yok. Kodu kontrol et.')
+    if (!uzak) throw new Error(t('Bu kodla kayıtlı bir kopya yok. Kodu kontrol et.'))
     await bagla(c, uzak)
   }
   function kodAyir() {

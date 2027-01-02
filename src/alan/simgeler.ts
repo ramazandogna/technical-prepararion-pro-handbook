@@ -1,3 +1,4 @@
+import { DIL, t } from './dil'
 import { AY_KISA } from './zaman'
 
 export type UygulamaId = 'masa' | 'calis' | 'yol' | 'kitap' | 'not' | 'gecmis' | 'ayar'
@@ -25,6 +26,16 @@ export const CIZGI = {
   duraklat: 'M8 5v14M16 5v14',
   sil: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
   geri: 'M9 7L4 12l5 5M4 12h11a5 5 0 010 10h-2',
+  ev: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  menu: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
+  muzik: 'M9 17.500V6l10-2v11.500M6.500 15a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM16.500 13a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
+  haber: 'M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4',
+  dil: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z',
+  ileriSar: 'M5 6v12l8-6zM13 6v12l8-6z',
+  geriSar: 'M19 6v12l-8-6zM11 6v12l-8-6z',
+  kapat: 'M6 6l12 12M18 6L6 18',
+  ogren: 'M3 9l9-4 9 4-9 4zM7 11v5c3 2.500 7 2.500 10 0v-5M21 9v5',
+  gunesAy: 'M12 4a8 8 0 100 16 6.500 6.500 0 010-16z',
 } as const
 export type CizgiAd = keyof typeof CIZGI
 
@@ -79,7 +90,7 @@ export const SIMGE: Record<UygulamaId, () => string> = {
   gecmis: () =>
     kare(
       'gb',
-      `<path d="M2 21v-4.500A14.500 14.500 0 0116.500 2h31A14.500 14.500 0 0162 16.500V21z" fill="#d9483b"/><text x="32" y="16.500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.500" font-weight="700" fill="#fff">${AY_KISA[new Date().getMonth()]!.toLocaleUpperCase('tr')}</text><text x="32" y="53" text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" font-weight="600" letter-spacing="-1" fill="#1c2b33">${new Date().getDate()}</text>`,
+      `<path d="M2 21v-4.500A14.500 14.500 0 0116.500 2h31A14.500 14.500 0 0162 16.500V21z" fill="#d9483b"/><text x="32" y="16.500" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.500" font-weight="700" fill="#fff">${AY_KISA[new Date().getMonth()]!.toLocaleUpperCase(DIL)}</text><text x="32" y="53" text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" font-weight="600" letter-spacing="-1" fill="#1c2b33">${new Date().getDate()}</text>`,
     ),
   ayar: () =>
     kare(
@@ -92,7 +103,7 @@ export const alev = (s: number, g = 1) =>
   `<svg class="alev" width="${s}" height="${s}" viewBox="0 0 64 72" aria-hidden="true" style="--g:${g}"><path class="a1" d="M33 3c3 14 21 21 21 41a22 22 0 01-44 0c0-10 6-16 10-21 1 6 4 9 7 9 5-8-1-18 6-29z" fill="url(#gf)"/><path class="a2" d="M34 29c2 8 11 11 11 22a13 13 0 01-26 0c0-6 4-9 6-12 1 3 3 5 5 5 3-5 1-9 4-15z" fill="#ffd35c"/><path class="a3" d="M33 46c1 4 5 5 5 10a6.500 6.500 0 01-13 0c0-4 5-5 8-10z" fill="#fff6d8"/></svg>`
 
 /** Hanko mührü. Tarih mührün basıldığı gündür. */
-export function muhurSvg(s: number, r = -10, t: number | Date = Date.now()) {
-  const d = new Date(t)
-  return `<svg class="muhur" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate(${r}deg)"><g fill="none" stroke="var(--muhur)"><circle cx="50" cy="50" r="46" stroke-width="5"/><circle cx="50" cy="50" r="38" stroke-width="1.8"/><path d="M33 31l8 8 17-18" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="4" y="46" width="92" height="21" rx="3" fill="var(--muhur)"/><g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"><text x="50" y="61" font-size="13.5" fill="var(--muhur-yazi)">ÖĞRENDİM</text><text x="50" y="82" font-size="11" fill="var(--muhur)">${d.getDate()} ${AY_KISA[d.getMonth()]!.toLocaleUpperCase('tr')}</text></g></svg>`
+export function muhurSvg(s: number, r = -10, an: number | Date = Date.now()) {
+  const d = new Date(an)
+  return `<svg class="muhur" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate(${r}deg)"><g fill="none" stroke="var(--muhur)"><circle cx="50" cy="50" r="46" stroke-width="5"/><circle cx="50" cy="50" r="38" stroke-width="1.8"/><path d="M33 31l8 8 17-18" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="4" y="46" width="92" height="21" rx="3" fill="var(--muhur)"/><g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800"><text x="50" y="61" font-size="13.5" fill="var(--muhur-yazi)">${t('ÖĞRENDİM')}</text><text x="50" y="82" font-size="11" fill="var(--muhur)">${d.getDate()} ${AY_KISA[d.getMonth()]!.toLocaleUpperCase(DIL)}</text></g></svg>`
 }

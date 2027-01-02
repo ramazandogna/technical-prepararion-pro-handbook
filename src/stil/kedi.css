@@ -1,0 +1,249 @@
+/* Kedi ve şehrin imzası */
+.kartlar {
+  position: relative;
+}
+.imza {
+  position: fixed;
+  left: 26px;
+  bottom: 20px;
+  font:
+    400 27px/1 'Snell Roundhand',
+    'Segoe Script',
+    'Dancing Script',
+    cursive;
+  color: #fff;
+  opacity: 0.8;
+  text-shadow: 0 1px 6px #0003;
+  rotate: -4deg;
+  pointer-events: none;
+}
+:root:not([data-vakit='gece']) .imza[data-duvar='sade'] {
+  color: var(--masa-yazi);
+  text-shadow: none;
+}
+.imza::after {
+  content: '';
+  display: block;
+  width: 72%;
+  height: 7px;
+  margin: 3px 0 0 14%;
+  border-top: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.kedi {
+  --k1: #d98a45;
+  --k2: #fff3e2;
+  --desen: #b0652a;
+  --yama: transparent;
+  --goz1: #8ccf6a;
+  --goz2: #8ccf6a;
+  position: absolute;
+  right: 34px;
+  bottom: calc(100% - 3px);
+  width: 96px;
+  border-radius: 20px;
+}
+.kedi svg {
+  display: block;
+  overflow: visible;
+}
+.kedi[data-duvar='sehir'] {
+  --k1: #2b2f38;
+  --k2: #f7f4ee;
+  --desen: transparent;
+  --goz1: #f2c84b;
+  --goz2: #f2c84b;
+}
+.kedi[data-duvar='deniz'] {
+  --k1: #8b939c;
+  --k2: #eef0f1;
+  --desen: #5c646e;
+}
+.kedi[data-duvar='dalga'] {
+  --k1: #f5ece0;
+  --k2: #fffaf3;
+  --desen: #d98a45;
+  --yama: #3a3230;
+  --goz1: #e9a93c;
+  --goz2: #e9a93c;
+}
+/* Van kedisi: beyaz, bir gözü mavi bir gözü kehribar */
+.kedi[data-duvar='sade'] {
+  --k1: #fbfaf7;
+  --k2: #fff;
+  --desen: transparent;
+  --goz1: #58b7ea;
+  --goz2: #eea63a;
+}
+.ke-k1 {
+  fill: var(--k1);
+}
+.ke-k2 {
+  fill: var(--k2);
+}
+.ke-arka {
+  stroke: color-mix(in srgb, var(--k1) 82%, #201510);
+  stroke-width: 1;
+}
+.ke-yama {
+  fill: var(--yama);
+}
+.ke-ic,
+.ke-burun {
+  fill: #e69a93;
+}
+.ke-desen,
+.ke-biyik,
+.ke-kuyruk,
+.ke-pati path,
+.ke-pati-2 {
+  fill: none;
+  stroke: var(--desen);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.ke-biyik {
+  stroke: color-mix(in srgb, var(--k1) 45%, #2a211d);
+  stroke-width: 0.9;
+}
+.kedi[data-duvar='sehir'] .ke-biyik {
+  stroke: #8b8f98;
+}
+.ke-kuyruk {
+  stroke: var(--k1);
+  stroke-width: 6.5;
+  transform-origin: 66px 68px;
+}
+.ke-pati path,
+.ke-pati-2 {
+  stroke: color-mix(in srgb, var(--k2) 92%, #7a6a5c);
+  stroke-width: 6.5;
+}
+.ke-pati {
+  transform-origin: 44px 50px;
+}
+.ke-bas {
+  transform-origin: 46px 38px;
+  transition: transform 0.4s var(--hareket);
+}
+.ke-goz {
+  transform-origin: 45px 25.5px;
+}
+.ke-goz .sol {
+  fill: var(--goz1);
+}
+.ke-goz .sag {
+  fill: var(--goz2);
+}
+.ke-bebek {
+  fill: #17130f;
+  transition: transform 0.3s;
+}
+.ke-oyuncak {
+  opacity: 0;
+  transform: translate(8px, 50px) scale(0.4);
+  transition:
+    opacity 0.25s,
+    transform 0.35s var(--hareket);
+}
+/* Kendi halinde: kuyruk ağır ağır sallanır, arada göz kırpar */
+.ke-kuyruk {
+  animation: kuyruk-salla 5.5s ease-in-out infinite alternate;
+}
+.ke-goz {
+  animation: kirp 6.5s linear infinite;
+}
+.masa.arkada :is(.ke-kuyruk, .ke-goz) {
+  animation-play-state: paused;
+}
+@keyframes kuyruk-salla {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes kirp {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+/* Oyun */
+.kedi.oyun .ke-oyuncak {
+  opacity: 1;
+  transform: translate(17px, 46px);
+  animation: salinan 1.3s ease-in-out infinite alternate;
+}
+.kedi.oyun .ke-bas {
+  transform: rotate(-9deg) translate(-2px, 1px);
+}
+.kedi.oyun .ke-bebek {
+  transform: translate(-1.1px, 0.9px) scaleX(1.02);
+}
+.kedi.oyun .ke-bebek ellipse {
+  rx: 2.2px;
+}
+.kedi.oyun .ke-pati {
+  animation: pati 1.3s ease-in-out infinite alternate;
+}
+.kedi.oyun .ke-kuyruk {
+  animation-duration: 0.8s;
+}
+.kedi.oyun .kanat {
+  animation: cirp 0.22s ease-in-out infinite alternate;
+}
+@keyframes salinan {
+  from {
+    transform: translate(12px, 38px) rotate(-16deg);
+  }
+  to {
+    transform: translate(21px, 52px) rotate(16deg);
+  }
+}
+@keyframes pati {
+  0%,
+  20% {
+    transform: none;
+  }
+  60% {
+    transform: rotate(58deg) translateY(-3px);
+  }
+  100% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes cirp {
+  to {
+    transform: scaleX(0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kedi * {
+    animation: none !important;
+  }
+}
+@media (max-width: 860px) {
+  /* Karşılama ile kartlar arasında manzara açık kalır; kedi ve imza orada durur */
+  .kartlar {
+    margin-top: 140px;
+  }
+  .kedi {
+    right: 18px;
+    width: 84px;
+  }
+  .imza {
+    position: relative;
+    left: 4px;
+    bottom: auto;
+    align-self: flex-start;
+    height: 0;
+    top: 118px;
+    font-size: 25px;
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Soru kartı. Solda zorluğun dağı ve rengi, sağda ne yapılacağı yazar. Kitaplık, liste ve zihin haritası bunu kullanır. */
+import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { amblem, daglar, konuAcisi } from '@/alan/kimlik'
 import { muhurSvg } from '@/alan/simgeler'
@@ -32,20 +33,20 @@ const listede = computed(() => !!s.k.liste[p.id]?.var)
           <span v-if="!konusuz" class="kn sk-konu" :style="{ '--h': konuAcisi(q.konu) }"
             ><Svg :kod="amblem(q.konu)" />{{ KONU[q.konu] }}</span
           >
-          <span>{{ q.dakika }} dk</span>
+          <span>{{ t('{0} dk', q.dakika) }}</span>
           <span v-if="ONEM[q.onem]" :class="`onem-${q.onem}`">{{ ONEM[q.onem] }}</span>
         </small>
       </span>
       <Svg v-if="muhur" class="sk-muhur" :kod="muhurSvg(dar ? 34 : 46, -10, muhur)" />
-      <span v-else class="sk-git">{{ yarim ? 'Sürdür' : 'Çalış' }}<Simge ad="ok" /></span>
+      <span v-else class="sk-git">{{ yarim ? t('Sürdür') : t('Çalış') }}<Simge ad="ok" /></span>
     </button>
     <button
       v-if="!dar || cikar"
       type="button"
       class="ekle"
       :aria-pressed="listede"
-      :aria-label="`${listede ? 'Listeden çıkar' : 'Listeye ekle'}: ${q.baslik}`"
-      :title="listede ? 'Listemden çıkar' : 'Listeme ekle'"
+      :aria-label="`${listede ? t('Listeden çıkar') : t('Listeye ekle')}: ${q.baslik}`"
+      :title="listede ? t('Listemden çıkar') : t('Listeme ekle')"
       @click="listeyeKoy(id)"
     >
       <Simge :ad="listede ? 'tik' : 'arti'" />

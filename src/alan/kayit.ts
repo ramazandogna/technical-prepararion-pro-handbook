@@ -1,4 +1,5 @@
 import { BOY, DOCK, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YUZEY } from './secenekler'
+import { DIL, type Dil } from './dil'
 import { temizle } from './temizle'
 import { soru } from './sorular'
 import { YOL_IDLER, type Durak, type Seviyeler, type YolId } from './yollar'
@@ -38,6 +39,8 @@ export interface Tercih {
   boy: keyof typeof BOY
   teknik: boolean
   kapanistaSor: boolean
+  /** sorunun hangi dilde sorulacağı, arayüz dilinden ayrıdır */
+  soruDili: Dil
   z: number
 }
 export interface Kayit {
@@ -74,6 +77,7 @@ export const bosKayit = (): Kayit => ({
     boy: 'normal',
     teknik: true,
     kapanistaSor: true,
+    soruDili: DIL,
     z: 0,
   },
 })
@@ -167,6 +171,7 @@ export function kayitOku(x: unknown): Kayit | null {
       boy: secenek(t.boy, BOY, e.boy),
       teknik: t.teknik !== false,
       kapanistaSor: t.kapanistaSor !== false,
+      soruDili: t.soruDili === 'en' || t.soruDili === 'tr' ? t.soruDili : DIL,
       z: sayi(t.z) ? t.z : 0,
     }
   }

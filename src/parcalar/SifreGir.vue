@@ -3,6 +3,7 @@
  * Ad ve şifreyle eşitlemeyi açar. Hesap yoktur: ikisi birlikte şifreli kopyanın adresi ve anahtarıdır.
  * Kayıt varsa bağlanmadan önce sorar, çünkü aynı ikiliyi bir başkası da seçmiş olabilir.
  */
+import { t } from '@/alan/dil'
 import { ref } from 'vue'
 import { sifreSorunu, sifreUret } from '@/alan/esitleme'
 import type { Kayit } from '@/alan/kayit'
@@ -36,11 +37,11 @@ async function gonder() {
     if (!uzak) bagla(ad, null)
     else
       sor({
-        baslik: 'Bu ad ve şifreyle bir kayıt var',
-        metin: `İçinde ${Object.keys(uzak.muhurler).length} mühür ve ${Object.keys(uzak.notlar).length} not var. Senin mi?`,
+        baslik: t('Bu ad ve şifreyle bir kayıt var'),
+        metin: t('İçinde {0} mühür ve {1} not var. Senin mi?', Object.keys(uzak.muhurler).length, Object.keys(uzak.notlar).length),
         secimler: [
-          { ad: 'Değil', is: () => (hata.value = 'Başka bir şifre seç.') },
-          { ad: 'Evet, benim', tur: 'ana', is: () => bagla(ad, uzak) },
+          { ad: t('Değil'), is: () => (hata.value = t('Başka bir şifre seç.')) },
+          { ad: t('Evet, benim'), tur: 'ana', is: () => bagla(ad, uzak) },
         ],
       })
   } catch (e) {
@@ -58,21 +59,21 @@ defineExpose({ gonder })
         v-model="sifre"
         class="girdi"
         :type="acik ? 'text' : 'password'"
-        aria-label="Şifre"
+        :aria-label="t('Şifre')"
         aria-describedby="sifre-not"
-        placeholder="Bir şifre belirle ya da gir"
+        :placeholder="t('Bir şifre belirle ya da gir')"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
         @input="hata = ''"
       />
-      <button type="button" :aria-label="acik ? 'Şifreyi gizle' : 'Şifreyi göster'" :aria-pressed="acik" @click="acik = !acik">
+      <button type="button" :aria-label="acik ? t('Şifreyi gizle') : t('Şifreyi göster')" :aria-pressed="acik" @click="acik = !acik">
         <Simge ad="goz" />
       </button>
     </div>
     <small id="sifre-not" class="kural" :class="{ hata }" aria-live="polite">{{
-      hata || 'Öbür cihazında aynı ad ve şifreyi gir, kayıtların gelsin. Unutursan kimse geri getiremez, bir yere yaz.'
+      hata || t('Öbür cihazında aynı ad ve şifreyi gir, kayıtların gelsin. Unutursan kimse geri getiremez, bir yere yaz.')
     }}</small>
-    <button type="button" class="baglanti" @click="oner">Güçlü bir şifre öner</button>
+    <button type="button" class="baglanti" @click="oner">{{ t('Güçlü bir şifre öner') }}</button>
   </div>
 </template>

@@ -973,39 +973,6 @@
   background: color-mix(in srgb, var(--yazi) 3%, transparent);
   font-size: var(--f1);
 }
-.yer-geri {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 30px;
-  padding: 0 14px 0 6px;
-  border-radius: var(--hap);
-  background: var(--dolgu);
-  font-weight: 550;
-}
-.yer-geri:hover {
-  background: var(--dolgu-koyu);
-}
-.yer-geri svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: translate 0.25s var(--hareket);
-}
-.yer-geri:hover svg {
-  translate: -2px 0;
-}
-.yer-geri span {
-  max-width: 24ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .yer ol {
   display: flex;
   align-items: center;
@@ -1139,55 +1106,6 @@
   }
 }
 @media (max-width: 860px) {
-  /* Parmağın yanında: dock'un hemen üstünde yüzer */
-  .yer {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    z-index: 2;
-    gap: 6px;
-    min-height: 48px;
-    padding: 4px;
-    border: 0;
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--yuz) 94%, transparent);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    box-shadow:
-      0 0 0 0.5px #0003,
-      0 10px 28px -12px #0008;
-  }
-  .yer-geri {
-    width: 48px;
-    min-height: 42px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 14px;
-  }
-  .yer-geri span {
-    display: none;
-  }
-  .yer-geri svg {
-    width: 24px;
-    height: 24px;
-  }
-  .yer ol {
-    flex: 1;
-  }
-  .yer :is(li button, li b) {
-    min-height: 42px;
-  }
-  .yer li:last-child {
-    flex: none;
-  }
-  .yer li b {
-    max-width: 58vw;
-    line-height: 42px;
-  }
-  .pencere > .govde {
-    padding-bottom: calc(168px + env(safe-area-inset-bottom));
-  }
   .teknik {
     bottom: calc(150px + env(safe-area-inset-bottom));
     z-index: 2;
@@ -1343,27 +1261,5 @@
   }
   .araclar {
     width: 100%;
-  }
-}
-
-.yer-bilgi {
-  display: none;
-}
-@media (max-width: 860px) {
-  .yer-bilgi {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 42px;
-    color: var(--vurgu);
-    font:
-      italic 600 19px/1 Georgia,
-      serif;
-    text-align: center;
-  }
-  .yer-bilgi[aria-expanded='true'] {
-    border-radius: 14px;
-    background: var(--dolgu-koyu);
   }
 }

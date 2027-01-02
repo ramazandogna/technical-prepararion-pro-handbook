@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DIL, t } from '@/alan/dil'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { amblem, konuAcisi } from '@/alan/kimlik'
@@ -24,8 +25,8 @@ const secili = computed(() => String(rota.params.id || sira.find((i) => s.k.notl
 function sil(id: string) {
   const eski = s.k.notlar[id]!.h
   s.notYaz(id, '')
-  bildir('Not silindi', '', {
-    ad: 'Geri al',
+  bildir(t('Not silindi'), '', {
+    ad: t('Geri al'),
     is: () => {
       s.notYaz(id, eski)
       git(`/notlar/${id}`)
@@ -34,40 +35,40 @@ function sil(id: string) {
   git('/notlar')
 }
 const liste = computed(() => {
-  const a = ara.value.trim().toLocaleLowerCase('tr')
+  const a = ara.value.trim().toLocaleLowerCase(DIL)
   return [...new Set([...sira, ...Object.keys(s.k.notlar)])]
     .filter((i) => s.k.notlar[i]?.h || i === secili.value)
     .map((id) => ({ id, baslik: soru(id)?.baslik ?? '', ozet: duzMetin(s.k.notlar[id]?.h ?? '').slice(0, 90) }))
-    .filter((n) => n.baslik && (!a || `${n.baslik} ${n.ozet}`.toLocaleLowerCase('tr').includes(a)))
+    .filter((n) => n.baslik && (!a || `${n.baslik} ${n.ozet}`.toLocaleLowerCase(DIL).includes(a)))
 })
 </script>
 <template>
   <div v-if="secili && soru(secili)" class="notlar">
     <div class="not-listesi">
-      <input v-model="ara" class="girdi" type="search" placeholder="Notlarda ara" aria-label="Notlarda ara" />
+      <input v-model="ara" class="girdi" type="search" :placeholder="t('Notlarda ara')" :aria-label="t('Notlarda ara')" />
       <button v-for="n in liste" :key="n.id" type="button" :aria-current="n.id === secili" @click="git(`/notlar/${n.id}`)">
         <b class="kn sk-konu" :style="{ '--h': konuAcisi(soru(n.id)!.konu) }"><Svg :kod="amblem(soru(n.id)!.konu)" />{{ n.baslik }}</b
-        ><small>{{ n.ozet || 'Boş not' }}</small>
+        ><small>{{ n.ozet || t('Boş not') }}</small>
       </button>
     </div>
     <div class="not-sayfasi">
       <h1>{{ soru(secili)!.baslik }}</h1>
       <NotEditoru :id="secili" />
       <div class="dugmeler">
-        <Dugme simge="ok" @click="git(`/soru/${secili}`)">{{ secili === ORNEK ? 'Örnek soruyu aç' : 'Soruyu aç' }}</Dugme><Dugme
+        <Dugme simge="ok" @click="git(`/soru/${secili}`)">{{ secili === ORNEK ? t('Örnek soruyu aç') : t('Soruyu aç') }}</Dugme><Dugme
           v-if="s.k.notlar[secili]?.h"
           tur="sade"
           simge="sil"
           @click="sil(secili)"
-          >Notu sil</Dugme
+          >{{ t('Notu sil') }}</Dugme
         >
       </div>
     </div>
   </div>
   <div v-else class="bos">
     <Svg :kod="SIMGE.not()" />
-    <h1>Henüz not yok</h1>
-    <p>Çalışırken “Not yaz” dediğinde burada birikir.</p>
-    <Dugme tur="ana" @click="devamEt">Çalışmaya başla</Dugme>
+    <h1>{{ t('Henüz not yok') }}</h1>
+    <p>{{ t('Çalışırken “Not yaz” dediğinde burada birikir.') }}</p>
+    <Dugme tur="ana" @click="devamEt">{{ t('Çalışmaya başla') }}</Dugme>
   </div>
 </template>

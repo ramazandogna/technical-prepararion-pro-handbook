@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Zihin haritası: ortada konu, çevresinde soruları. Dallar zorluğun renginde çizilir, öğrenilenin dalı kalınlaşır. */
+import { t } from '@/alan/dil'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { amblem, konuAcisi } from '@/alan/kimlik'
 import { soru } from '@/alan/sorular'
@@ -53,7 +54,7 @@ watch(
     </svg>
     <div class="zihin-oz">
       <Svg :kod="amblem(konu)" /><b>{{ ad }}</b
-      ><small>{{ ids.filter((i) => bitti.has(i)).length }} / {{ ids.length }} öğrenildi</small>
+      ><small>{{ t('{0} / {1} öğrenildi', ids.filter((i) => bitti.has(i)).length, ids.length) }}</small>
     </div>
     <ul v-for="(l, t) in [ids.slice(0, yari(ids.length)), ids.slice(yari(ids.length))]" :key="t" :class="['z-kol', t ? 'sag' : 'sol']">
       <li v-for="id in l" :key="id" class="z-yaprak" :data-id="id">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Sayfalar arası geçiş. Bulunulan sayfa kırmızı mühür karesidir. */
+import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { sayfaNolari } from '@/alan/sayfa'
 import { konum, SAYFA_BOYLARI } from '@/durum/os'
@@ -18,19 +19,30 @@ function boy(b: (typeof SAYFA_BOYLARI)[number]) {
 </script>
 <template>
   <div class="sayfa-gec">
-    <span class="sg-ozet">{{ bas + 1 }}-{{ Math.min(toplam, bas + konum.sayfaBoyu) }} / {{ toplam }} soru</span>
-    <nav v-if="son > 1" aria-label="Sayfalar">
-      <button type="button" aria-label="Önceki sayfa" :disabled="sayfa === 1" @click="$emit('git', sayfa - 1)">‹</button>
+    <span class="sg-ozet">{{ t('{0}-{1} / {2} soru', bas + 1, Math.min(toplam, bas + konum.sayfaBoyu), toplam) }}</span>
+    <nav v-if="son > 1" :aria-label="t('Sayfalar')">
+      <button type="button" :aria-label="t('Önceki sayfa')" :disabled="sayfa === 1" @click="$emit('git', sayfa - 1)">‹</button>
       <template v-for="(n, i) in sayfaNolari(sayfa, son)" :key="i">
         <i v-if="!n">…</i>
-        <button v-else type="button" :aria-label="`${n}. sayfa`" :aria-current="n === sayfa ? 'page' : undefined" @click="$emit('git', n)">
+        <button
+          v-else
+          type="button"
+          :aria-label="t('{0}. sayfa', n)"
+          :aria-current="n === sayfa ? 'page' : undefined"
+          @click="$emit('git', n)"
+        >
           {{ n }}
         </button>
       </template>
-      <button type="button" aria-label="Sonraki sayfa" :disabled="sayfa === son" @click="$emit('git', sayfa + 1)">›</button>
+      <button type="button" :aria-label="t('Sonraki sayfa')" :disabled="sayfa === son" @click="$emit('git', sayfa + 1)">›</button>
     </nav>
     <div class="sg-boy">
-      <span>Sayfada</span><Secenekler ad="Bir sayfada kaç soru" :secenekler="BOYLAR" :secili="konum.sayfaBoyu" @sec="boy" />
+      <span>{{ t('Sayfada') }}</span><Secenekler
+        :ad="t('Bir sayfada kaç soru')"
+        :secenekler="BOYLAR"
+        :secili="konum.sayfaBoyu"
+        @sec="boy"
+      />
     </div>
   </div>
 </template>

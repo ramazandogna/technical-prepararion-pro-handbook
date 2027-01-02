@@ -1,3 +1,4 @@
+import { t } from './dil'
 import { eskidenCevir, type EskiYedek } from './goc'
 import { kayitOku, type Kayit } from './kayit'
 
@@ -38,10 +39,10 @@ export const kodUret = (ad: string) => sifredenKod(ad, sifreUret())
 /** Şifre hem adres hem anahtar olduğu için kolay tahmin edilen kabul edilmez. Sorun yoksa boş döner. */
 export function sifreSorunu(ad: string, sifre: string): string {
   const s = sifre.trim()
-  if (s.length < 8) return 'En az 8 karakter olmalı.'
-  if (!/\p{L}/u.test(s) || !/\d/.test(s)) return 'Hem harf hem sayı içermeli.'
-  if (new Set(s).size < 5) return 'Aynı karakterleri çok tekrarlama.'
-  if (ad.length > 2 && s.toLocaleLowerCase('tr').includes(ad.toLocaleLowerCase('tr'))) return 'Adını içermesin.'
+  if (s.length < 8) return t('En az 8 karakter olmalı.')
+  if (!/\p{L}/u.test(s) || !/\d/.test(s)) return t('Hem harf hem sayı içermeli.')
+  if (new Set(s).size < 5) return t('Aynı karakterleri çok tekrarlama.')
+  if (ad.length > 2 && s.toLocaleLowerCase('tr').includes(ad.toLocaleLowerCase('tr'))) return t('Adını içermesin.')
   return ''
 }
 export const kodDuzelt = (k: string) => k.trim()
@@ -74,7 +75,7 @@ async function iste(adres: string, init?: RequestInit): Promise<Response> {
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
       return r
     } catch {
-      if (deneme) throw new Error('Eşitleme servisine ulaşılamadı. Kayıtların bu cihazda duruyor.')
+      if (deneme) throw new Error(t('Eşitleme servisine ulaşılamadı. Kayıtların bu cihazda duruyor.'))
     }
 }
 
@@ -87,7 +88,7 @@ async function oku(kod: string, s: Surum): Promise<unknown> {
     if (z.app !== app) throw new Error('biçim')
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: coz64(z.iv) }, key, coz64(z.ct))))
   } catch {
-    throw new Error('Bu koddaki kopya okunamadı.')
+    throw new Error(t('Bu koddaki kopya okunamadı.'))
   }
 }
 
@@ -96,7 +97,7 @@ export async function indir(kod: string, eskiyeBak: boolean): Promise<Kayit | nu
   const ham = await oku(kod, 'yeni')
   if (ham !== null) {
     const k = kayitOku(ham)
-    if (!k) throw new Error('Bu koddaki kopya okunamadı.')
+    if (!k) throw new Error(t('Bu koddaki kopya okunamadı.'))
     return k
   }
   if (!eskiyeBak) return null

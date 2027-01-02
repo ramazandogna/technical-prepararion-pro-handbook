@@ -1,3 +1,4 @@
+import { DIL, t } from '@/alan/dil'
 import ham from '@/uretilen/dizin.json'
 import { ORNEK, ORNEK_ICERIK, ORNEK_SORU } from './ornek'
 
@@ -21,42 +22,49 @@ export interface Icerik {
   cevap: string
 }
 
-export const SORULAR = ham as Soru[]
+// İngilizce başlıklar yalnızca arayüz İngilizceyken iner. Türkçe başlık etikette kalır, arayınca yine bulunur.
+const EN_BASLIK: Record<string, string> = DIL === 'en' ? (await import('../../content/basliklar-en.json')).default : {}
+export const SORULAR = (ham as Soru[]).map((q) => {
+  const baslik = EN_BASLIK[q.id]
+  return baslik ? { ...q, baslik, etiket: `${q.etiket} ${q.baslik}` } : q
+})
 const harita = new Map([...SORULAR, ORNEK_SORU].map((q) => [q.id, q]))
 export const soru = (id: string | null | undefined) => (id ? harita.get(id) : undefined)
 
 export const KONU: Record<string, string> = {
-  react: 'React',
-  nextjs: 'Next.js',
-  vue: 'Vue',
+  react: t('React'),
+  nextjs: t('Next.js'),
+  vue: t('Vue'),
   javascript: 'JavaScript',
   typescript: 'TypeScript',
-  algoritma: 'Algoritma',
-  tarayici: 'Tarayıcı',
-  frontend: 'Frontend',
-  test: 'Test',
-  guvenlik: 'Güvenlik',
-  java: 'Java',
-  spring: 'Spring',
-  eszamanlilik: 'Eşzamanlılık',
-  'tasarim-kaliplari': 'Tasarım kalıpları',
-  'isletim-sistemi': 'İşletim sistemi',
-  'bilgisayar-mimarisi': 'Bilgisayar mimarisi',
-  derleyiciler: 'Derleyiciler',
-  backend: 'Backend',
-  veritabani: 'Veritabanı',
-  ag: 'Ağ',
-  'sistem-tasarimi': 'Sistem tasarımı',
+  algoritma: t('Algoritma'),
+  tarayici: t('Tarayıcı'),
+  frontend: t('Frontend'),
+  test: t('Test'),
+  guvenlik: t('Güvenlik'),
+  java: t('Java'),
+  spring: t('Spring'),
+  eszamanlilik: t('Eşzamanlılık'),
+  'tasarim-kaliplari': t('Tasarım kalıpları'),
+  'isletim-sistemi': t('İşletim sistemi'),
+  'bilgisayar-mimarisi': t('Bilgisayar mimarisi'),
+  derleyiciler: t('Derleyiciler'),
+  backend: t('Backend'),
+  veritabani: t('Veritabanı'),
+  ag: t('Ağ'),
+  'sistem-tasarimi': t('Sistem tasarımı'),
   devops: 'DevOps',
-  'yapay-zeka': 'Yapay zekâ',
-  davranis: 'Davranış',
-  'mulakat-sureci': 'Mülakat süreci',
-  japonya: 'Japonya',
+  'yapay-zeka': t('Yapay zekâ'),
+  davranis: t('Davranış'),
+  'mulakat-sureci': t('Mülakat süreci'),
+  japonya: t('Japonya'),
 }
+/** Konu sayfasının başlığı: sekmede, arama sonucunda ve hazır sayfada aynıdır */
+export const konuBasligi = (k: string) => (k === 'mulakat-sureci' ? t('Mülakat süreci soruları') : t('{0} mülakat soruları', KONU[k]))
 export const KONULAR = Object.keys(KONU).filter((k) => SORULAR.some((q) => q.konu === k))
-export const ZORLUK: Record<Zorluk, string> = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' }
+export const ZORLUK: Record<Zorluk, string> = { kolay: t('Kolay'), orta: t('Orta'), zor: t('Zor') }
 /** Mülakatta ne kadar sorulur */
-export const ONEM: Record<Onem, string> = { sart: 'Sık sorulur', iyi: '', ek: 'Ek bilgi' }
+export const ONEM: Record<Onem, string> = { sart: t('Sık sorulur'), iyi: '', ek: t('Ek bilgi') }
 export const PUAN: Record<Zorluk, number> = { kolay: 2, orta: 3, zor: 5 }
 
 const inen = new Map<string, Promise<Icerik>>()

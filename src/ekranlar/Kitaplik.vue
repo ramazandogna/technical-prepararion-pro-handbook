@@ -3,6 +3,7 @@
  * Kitaplık iki katlıdır: rafta her konu bir kitaptır, kitap açılınca soruları sayfa sayfa dizilir.
  * Süzgeçler ve sayfa adreste durur. Sorudan geri dönünce aynı sayfa aynı yerinde açılır.
  */
+import { DIL, t } from '@/alan/dil'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { amblem, konuAcisi, RAFLAR } from '@/alan/kimlik'
@@ -20,7 +21,7 @@ import ZorlukSec from '@/parcalar/ZorlukSec.vue'
 const s = useKayit()
 const rota = useRoute()
 const yon = useRouter()
-const DURUM = { yeni: 'Çalışmadıklarım', bitti: 'Öğrendiklerim', liste: 'Listemdekiler' }
+const DURUM = { yeni: t('Çalışmadıklarım'), bitti: t('Öğrendiklerim'), liste: t('Listemdekiler') }
 type Durum = keyof typeof DURUM
 const sorgu = (k: string) => String(rota.query[k] ?? '')
 const konu = computed(() => (KONULAR.includes(String(rota.params.konu)) ? String(rota.params.konu) : ''))
@@ -28,7 +29,7 @@ const zorluk = computed(() => (sorgu('zorluk') in ZORLUK ? (sorgu('zorluk') as Z
 const durum = computed(() => (sorgu('durum') in DURUM ? (sorgu('durum') as Durum) : ''))
 const acik = computed(() => !!rota.params.konu || !!zorluk.value || !!durum.value || !!sorgu('ara'))
 const ara = ref(sorgu('ara'))
-const kucuk = (x: string) => x.toLocaleLowerCase('tr')
+const kucuk = (x: string) => x.toLocaleLowerCase(DIL)
 
 /** Değişen süzgeç ilk sayfadan başlatır, boş olan adresten düşer */
 function suz(d: Record<string, string | number>) {
@@ -92,17 +93,16 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
   <div class="kn kitaplik" :class="{ acik }" :style="{ '--h': konuAcisi(konu) }">
     <header class="ekran-basi">
       <div v-if="!acik">
-        <h1>Kitaplık</h1>
-        <p>Her kitap bir konu. Birini aç, içinden soru seç.</p>
+        <h1>{{ t('Kitaplık') }}</h1>
+        <p>{{ t('Her kitap bir konu. Birini aç, içinden soru seç.') }}</p>
       </div>
       <div v-else class="kitap-basi">
         <span class="kapak"><Svg :kod="amblem(konu || 'liste')" /></span>
         <div>
-          <h1>{{ konu ? KONU[konu] : 'Bütün sorular' }}</h1>
+          <h1>{{ konu ? KONU[konu] : t('Bütün sorular') }}</h1>
           <p aria-live="polite">
-            {{ liste.length }} soru<template v-if="kitap"
-              >, {{ kitap.biten ? `${kitap.biten} tanesini öğrendin` : 'henüz başlamadın' }}</template
-            >
+            {{ t('{0} soru', liste.length)
+            }}<template v-if="kitap">, {{ kitap.biten ? t('{0} tanesini öğrendin', kitap.biten) : t('henüz başlamadın') }}</template>
           </p>
         </div>
       </div>
@@ -111,16 +111,18 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
           v-model="ara"
           class="girdi"
           type="search"
-          :placeholder="konu ? `${KONU[konu]} içinde ara` : `${SORULAR.length} soruda ara`"
-          aria-label="Kitaplıkta ara"
+          :placeholder="konu ? t('{0} içinde ara', KONU[konu]) : t('{0} soruda ara', SORULAR.length)"
+          :aria-label="t('Kitaplıkta ara')"
         />
-        <Dugme simge="zar" @click="rastgele(konu)">Bana bir soru seç</Dugme>
+        <Dugme simge="zar" class="zar" :title="t('Öğrenmediğin sorulardan rastgele birini açar')" @click="rastgele(konu)">{{
+          t('Bana bir soru seç')
+        }}</Dugme>
       </div>
     </header>
 
     <div class="suzgec">
       <ZorlukSec :secili="zorluk" :sayilar="sayilar" @sec="suz({ zorluk: $event })" />
-      <div class="durum-sec" role="group" aria-label="Durum">
+      <div class="durum-sec" role="group" :aria-label="t('Durum')">
         <button v-for="(a, d) in DURUM" :key="d" type="button" :aria-pressed="durum === d" @click="suz({ durum: durum === d ? '' : d })">
           {{ a }}
         </button>
@@ -135,9 +137,9 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
       <SayfaGec v-if="liste.length" :sayfa="sayfa" :toplam="liste.length" @git="sayfaAc" />
       <div v-else class="bos">
         <i class="bos-halka" />
-        <h2>Uyan soru yok</h2>
-        <p>Süzgeci azalt ya da başka bir kelime dene.</p>
-        <Dugme @click="temizle">Süzgeçleri temizle</Dugme>
+        <h2>{{ t('Uyan soru yok') }}</h2>
+        <p>{{ t('Süzgeci azalt ya da başka bir kelime dene.') }}</p>
+        <Dugme @click="temizle">{{ t('Süzgeçleri temizle') }}</Dugme>
       </div>
     </template>
     <div v-else class="raflar">
@@ -149,7 +151,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
             type="button"
             class="kn kitap"
             :style="{ '--h': konuAcisi(b.k), '--boy': `${b.boy}px`, '--kalin': b.n, '--oran': b.oran }"
-            :aria-label="`${b.ad}, ${b.n} soru, ${b.biten} öğrenildi`"
+            :aria-label="t('{0}, {1} soru, {2} öğrenildi', b.ad, b.n, b.biten)"
             @click="git(`/kitaplik/${b.k}`)"
           >
             <i v-if="b.biten" class="ayrac-serit" />
@@ -160,7 +162,7 @@ const ogrenilen = computed(() => SORULAR.filter((q) => s.ogrenildi(q.id)).length
         <h2>{{ r.ad }}</h2>
       </section>
       <button type="button" class="hepsi" @click="git(`/kitaplik/${HEPSI}`)">
-        Bütün soruları tek listede gör<small>{{ SORULAR.length }} soru, {{ ogrenilen }} öğrenildi</small>
+        {{ t('Bütün soruları tek listede gör') }}<small>{{ t('{0} soru, {1} öğrenildi', SORULAR.length, ogrenilen) }}</small>
       </button>
     </div>
   </div>

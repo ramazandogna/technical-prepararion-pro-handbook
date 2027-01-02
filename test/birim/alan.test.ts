@@ -14,6 +14,7 @@ import { DOCK } from '@/alan/secenekler'
 import { KONULAR, SORULAR, soru } from '@/alan/sorular'
 import { temizle } from '@/alan/temizle'
 import { hazirSeviyeler, KILITLI, YOL_IDLER, yolKur, type Seviye, type Seviyeler } from '@/alan/yollar'
+import { cozumle } from '@/alan/youtube'
 import { gunAnahtari, gunEkle, seriHesapla, sonrakiHedef, vakitBul } from '@/alan/zaman'
 
 describe('içerik', () => {
@@ -115,6 +116,33 @@ describe('kayıt', () => {
   })
 })
 
+describe('YouTube bağlantısı', () => {
+  it('videoyu ve listeyi tanır, yabancı adresi almaz', () => {
+    const v = { tur: 'video', id: 'M7lc1UVf-VE' }
+    for (const a of [
+      'https://www.youtube.com/watch?v=M7lc1UVf-VE&t=3',
+      'youtu.be/M7lc1UVf-VE',
+      'https://m.youtube.com/shorts/M7lc1UVf-VE',
+      'https://www.youtube.com/watch?v=M7lc1UVf-VE&list=RDM7lc1UVf-VE',
+      'M7lc1UVf-VE',
+    ])
+      expect(cozumle(a), a).toEqual(v)
+    expect(cozumle('https://music.youtube.com/playlist?list=PLrAXtmErZgOeiKm4')).toEqual({ tur: 'liste', id: 'PLrAXtmErZgOeiKm4' })
+    for (const a of [
+      '',
+      'https://example.com/watch?v=M7lc1UVf-VE',
+      'https://youtube.com.kotu.site/watch?v=M7lc1UVf-VE',
+      'https://youtube.com/',
+    ])
+      expect(cozumle(a), a).toBeNull()
+  })
+})
+describe('mülakat dili', () => {
+  it('kayıtta korunur, bilinmeyen değer varsayılana döner', () => {
+    expect(kayitOku({ v: 1, tercih: { soruDili: 'en' } })!.tercih.soruDili).toBe('en')
+    expect(kayitOku({ v: 1, tercih: { soruDili: 'xx' } })!.tercih.soruDili).toBe('tr')
+  })
+})
 describe('not temizliği', () => {
   it('biçimi korur, gerisini atar', () => {
     expect(temizle('<b>a</b><mark data-renk="positive" style="x" onclick="y">b</mark>')).toBe('<b>a</b><mark data-renk="positive">b</mark>')

@@ -1,7 +1,34 @@
-export const AY_KISA = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara']
-export const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
-export const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi']
-export const GUN_KISA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+import { t } from '@/alan/dil'
+export const AY_KISA = [
+  t('Oca'),
+  t('Şub'),
+  t('Mar'),
+  t('Nis'),
+  t('May'),
+  t('Haz'),
+  t('Tem'),
+  t('Ağu'),
+  t('Eyl'),
+  t('Eki'),
+  t('Kas'),
+  t('Ara#ay'),
+]
+export const AY = [
+  t('Ocak'),
+  t('Şubat'),
+  t('Mart'),
+  t('Nisan'),
+  t('Mayıs'),
+  t('Haziran'),
+  t('Temmuz'),
+  t('Ağustos'),
+  t('Eylül'),
+  t('Ekim'),
+  t('Kasım'),
+  t('Aralık'),
+]
+export const GUN = [t('Pazar'), t('Pazartesi'), t('Salı'), t('Çarşamba'), t('Perşembe'), t('Cuma'), t('Cumartesi')]
+export const GUN_KISA = [t('Pzt'), t('Sal'), t('Çar'), t('Per'), t('Cum'), t('Cmt'), t('Paz')]
 
 const iki = (n: number) => String(n).padStart(2, '0')
 /** Yerel saate göre YYYY-AA-GG */
@@ -27,7 +54,12 @@ export const hafta = (d: Date | number) => {
 
 export type Vakit = 'sabah' | 'ogle' | 'aksam' | 'gece'
 export const vakitBul = (h: number): Vakit => (h < 5 || h > 21 ? 'gece' : h < 12 ? 'sabah' : h < 17 ? 'ogle' : 'aksam')
-export const SELAM: Record<Vakit, string> = { sabah: 'Günaydın', ogle: 'İyi günler', aksam: 'İyi akşamlar', gece: 'İyi geceler' }
+export const SELAM: Record<Vakit, string> = {
+  sabah: t('Günaydın'),
+  ogle: t('İyi günler'),
+  aksam: t('İyi akşamlar'),
+  gece: t('İyi geceler'),
+}
 
 /** Bugün boşsa seri dünden sayılır: gün bitmeden seri bozulmuş görünmez. */
 export function seriHesapla(dolu: (gun: string) => boolean, bugun: Date): number {

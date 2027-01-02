@@ -1,3 +1,4 @@
+import { t } from './dil'
 import type { Zorluk } from './sorular'
 
 /**
@@ -91,11 +92,11 @@ export const amblem = (k: string) =>
 
 /** Kitaplıktaki raflar. Her konu tam bir rafta durur, test bunu denetler. */
 export const RAFLAR: [ad: string, konular: string[]][] = [
-  ['Ön yüz', ['javascript', 'react', 'nextjs', 'typescript', 'vue', 'tarayici', 'frontend']],
-  ['Arka yüz', ['backend', 'veritabani', 'java', 'spring', 'eszamanlilik', 'ag']],
-  ['Sistem ve araçlar', ['sistem-tasarimi', 'yapay-zeka', 'devops', 'guvenlik', 'test']],
-  ['Temeller', ['algoritma', 'tasarim-kaliplari', 'isletim-sistemi', 'bilgisayar-mimarisi', 'derleyiciler']],
-  ['Mülakatın kendisi', ['davranis', 'mulakat-sureci', 'japonya']],
+  [t('Ön yüz'), ['javascript', 'react', 'nextjs', 'typescript', 'vue', 'tarayici', 'frontend']],
+  [t('Arka yüz'), ['backend', 'veritabani', 'java', 'spring', 'eszamanlilik', 'ag']],
+  [t('Sistem ve araçlar'), ['sistem-tasarimi', 'yapay-zeka', 'devops', 'guvenlik', 'test']],
+  [t('Temeller'), ['algoritma', 'tasarim-kaliplari', 'isletim-sistemi', 'bilgisayar-mimarisi', 'derleyiciler']],
+  [t('Mülakatın kendisi'), ['davranis', 'mulakat-sureci', 'japonya']],
 ]
 
 /** Zorluk dağları: bir, iki ya da üç tepe boyanır. Zorun zirvesi karlıdır. Renk ayırt edilemese de sayı okunur. */

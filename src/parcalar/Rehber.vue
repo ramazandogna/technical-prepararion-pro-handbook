@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Öğreticinin ışığı ve kartı. Altındaki ekran çalışmayı sürdürür, kullanıcı gerçekten dokunur. */
+import { t } from '@/alan/dil'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { git } from '@/durum/komutlar'
@@ -21,7 +22,7 @@ function izle() {
   kare = requestAnimationFrame(izle)
   // Pencere açılıp kapanırken ölçü yanıltır, yerine oturması beklenir
   const oturdu = yerinde.value && !document.querySelector('.pencere-enter-active, .pencere-leave-active')
-  const e = oturdu ? a.value.hedef?.map((h) => document.querySelector<HTMLElement>(h)).find(Boolean) : null
+  const e = oturdu ? a.value.hedef?.map((h) => document.querySelector<HTMLElement>(h)).find((x) => x?.getClientRects().length) : null
   if (!e) {
     isik.value = null
     ust.value = null
@@ -68,7 +69,7 @@ onBeforeUnmount(() => {
       ref="kart"
       class="r-kart"
       role="dialog"
-      aria-label="Öğretici"
+      :aria-label="t('Öğretici')"
       tabindex="-1"
       :style="isik ? { left: sol, top: `${ust}px` } : undefined"
       @keydown.esc="rehberKapat()"
@@ -77,10 +78,10 @@ onBeforeUnmount(() => {
       <h2>{{ a.baslik }}</h2>
       <p aria-live="polite">{{ a.metin }}</p>
       <footer>
-        <Dugme tur="sade" @click="rehberKapat()">{{ no ? 'Kapat' : 'Gerek yok' }}</Dugme>
-        <Dugme v-if="!yerinde" tur="ana" @click="git(a.yer!)">Öğreticiye dön</Dugme>
-        <Dugme v-else-if="!a.oldu || a.dugme" tur="ana" @click="rehberIleri">{{ a.dugme ?? 'Devam' }}</Dugme>
-        <span v-else class="soluk">Sen yapınca geçer</span>
+        <Dugme tur="sade" @click="rehberKapat()">{{ no ? t('Kapat') : t('Gerek yok') }}</Dugme>
+        <Dugme v-if="!yerinde" tur="ana" @click="git(a.yer!)">{{ t('Öğreticiye dön') }}</Dugme>
+        <Dugme v-else-if="!a.oldu || a.dugme" tur="ana" @click="rehberIleri">{{ a.dugme ?? t('Devam') }}</Dugme>
+        <span v-else class="soluk">{{ t('Sen yapınca geçer') }}</span>
       </footer>
       <span class="r-iz" aria-hidden="true"><i v-for="n in adimlar.length" :key="n" :class="{ gecti: n <= no + 1 }" /></span>
     </section>

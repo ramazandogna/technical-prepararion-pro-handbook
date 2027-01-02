@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { ref } from 'vue'
 import { useKayit } from '@/durum/kayit'
 const ver = defineEmits<{ bagli: [] }>()
@@ -25,13 +26,13 @@ async function bagla() {
     <input
       v-model="kod"
       class="girdi"
-      aria-label="Eşitleme kodu"
-      placeholder="AD-XXXX-XXXX-XXXX"
+      :aria-label="t('Eşitleme kodu')"
+      :placeholder="'AD-XXXX-XXXX-XXXX'"
       autocomplete="off"
       autocapitalize="characters"
       spellcheck="false"
     />
-    <button class="dugme ana" :disabled="suruyor || !kod.trim()">{{ suruyor ? 'Bakılıyor' : 'Bağlan' }}</button>
+    <button class="dugme ana" :disabled="suruyor || !kod.trim()">{{ suruyor ? t('Bakılıyor') : t('Bağlan') }}</button>
   </form>
-  <small class="kural" :class="{ hata }" aria-live="polite">{{ hata || 'Buradaki kayıtların silinmez, koddakilerle birleşir.' }}</small>
+  <small class="kural" :class="{ hata }" aria-live="polite">{{ hata || t('Buradaki kayıtların silinmez, koddakilerle birleşir.') }}</small>
 </template>

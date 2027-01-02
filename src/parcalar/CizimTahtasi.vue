@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { cizimOku, cizimYaz, type Cizgi } from '@/durum/cizim'
 import { useGorunum } from '@/durum/gorunum'
@@ -47,7 +48,7 @@ async function kaydet(c: Cizgi[]) {
   try {
     await cizimYaz(p.id, JSON.parse(JSON.stringify(c)) as Cizgi[])
   } catch {
-    bildir('Çizim kaydedilemedi', 'Tarayıcının deposu kapalı ya da dolu.')
+    bildir(t('Çizim kaydedilemedi'), t('Tarayıcının deposu kapalı ya da dolu.'))
   }
 }
 function bas(e: PointerEvent) {
@@ -82,8 +83,8 @@ function temizle() {
   const once = cizgiler.value
   void kaydet([])
   ciz()
-  bildir('Çizim silindi', '', {
-    ad: 'Geri al',
+  bildir(t('Çizim silindi'), '', {
+    ad: t('Geri al'),
     is: () => {
       void kaydet(once)
       ciz()
@@ -102,20 +103,22 @@ watch(koyu, () => requestAnimationFrame(ciz))
 <template>
   <div class="panel">
     <div class="arac-cubugu">
-      <b>Çizim</b><span class="bosluk" /><button
+      <b>{{ t('Çizim') }}</b><span class="bosluk" /><button
         type="button"
-        aria-label="Son çizgiyi geri al"
-        title="Geri al"
+        :aria-label="t('Son çizgiyi geri al')"
+        :title="t('Geri al')"
         :disabled="!cizgiler.length"
         @click="geri"
       >
         <Simge ad="geri" /></button
-      ><button type="button" aria-label="Çizimi sil" title="Sil" :disabled="!cizgiler.length" @click="temizle"><Simge ad="sil" /></button>
+      ><button type="button" :aria-label="t('Çizimi sil')" :title="t('Sil')" :disabled="!cizgiler.length" @click="temizle">
+        <Simge ad="sil" />
+      </button>
     </div>
     <canvas
       ref="tahta"
       class="tahta"
-      aria-label="Çizim alanı"
+      :aria-label="t('Çizim alanı')"
       @pointerdown="bas"
       @pointermove="surdur"
       @pointerup="birak"

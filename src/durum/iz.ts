@@ -1,3 +1,4 @@
+import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { useRoute, type RouteLocationNormalizedLoaded } from 'vue-router'
 import type { UygulamaId } from '@/alan/simgeler'
@@ -17,11 +18,12 @@ export interface Basamak {
   simge?: UygulamaId
 }
 export const AYAR_BOLUM = {
-  kimlik: 'Kimlik ve eşitleme',
-  gorunum: 'Görünüm',
-  davranis: 'Davranış',
-  veri: 'Verilerim',
-  hakkinda: 'Hakkında',
+  kimlik: t('Kimlik ve eşitleme'),
+  dil: t('Dil'),
+  gorunum: t('Görünüm'),
+  davranis: t('Davranış#ayar'),
+  veri: t('Verilerim'),
+  hakkinda: t('Hakkında'),
 }
 /** Süzgeçle açılan kitabın adı */
 export const HEPSI = 'hepsi'
@@ -31,7 +33,7 @@ export function yolPlani(ad: string) {
   const s = useKayit()
   return ad === LISTE ? s.listePlani : YOL_IDLER.includes(ad as YolId) ? s.plan(ad as YolId) : null
 }
-export const yolunAdi = (ad: string) => (ad === LISTE ? 'Kendi listem' : YOLLAR[ad as YolId].ad)
+export const yolunAdi = (ad: string) => (ad === LISTE ? t('Kendi listem') : YOLLAR[ad as YolId].ad)
 
 /** Masaüstünden ya da doğrudan bağlantıdan açılan sorunun ait olduğu yer */
 export function soruYeri(id: string): string {
@@ -51,7 +53,7 @@ function ekranIzi(r: Pick<RouteLocationNormalizedLoaded, 'meta' | 'params' | 'qu
       const konu = p('konu')
       if (konu in KONU) return [kok, { ad: KONU[konu]!, yol: r.fullPath }]
       if (konu || Object.keys(r.query).length)
-        return [kok, { ad: r.query.ara ? `“${String(r.query.ara)}”` : 'Bütün sorular', yol: r.fullPath }]
+        return [kok, { ad: r.query.ara ? `“${String(r.query.ara)}”` : t('Bütün sorular'), yol: r.fullPath }]
       return [kok]
     }
     case 'yol': {
@@ -76,12 +78,12 @@ function ekranIzi(r: Pick<RouteLocationNormalizedLoaded, 'meta' | 'params' | 'qu
       if (!q) return []
       if (q.id === ORNEK && !konum.nereden?.startsWith('/notlar'))
         return [
-          { ad: 'Öğretici', yol: '/' },
+          { ad: t('Öğretici'), yol: '/' },
           { ad: q.baslik, yol: r.fullPath },
         ]
       const ust = ekranIzi(yonlendirici.resolve(konum.nereden ?? soruYeri(q.id)))
       // Notun sayfası ile sorusu aynı adı taşır
-      return [...ust, { ad: ust.at(-1)?.ad === q.baslik ? 'Soru' : q.baslik, yol: r.fullPath }]
+      return [...ust, { ad: ust.at(-1)?.ad === q.baslik ? t('Soru') : q.baslik, yol: r.fullPath }]
     }
   }
 }
@@ -89,7 +91,7 @@ function ekranIzi(r: Pick<RouteLocationNormalizedLoaded, 'meta' | 'params' | 'qu
 export function useIz() {
   const s = useKayit()
   const r = useRoute()
-  const iz = computed<Basamak[]>(() => [{ ad: s.k.tercih.ad || 'Masaüstü', yol: '/', simge: 'masa' }, ...ekranIzi(r)])
+  const iz = computed<Basamak[]>(() => [{ ad: s.k.tercih.ad || t('Masaüstü'), yol: '/', simge: 'masa' }, ...ekranIzi(r)])
   const ust = computed(() => iz.value.at(-2) ?? iz.value[0]!)
   function git(b: Basamak) {
     os.geri = true
@@ -97,5 +99,11 @@ export function useIz() {
     if (history.state?.back === b.yol) yonlendirici.back()
     else void yonlendirici.push(b.yol)
   }
-  return { iz, ust, git, geri: () => git(ust.value) }
+  // Yönlendirici önce geçmişi yazar, sonra adresi değiştirir: adrese bağlanınca güncel değer okunur
+  const ileriVar = computed(() => !!r.fullPath && !!history.state?.forward)
+  function ileri() {
+    os.geri = true
+    yonlendirici.forward()
+  }
+  return { iz, ust, git, geri: () => git(ust.value), ileri, ileriVar }
 }

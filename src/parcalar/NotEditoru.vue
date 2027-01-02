@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { onMounted, ref, watch } from 'vue'
 import { RENKLER, type Renk } from '@/alan/temizle'
 import { useKayit } from '@/durum/kayit'
@@ -6,7 +7,7 @@ import { bildir } from '@/durum/os'
 const p = defineProps<{ id: string }>()
 const s = useKayit()
 const alan = ref<HTMLElement>()
-const AD: Record<Renk, string> = { warning: 'sarı', positive: 'yeşil', negative: 'kırmızı', primary: 'mavi' }
+const AD: Record<Renk, string> = { warning: t('sarı'), positive: t('yeşil'), negative: t('kırmızı'), primary: t('mavi') }
 let yazilan = ''
 function doldur() {
   const h = s.k.notlar[p.id]?.h ?? ''
@@ -27,7 +28,7 @@ function bicim(k: string) {
 }
 function vurgula(r: Renk) {
   const secim = getSelection()
-  if (!secim?.rangeCount || secim.isCollapsed || !alan.value?.contains(secim.anchorNode)) return bildir('Önce vurgulanacak yazıyı seç')
+  if (!secim?.rangeCount || secim.isCollapsed || !alan.value?.contains(secim.anchorNode)) return bildir(t('Önce vurgulanacak yazıyı seç'))
   const a = secim.getRangeAt(0)
   const n = a.commonAncestorContainer
   const var_ = (n instanceof Element ? n : n.parentElement)?.closest('mark')
@@ -48,9 +49,13 @@ const yapistir = (e: ClipboardEvent) => document.execCommand('insertText', false
 <template>
   <div class="panel">
     <div class="arac-cubugu" @mousedown.prevent>
-      <button type="button" aria-label="Kalın" title="Kalın" @click="bicim('bold')"><strong>K</strong></button>
-      <button type="button" aria-label="Altı çizili" title="Altı çizili" @click="bicim('underline')"><u>A</u></button>
-      <button type="button" aria-label="Liste" title="Liste" @click="bicim('insertUnorderedList')">•≡</button>
+      <button type="button" :aria-label="t('Kalın')" :title="t('Kalın')" @click="bicim('bold')">
+        <strong>{{ t('K') }}</strong>
+      </button>
+      <button type="button" :aria-label="t('Altı çizili')" :title="t('Altı çizili')" @click="bicim('underline')">
+        <u>{{ t('A') }}</u>
+      </button>
+      <button type="button" :aria-label="t('Liste')" :title="t('Liste')" @click="bicim('insertUnorderedList')">•≡</button>
       <i class="ayrac" />
       <button
         v-for="r in RENKLER"
@@ -58,8 +63,8 @@ const yapistir = (e: ClipboardEvent) => document.execCommand('insertText', false
         type="button"
         class="renk"
         :data-renk="r"
-        :aria-label="`Vurgula, ${AD[r]}`"
-        :title="`Vurgula, ${AD[r]}`"
+        :aria-label="t('Vurgula, {0}', AD[r])"
+        :title="t('Vurgula, {0}', AD[r])"
         @click="vurgula(r)"
       >
         <i />
@@ -71,8 +76,8 @@ const yapistir = (e: ClipboardEvent) => document.execCommand('insertText', false
       contenteditable="true"
       role="textbox"
       aria-multiline="true"
-      aria-label="Notun"
-      data-bos="Cevabını kendi cümlelerinle yaz. Seç, sonra vurgula."
+      :aria-label="t('Notun')"
+      :data-bos="t('Cevabını kendi cümlelerinle yaz. Seç, sonra vurgula.')"
       @input="kaydet"
       @paste.prevent="yapistir"
     />

@@ -1,8 +1,9 @@
+import { t } from '@/alan/dil'
 import { KONU, KONULAR, SORULAR, type Onem, type Soru, type Zorluk } from './sorular'
 
 /** 0 kapalı, 1 az, 2 normal, 3 çok */
 export type Seviye = 0 | 1 | 2 | 3
-export const SEVIYE_AD = ['Kapalı', 'Az', 'Normal', 'Çok'] as const
+export const SEVIYE_AD = [t('Kapalı'), t('Az'), t('Normal'), t('Çok')] as const
 const KAT = [0, 0.6, 1.2, 2] as const
 
 export type YolId = 'ffs' | 'fs' | 'fe' | 'be' | 'sp'
@@ -20,7 +21,7 @@ interface HazirYol {
 
 export const YOLLAR: Record<YolId, HazirYol> = {
   ffs: {
-    ad: 'Full stack, FE ağırlıklı',
+    ad: t('Full stack, FE ağırlıklı'),
     one: ['react', 'nextjs'],
     konular: {
       javascript: 5,
@@ -39,7 +40,7 @@ export const YOLLAR: Record<YolId, HazirYol> = {
     },
   },
   fs: {
-    ad: 'Full stack',
+    ad: t('Full stack'),
     one: ['backend', 'veritabani'],
     konular: {
       javascript: 5,
@@ -57,7 +58,7 @@ export const YOLLAR: Record<YolId, HazirYol> = {
     },
   },
   fe: {
-    ad: 'Frontend',
+    ad: t('Frontend'),
     one: ['react', 'javascript'],
     konular: {
       javascript: 7,
@@ -74,7 +75,7 @@ export const YOLLAR: Record<YolId, HazirYol> = {
     },
   },
   be: {
-    ad: 'Backend',
+    ad: t('Backend'),
     one: ['backend', 'veritabani'],
     konular: {
       backend: 9,
@@ -91,7 +92,7 @@ export const YOLLAR: Record<YolId, HazirYol> = {
     },
   },
   sp: {
-    ad: 'Spring',
+    ad: t('Spring'),
     one: ['spring', 'java'],
     konular: {
       java: 9,
@@ -164,4 +165,4 @@ export function yolKur(y: YolId, sev: Seviyeler, bitti: ReadonlySet<string> = ne
 
 /** Kendi listesiyle çalışanın tek durağı */
 export const LISTE = 'liste'
-export const durakAdi = (d: Durak) => (d.konu === LISTE ? 'Listem' : (KONU[d.konu] ?? d.konu)) + (d.devam ? ', devamı' : '')
+export const durakAdi = (d: Durak) => (d.konu === LISTE ? t('Listem') : (KONU[d.konu] ?? d.konu)) + (d.devam ? t(', devamı') : '')

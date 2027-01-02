@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { DURGUN, hedef, it, yaylan, type Hal } from '@/alan/dock'
@@ -170,7 +171,7 @@ watch(
     class="dock"
     :class="{ deneme }"
     :data-efekt="efekt"
-    :aria-label="deneme ? 'Dock örneği' : 'Uygulamalar'"
+    :aria-label="deneme ? t('Dock örneği') : t('Uygulamalar')"
     @pointerdown="bas"
     @pointermove="surdur"
     @pointerup="birak"

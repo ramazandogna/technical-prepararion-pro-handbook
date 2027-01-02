@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { dilDegisiyor, t } from '@/alan/dil'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GRADYAN, isaret } from '@/alan/simgeler'
@@ -6,7 +7,10 @@ import { icerikAl, soru } from '@/alan/sorular'
 import { gorunumuBaslat } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { bildir, os, sonEkran } from '@/durum/os'
+import { muzik } from '@/durum/muzik'
+import { sekmeBasliginiIzle } from '@/durum/sekme'
 import Arama from '@/parcalar/Arama.vue'
+import Centik from '@/parcalar/Centik.vue'
 import Dock from '@/parcalar/Dock.vue'
 import CanliDuvar from '@/parcalar/CanliDuvar.vue'
 import Duvar from '@/parcalar/Duvar.vue'
@@ -14,6 +18,10 @@ import Iletisim from '@/parcalar/Iletisim.vue'
 import Kurulum from '@/parcalar/Kurulum.vue'
 import Masaustu from '@/parcalar/Masaustu.vue'
 import MenuCubugu from '@/parcalar/MenuCubugu.vue'
+import MenuSayfasi from '@/parcalar/MenuSayfasi.vue'
+import MuzikPenceresi from '@/parcalar/MuzikPenceresi.vue'
+import Etiket from '@/parcalar/Etiket.vue'
+import Sekmeler from '@/parcalar/Sekmeler.vue'
 import Pencere from '@/parcalar/Pencere.vue'
 import Rehber from '@/parcalar/Rehber.vue'
 import Svg from '@/parcalar/Svg.vue'
@@ -32,7 +40,7 @@ const perde = ref(true)
 /** Pencere dock simgesinden büyür, oraya küçülür. Masaüstü hep arkada durur. */
 function kaynak(e: Element, kapanis = false) {
   const h = e as HTMLElement
-  const r = document.querySelector(`.os > .dock [data-id="${h.dataset.uyg}"]`)?.getBoundingClientRect()
+  const r = document.querySelector(`.os > :is(.dock, .sekmeler) [data-id="${h.dataset.uyg}"]`)?.getBoundingClientRect()
   const n =
     !kapanis && os.basilan
       ? os.basilan
@@ -51,12 +59,7 @@ async function ac() {
   if (q) await Promise.race([icerikAl(q.id).catch(() => null), bekle(2500)])
   os.hazir = true
   setTimeout(() => (perde.value = false), 450)
-  if (tasinan) bildir('Eski ilerlemen taşındı', `${tasinan} mühür ve not yeni masanda.`)
-}
-function bildirimDugmesi() {
-  const d = os.bildirim?.dugme
-  os.bildirim = null
-  d?.is()
+  if (tasinan) bildir(t('Eski ilerlemen taşındı'), t('{0} mühür ve not yeni masanda.', tasinan))
 }
 async function yenidenAc() {
   os.hazir = false
@@ -67,6 +70,7 @@ async function yenidenAc() {
   setTimeout(() => (perde.value = false), 450)
 }
 gorunumuBaslat()
+sekmeBasliginiIzle()
 onMounted(() => {
   void ac()
   addEventListener('pointerdown', (e) => (os.basilan = { x: e.clientX, y: e.clientY }), true)
@@ -82,7 +86,7 @@ onMounted(() => {
     true,
   )
   addEventListener('beforeunload', (e) => {
-    if (s.k.tercih.kapanistaSor && s.kurulu && !os.kapali) e.preventDefault()
+    if (s.k.tercih.kapanistaSor && s.kurulu && !os.kapali && !dilDegisiyor()) e.preventDefault()
   })
 })
 </script>
@@ -107,27 +111,20 @@ onMounted(() => {
       </div>
       <Transition name="kurulum"><Kurulum v-if="kurulsun && os.hazir" /></Transition>
     </main>
-    <MenuCubugu /><Dock />
-    <Transition name="bildirim"
-      ><div v-if="os.bildirim" :key="os.bildirim.id" class="bildirim" role="status">
-        <Svg :kod="isaret(28)" />
-        <p>
-          <b>{{ os.bildirim.baslik }}</b>{{ os.bildirim.alt }}
-        </p>
-        <button v-if="os.bildirim.dugme" type="button" class="dugme" @click="bildirimDugmesi">
-          {{ os.bildirim.dugme.ad }}
-        </button>
-      </div></Transition
-    >
+    <MenuCubugu /><Sekmeler v-if="os.dar && !kurulsun" /><Dock v-else-if="!os.dar" />
+    <Centik />
+    <Transition name="mp"><MuzikPenceresi v-if="muzik.acik && !os.kapali" /></Transition>
   </div>
   <Rehber v-if="os.rehber !== null && !kurulsun && os.hazir" />
+  <MenuSayfasi v-if="os.sayfa" />
+  <Etiket />
   <Arama v-if="os.arama" />
   <Iletisim v-if="os.iletisim" :key="os.iletisim.baslik" :i="os.iletisim" />
   <div v-if="perde || os.kapali" class="perde" :class="{ gidiyor: os.hazir && !os.kapali }">
     <div v-if="os.kapali">
       <Svg :kod="isaret(64)" />
-      <p>Görüşürüz, {{ s.k.tercih.ad }}.</p>
-      <button type="button" class="dugme" @click="yenidenAc">Temrin’i aç</button>
+      <p>{{ t('Görüşürüz, {0}.', s.k.tercih.ad) }}</p>
+      <button type="button" class="dugme" @click="yenidenAc">{{ t('Temrin’i aç') }}</button>
     </div>
     <div v-else>
       <Svg :kod="isaret(88, 'canli')" /><span class="yukleme"><i /></span>

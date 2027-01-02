@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { isaret } from '@/alan/simgeler'
 import { os, type Iletisim, type Secim } from '@/durum/os'
@@ -24,7 +25,7 @@ onBeforeUnmount(() => clearInterval(z))
     <Svg :kod="isaret(48)" />
     <h2 id="i-baslik">{{ i.baslik }}</h2>
     <p>{{ i.metin }}</p>
-    <small v-if="i.geriSayim">{{ kalan }} saniye sonra kendiliğinden kapanır.</small>
+    <small v-if="i.geriSayim">{{ t('{0} saniye sonra kendiliğinden kapanır.', kalan) }}</small>
     <div>
       <Dugme v-for="s in i.secimler" :key="s.ad" :tur="s.tur" @click="bitir(s)">{{ s.ad }}</Dugme>
     </div>

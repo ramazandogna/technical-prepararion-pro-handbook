@@ -7,7 +7,9 @@ export interface Bildirim {
   baslik: string
   alt: string
   dugme?: { ad: string; is: () => void }
+  tur: BildirimTuru
 }
+export type BildirimTuru = 'bilgi' | 'muhur' | 'seri'
 export interface Secim {
   ad: string
   tur?: 'ana' | 'tehlike'
@@ -83,6 +85,10 @@ export const os = reactive({
   menu: null as string | null,
   kucultulen: null as UygulamaId | null,
   bildirim: null as Bildirim | null,
+  /** telefon düzeni: alt sekmeler ve üst başlık */
+  dar: false,
+  /** telefondaki menü sayfası */
+  sayfa: false,
   iletisim: null as Iletisim | null,
   /** son basılan yer, pencere buradan büyür */
   basilan: null as { x: number; y: number } | null,
@@ -94,11 +100,36 @@ export const os = reactive({
   rehber: null as number | null,
 })
 
+const darMi = matchMedia('(max-width: 860px)')
+os.dar = darMi.matches
+darMi.addEventListener('change', (e) => (os.dar = e.matches))
+
 let sayac = 0
-let bildirimZamani: ReturnType<typeof setTimeout> | undefined
-export function bildir(baslik: string, alt = '', dugme?: Bildirim['dugme']) {
-  clearTimeout(bildirimZamani)
-  os.bildirim = { id: ++sayac, baslik, alt, dugme }
-  bildirimZamani = setTimeout(() => (os.bildirim = null), dugme ? 7000 : 3200)
+let zaman: ReturnType<typeof setTimeout> | undefined
+let sirada: Omit<Bildirim, 'id'> | null = null
+function goster(b: Omit<Bildirim, 'id'>) {
+  clearTimeout(zaman)
+  os.bildirim = { ...b, id: ++sayac }
+  zaman = setTimeout(
+    () => {
+      os.bildirim = null
+      const s = sirada
+      sirada = null
+      // Çentik kapanıp yeniden açılsın, iki haber birbirine karışmasın
+      if (s) zaman = setTimeout(() => goster(s), 420)
+    },
+    b.dugme ? 7000 : sirada ? 2200 : 3200,
+  )
+}
+/** Haberler çentikten çıkar. sonra: aynı anda olan ikinci haber, ilki bitince görünür. */
+export function bildir(
+  baslik: string,
+  alt = '',
+  dugme?: Bildirim['dugme'],
+  tur: BildirimTuru = 'bilgi',
+  sonra?: { baslik: string; alt: string; tur: BildirimTuru },
+) {
+  sirada = sonra ?? null
+  goster({ baslik, alt, dugme, tur })
 }
 export const sor = (i: Iletisim) => (os.iletisim = i)

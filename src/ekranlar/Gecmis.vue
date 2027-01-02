@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DIL, t } from '@/alan/dil'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { alev, muhurSvg } from '@/alan/simgeler'
@@ -38,13 +39,13 @@ const konular = computed(() => {
       <div class="sayilar">
         <div>
           <b><Svg :kod="alev(24)" :class="{ sonuk: !s.seri }" />{{ s.seri }}</b
-          ><small>gün seri</small>
+          ><small>{{ t('gün seri') }}</small>
         </div>
         <div>
-          <b>{{ s.haftaPuani }}</b><small>bu hafta puan</small>
+          <b>{{ s.haftaPuani }}</b><small>{{ t('bu hafta puan') }}</small>
         </div>
         <div>
-          <b>{{ s.gecerli.length }}</b><small>toplam mühür</small>
+          <b>{{ s.gecerli.length }}</b><small>{{ t('toplam mühür') }}</small>
         </div>
       </div>
       <div class="aylar">
@@ -52,7 +53,7 @@ const konular = computed(() => {
           gunler[(i - 1) * 7]!.d.getDate() < 8 ? AY_KISA[gunler[(i - 1) * 7]!.d.getMonth()] : ''
         }}</span>
       </div>
-      <div class="kareler" role="group" aria-label="Son 26 hafta">
+      <div class="kareler" role="group" :aria-label="t('Son 26 hafta')">
         <button
           v-for="g in gunler"
           :key="g.k"
@@ -60,23 +61,25 @@ const konular = computed(() => {
           :data-ton="ton(g.p)"
           :disabled="g.k > bugun"
           :aria-pressed="g.k === secili"
-          :aria-label="`${g.d.getDate()} ${AY[g.d.getMonth()]}: ${g.p} puan`"
-          :title="`${g.d.getDate()} ${AY[g.d.getMonth()]}, ${g.p} puan`"
+          :aria-label="t('{0} {1}, {2} puan', g.d.getDate(), AY[g.d.getMonth()], g.p)"
+          :title="t('{0} {1}, {2} puan', g.d.getDate(), AY[g.d.getMonth()], g.p)"
           @click="sec(g.k)"
         />
       </div>
-      <div class="olcek">Az <i v-for="n in 5" :key="n" :data-ton="n - 1" /> Çok</div>
+      <div class="olcek">{{ t('Az') }} <i v-for="n in 5" :key="n" :data-ton="n - 1" /> {{ t('Çok') }}</div>
     </section>
     <section class="gun">
       <div class="gun-basi">
-        <button type="button" aria-label="Önceki gün" @click="sec(gunAnahtari(gunEkle(gun, -1)))">‹</button>
+        <button type="button" :aria-label="t('Önceki gün')" @click="sec(gunAnahtari(gunEkle(gun, -1)))">‹</button>
         <div>
-          <h1>{{ secili === bugun ? 'Bugün' : `${gun.getDate()} ${AY[gun.getMonth()]}` }}</h1>
+          <h1>{{ secili === bugun ? t('Bugün') : `${gun.getDate()} ${AY[gun.getMonth()]}` }}</h1>
           <p>
             {{ GUN[gun.getDay()] }}<template v-if="secili === bugun">, {{ gun.getDate() }} {{ AY[gun.getMonth()] }}</template>
           </p>
         </div>
-        <button type="button" aria-label="Sonraki gün" :disabled="secili >= bugun" @click="sec(gunAnahtari(gunEkle(gun, 1)))">›</button>
+        <button type="button" :aria-label="t('Sonraki gün')" :disabled="secili >= bugun" @click="sec(gunAnahtari(gunEkle(gun, 1)))">
+          ›
+        </button>
       </div>
       <div class="hafta">
         <button
@@ -93,19 +96,16 @@ const konular = computed(() => {
       </div>
       <template v-if="liste.length">
         <p class="ozet">
-          <b>{{ liste.length }} soru, {{ s.puan(secili) }} puan.</b> {{ konular }}.
+          <b>{{ t('{0} soru, {1} puan.', liste.length, s.puan(secili)) }}</b> {{ konular }}.
         </p>
         <ol class="akis">
           <li v-for="(m, i) in liste" :key="m.t">
             <time>{{ saat(m.t) }}</time><button type="button" @click="git(`/soru/${m.q}`)">
               <Svg :kod="muhurSvg(38, [-10, 7, -4][i % 3], m.t)" /><span
                 ><b>{{ soru(m.q)!.baslik }}</b
-                ><small
-                  >{{ KONU[soru(m.q)!.konu] }}, {{ ZORLUK[soru(m.q)!.zorluk].toLocaleLowerCase('tr') }}, +{{
-                    PUAN[soru(m.q)!.zorluk]
-                  }}
-                  puan</small
-                ></span
+                ><small>{{
+                  t('{0}, {1}, +{2} puan', KONU[soru(m.q)!.konu], ZORLUK[soru(m.q)!.zorluk].toLocaleLowerCase(DIL), PUAN[soru(m.q)!.zorluk])
+                }}</small></span
               >
             </button>
           </li>
@@ -113,8 +113,8 @@ const konular = computed(() => {
       </template>
       <div v-else class="bos">
         <i class="bos-halka" />
-        <h2>{{ secili === bugun ? 'Bugün henüz mühür yok' : 'O gün mühür yok' }}</h2>
-        <Dugme v-if="secili === bugun" tur="ana" @click="devamEt">Bir soru çöz</Dugme>
+        <h2>{{ secili === bugun ? t('Bugün henüz mühür yok') : t('O gün mühür yok') }}</h2>
+        <Dugme v-if="secili === bugun" tur="ana" @click="devamEt">{{ t('Bir soru çöz') }}</Dugme>
       </div>
     </section>
   </div>

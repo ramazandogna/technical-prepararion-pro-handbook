@@ -1,6 +1,7 @@
+import { t } from '@/alan/dil'
 import { createRouter, createWebHistory } from 'vue-router'
 import type { UygulamaId } from '@/alan/simgeler'
-import { soru } from '@/alan/sorular'
+import { KONU, konuBasligi, soru } from '@/alan/sorular'
 import { uygulama } from '@/alan/uygulamalar'
 import { soruYeri } from '@/durum/iz'
 import { devamYolu } from '@/durum/komutlar'
@@ -29,6 +30,8 @@ export const yonlendirici = createRouter({
   },
   routes: [
     { path: '/', component: Bos, meta: { uygulama: 'masa' } },
+    // Paylaşılabilen İngilizce giriş, dili alan/dil.ts okur
+    { path: '/en', component: Bos, meta: { uygulama: 'masa' } },
     { path: '/calis', redirect: () => devamYolu() },
     { path: '/soru/:id', component: () => import('@/ekranlar/Calisma.vue'), meta: { uygulama: 'calis' } },
     {
@@ -51,8 +54,13 @@ yonlendirici.beforeEach((h) => (h.path.startsWith('/soru/') && !soru(String(h.pa
 yonlendirici.afterEach((h, k) => {
   const id = h.meta.uygulama ?? 'masa'
   const q = id === 'calis' ? soru(String(h.params.id)) : undefined
-  document.title = id === 'masa' ? 'Temrin' : `${q?.baslik ?? uygulama(id).ad} · Temrin`
-  konum.sonYol = h.fullPath
+  const konu = id === 'kitap' ? String(h.params.konu) : ''
+  document.title =
+    id === 'masa'
+      ? t('Temrin: yazılım mülakatlarına çalış')
+      : t('{0} · Temrin', q?.baslik ?? (konu in KONU ? konuBasligi(konu) : uygulama(id).ad))
+  // /en giriştir, kalınan yer değildir: geri dönülse dil yeniden değişirdi
+  konum.sonYol = id === 'masa' ? '/' : h.fullPath
   if (id !== 'calis') return
   const soruId = String(h.params.id)
   const onceki = k.meta.uygulama

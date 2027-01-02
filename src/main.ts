@@ -8,9 +8,14 @@ import './stil/kabuk.css'
 import './stil/ekranlar.css'
 import './stil/sanat.css'
 import './stil/canli.css'
+import './stil/kedi.css'
+import './stil/centik.css'
+import './stil/telefon.css'
 import { createPinia } from 'pinia'
 import { createApp } from 'vue'
+import { DIL } from './alan/dil'
 import App from './App.vue'
 import { yonlendirici } from './yonlendirici'
 
+document.documentElement.lang = DIL
 createApp(App).use(createPinia()).use(yonlendirici).mount('#app')

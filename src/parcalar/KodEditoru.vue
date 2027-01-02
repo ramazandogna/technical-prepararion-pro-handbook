@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { computed, nextTick, ref } from 'vue'
 import { ORNEK, renklendir, tamamla, TUSLAR } from '@/alan/kod'
 import { useKayit } from '@/durum/kayit'
 const p = defineProps<{ id: string }>()
 const s = useKayit()
 const alan = ref<HTMLTextAreaElement>()
-const gecici = ref('React')
+const gecici = ref(t('React'))
 const dil = computed(() => s.k.kodlar[p.id]?.d ?? gecici.value)
 const metin = computed(() => s.k.kodlar[p.id]?.k[dil.value] ?? ORNEK[dil.value] ?? '')
 async function koy(m: string, i: number) {
@@ -35,12 +36,12 @@ function dilSec(d: string) {
 </script>
 <template>
   <div class="panel kod-panel">
-    <div class="diller" role="group" aria-label="Dil">
+    <div class="diller" role="group" :aria-label="t('Dil')">
       <button v-for="(_, d) in ORNEK" :key="d" type="button" :aria-pressed="d === dil" @click="dilSec(String(d))">{{ d }}</button>
     </div>
     <div class="kod-alani">
       <pre aria-hidden="true" v-html="renklendir(metin)" />
-      <textarea ref="alan" :value="metin" aria-label="Kod" spellcheck="false" autocapitalize="off" autocomplete="off" @input="yaz" />
+      <textarea ref="alan" :value="metin" :aria-label="t('Kod')" spellcheck="false" autocapitalize="off" autocomplete="off" @input="yaz" />
     </div>
     <div class="tuslar">
       <button v-for="t in TUSLAR[dil]" :key="t" type="button" @mousedown.prevent @click="ekle(t)">{{ t }}</button>

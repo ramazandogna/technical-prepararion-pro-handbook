@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { ref } from 'vue'
 import { adSuz } from '@/alan/kayit'
 const ad = defineModel<string>({ required: true })
@@ -13,10 +14,10 @@ function yaz(e: Event) {
 </script>
 <template>
   <label class="ad-alani"
-    ><span class="gizli">Adın</span
-    ><input class="girdi" :value="ad" maxlength="15" autocomplete="off" placeholder="Adın" aria-describedby="ad-kural" @input="yaz"
+    ><span class="gizli">{{ t('Adın') }}</span
+    ><input class="girdi" :value="ad" maxlength="15" autocomplete="off" :placeholder="t('Adın')" aria-describedby="ad-kural" @input="yaz"
   /></label>
   <small id="ad-kural" class="kural" :class="{ hata: uyari }" aria-live="polite">{{
-    uyari ? 'Boşluk ve özel karakter kullanılamaz.' : `Tek kelime, yalnızca harf ve sayı. ${ad.length} / 15`
+    uyari ? t('Boşluk ve özel karakter kullanılamaz.') : t('Tek kelime, yalnızca harf ve sayı. {0} / 15', ad.length)
   }}</small>
 </template>

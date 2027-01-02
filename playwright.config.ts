@@ -15,6 +15,8 @@ export default defineConfig({
     baseURL: `http://localhost:4817${taban}`,
     actionTimeout: 8000,
     navigationTimeout: 10_000,
+    // Sürekli dönen arka plan test makinesini yormasın. Hareketi sınayan testler bunu kendileri açar.
+    contextOptions: { reducedMotion: 'reduce' },
     locale: 'tr-TR',
     timezoneId: 'Europe/Istanbul',
     trace: 'retain-on-failure',

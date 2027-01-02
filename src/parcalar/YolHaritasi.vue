@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Yolun haritası: başlangıçtan torii kapısına kıvrılan patika. Yürünen kısım kırmızı, duraklar konunun renginde. */
+import { t } from '@/alan/dil'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { haritaKur, yay, yukselti } from '@/alan/harita'
 import { amblem, konuAcisi } from '@/alan/kimlik'
@@ -51,7 +52,7 @@ const susler = computed(() => {
 })
 </script>
 <template>
-  <div ref="kok" class="harita" role="group" :aria-label="`${ad} haritası`" :style="{ height: `${h?.boy ?? 600}px` }">
+  <div ref="kok" class="harita" role="group" :aria-label="t('{0} haritası', ad)" :style="{ height: `${h?.boy ?? 600}px` }">
     <template v-if="h">
       <svg class="h-zemin" :viewBox="`0 0 ${h.en} ${h.boy}`" :width="h.en" :height="h.boy" aria-hidden="true">
         <path v-for="(t, i) in tepeler" :key="`t${i}`" class="kn h-tepe" :style="{ '--h': t.aci }" :d="t.d" />
@@ -69,7 +70,7 @@ const susler = computed(() => {
           <path class="cati" d="M3 20L24 4l21 16z" />
           <path class="duvari" d="M9 20h30v17H9z" />
           <path class="kapi" d="M20 37V26h8v11z" /></svg
-        >Başlangıç
+        >{{ t('Başlangıç') }}
       </span>
       <div
         v-for="(d, i) in duraklar"
@@ -78,7 +79,11 @@ const susler = computed(() => {
         :class="{ bitti: biten(d) === d.ids.length, simdi: i === sira && yuruyor }"
         :style="{ '--h': konuAcisi(d.konu), left: `${h.noktalar[i + 1]!.x}px`, top: `${h.noktalar[i + 1]!.y}px`, '--i': i }"
       >
-        <button type="button" :aria-label="`${i + 1}. durak, ${durakAdi(d)}, ${biten(d)} / ${d.ids.length}`" @click="$emit('ac', i)">
+        <button
+          type="button"
+          :aria-label="t('{0}. durak, {1}, {2} / {3}', i + 1, durakAdi(d), biten(d), d.ids.length)"
+          @click="$emit('ac', i)"
+        >
           <i
             v-for="(id, n) in d.ids"
             :key="id"
@@ -87,8 +92,8 @@ const susler = computed(() => {
           />
           <span class="tas"><Svg :kod="amblem(d.konu)" /></span>
           <Svg v-if="biten(d) === d.ids.length" class="d-muhur" :kod="muhurSvg(40, 12)" />
-          <em v-if="i === sira && yuruyor">Buradasın</em>
-          <b>{{ durakAdi(d) }}</b><small>{{ biten(d) ? `${biten(d)} / ${d.ids.length}` : `${d.ids.length} soru` }}</small>
+          <em v-if="i === sira && yuruyor">{{ t('Buradasın') }}</em>
+          <b>{{ durakAdi(d) }}</b><small>{{ biten(d) ? `${biten(d)} / ${d.ids.length}` : t('{0} soru', d.ids.length) }}</small>
         </button>
       </div>
       <span
@@ -98,7 +103,7 @@ const susler = computed(() => {
       >
         <svg viewBox="0 0 48 44" aria-hidden="true">
           <path d="M2 5c15 4.500 29 4.500 44 0l-1.500 7c-14 3-27 3-41 0zM8 18h32v4H8zM11 12h5v31h-5zM32 12h5v31h-5z" /></svg
-        >Mülakat
+        >{{ t('Mülakat') }}
       </span>
     </template>
   </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Yollar ekranında kendi listesi: Kitaplıktan eklenen sorular, zihin haritası olarak */
+import { t } from '@/alan/dil'
 import { computed } from 'vue'
 import { LISTE } from '@/alan/yollar'
 import { useKayit } from '@/durum/kayit'
@@ -16,27 +17,38 @@ const DAL_SINIRI = 14
 <template>
   <div class="ekran-basi">
     <div>
-      <h1>Kendi listem</h1>
-      <p>{{ s.liste.length ? `${s.liste.length} soru, eklediğin sırayla.` : 'Yol yok, sıra yok. Çalışacağın soruyu sen seçersin.' }}</p>
+      <h1>{{ t('Kendi listem') }}</h1>
+      <p>
+        {{ s.liste.length ? t('{0} soru, eklediğin sırayla.', s.liste.length) : t('Yol yok, sıra yok. Çalışacağın soruyu sen seçersin.') }}
+      </p>
     </div>
     <div class="dugmeler">
-      <Dugme simge="zar" @click="rastgele()">Rastgele soru</Dugme><Dugme simge="arti" @click="git('/kitaplik')">Soru ekle</Dugme>
-      <OynatDugmesi v-if="!s.k.tercih.serbest" kucuk :yuzde="s.listePlani ? s.yuzde(s.listePlani) : 0" @click="listeyleCalis"
-        >Böyle çalışayım</OynatDugmesi
-      >
+      <Dugme simge="zar" @click="rastgele()">{{ t('Rastgele soru') }}</Dugme><Dugme simge="arti" @click="git('/kitaplik')">{{
+        t('Soru ekle')
+      }}</Dugme>
+      <OynatDugmesi v-if="!s.k.tercih.serbest" kucuk :yuzde="s.listePlani ? s.yuzde(s.listePlani) : 0" @click="listeyleCalis">{{
+        t('Böyle çalışayım')
+      }}</OynatDugmesi>
       <OynatDugmesi v-else-if="s.aktifSirada" kucuk :yuzde="s.yuzde(s.aktif!)" @click="devamEt">{{
-        s.biten(s.aktif!) ? 'Devam et' : 'Başla'
+        s.biten(s.aktif!) ? t('Devam et') : t('Başla')
       }}</OynatDugmesi>
     </div>
   </div>
-  <ZihinDali v-if="s.liste.length && s.liste.length <= DAL_SINIRI" :konu="LISTE" ad="Kendi listem" :ids="s.liste" :bitti="bitti" konulu />
+  <ZihinDali
+    v-if="s.liste.length && s.liste.length <= DAL_SINIRI"
+    :konu="LISTE"
+    :ad="t('Kendi listem')"
+    :ids="s.liste"
+    :bitti="bitti"
+    konulu
+  />
   <ul v-else-if="s.liste.length" class="satirlar">
     <li v-for="id in s.liste" :key="id"><SoruSatiri :id="id" /></li>
   </ul>
   <div v-else class="bos">
     <i class="bos-halka" />
-    <h2>Listen boş</h2>
-    <p>Kitaplık’ta soruların yanındaki artıya basınca buraya gelir. Liste kurmadan da istediğin soruyu açabilirsin.</p>
-    <Dugme tur="ana" simge="kitap" @click="git('/kitaplik')">Kitaplığı aç</Dugme>
+    <h2>{{ t('Listen boş') }}</h2>
+    <p>{{ t('Kitaplık’ta soruların yanındaki artıya basınca buraya gelir. Liste kurmadan da istediğin soruyu açabilirsin.') }}</p>
+    <Dugme tur="ana" simge="kitap" @click="git('/kitaplik')">{{ t('Kitaplığı aç') }}</Dugme>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/alan/dil'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { alev, isaret } from '@/alan/simgeler'
@@ -25,34 +26,34 @@ const { koyu } = useGorunum()
 const kok = ref<HTMLElement>()
 const sol = ref(0)
 const id = computed(() => rota.meta.uygulama ?? 'masa')
-const t = computed(() => s.k.tercih)
+const ter = computed(() => s.k.tercih)
 const MENULER = computed((): Record<string, (Oge | null)[]> => ({
   temrin: [
-    { ad: 'Temrin hakkında', is: () => git('/ayarlar/hakkinda') },
+    { ad: t('Temrin hakkında'), is: () => git('/ayarlar/hakkinda') },
     null,
-    { ad: 'Ayarlar', is: () => git('/ayarlar') },
-    { ad: 'Eşitleme', is: () => git('/ayarlar/kimlik') },
-    { ad: 'Öğretici', is: rehberDegis, secili: os.rehber !== null },
-    { ad: 'Kurulumu yeniden aç', is: kurulumuAc },
+    { ad: t('Ayarlar'), is: () => git('/ayarlar') },
+    { ad: t('Eşitleme'), is: () => git('/ayarlar/kimlik') },
+    { ad: t('Öğretici'), is: rehberDegis, secili: os.rehber !== null },
+    { ad: t('Kurulumu yeniden aç'), is: kurulumuAc },
     null,
-    { ad: 'Temrin’i kapat', is: kapat },
+    { ad: t('Temrin’i kapat'), is: kapat },
   ],
   git: UYGULAMALAR.map((u) => ({ ad: u.ad, is: () => git(u.yol), secili: u.id === id.value })),
   yol: [
-    { ad: t.value.durdu ? 'Yola dön' : 'Devam et', is: devamEt },
-    { ad: 'Duraklat', is: duraklat, kapali: t.value.durdu || t.value.serbest || !t.value.aktif },
+    { ad: ter.value.durdu ? t('Yola dön') : t('Devam et'), is: devamEt },
+    { ad: t('Duraklat'), is: duraklat, kapali: ter.value.durdu || ter.value.serbest || !ter.value.aktif },
     null,
-    { ad: 'Kendim seçeyim', is: listeyleCalis, secili: t.value.serbest },
-    { ad: 'Yolları aç', is: () => git('/yollar') },
+    { ad: t('Kendim seçeyim'), is: listeyleCalis, secili: ter.value.serbest },
+    { ad: t('Yolları aç'), is: () => git('/yollar') },
   ],
   gorunum: [
-    { ad: 'Açık', is: () => s.tercih({ gorunum: 'acik' }), secili: !koyu.value },
-    { ad: 'Koyu', is: () => s.tercih({ gorunum: 'koyu' }), secili: koyu.value },
+    { ad: t('Açık'), is: () => s.tercih({ gorunum: 'acik' }), secili: !koyu.value },
+    { ad: t('Koyu'), is: () => s.tercih({ gorunum: 'koyu' }), secili: koyu.value },
     null,
-    { ad: 'Tam ekran pencere', is: () => (os.tamEkran = !os.tamEkran), secili: os.tamEkran, kapali: id.value === 'masa' },
-    { ad: 'Nasıl çalışıyor?', is: () => (t.value.teknik ? teknikKapat() : s.tercih({ teknik: true })), secili: t.value.teknik },
+    { ad: t('Tam ekran pencere'), is: () => (os.tamEkran = !os.tamEkran), secili: os.tamEkran, kapali: id.value === 'masa' },
+    { ad: t('Nasıl çalışıyor?'), is: () => (ter.value.teknik ? teknikKapat() : s.tercih({ teknik: true })), secili: ter.value.teknik },
     null,
-    { ad: 'Renk ve yüzey', is: () => git('/ayarlar/gorunum') },
+    { ad: t('Renk ve yüzey'), is: () => git('/ayarlar/gorunum') },
   ],
 }))
 async function ac(e: Event, m: string, dokun = true) {
@@ -90,20 +91,21 @@ onBeforeUnmount(() => {
     <button
       type="button"
       class="c-logo"
+      :title="t('Temrin menüsü')"
       aria-haspopup="menu"
       :aria-expanded="os.menu === 'temrin'"
-      aria-label="Temrin menüsü"
+      :aria-label="t('Temrin menüsü')"
       @click="ac($event, 'temrin')"
       @mouseenter="uzerinden($event, 'temrin')"
     >
       <Svg :kod="isaret(20)" />
     </button>
-    <b>{{ id === 'masa' ? 'Temrin' : uygulama(id).ad }}</b>
+    <b>{{ id === 'masa' ? t('Temrin') : uygulama(id).ad }}</b>
     <button
       v-for="[m, a] in [
-        ['git', 'Git'],
-        ['yol', 'Yol'],
-        ['gorunum', 'Görünüm'],
+        ['git', t('Git')],
+        ['yol', t('Yol')],
+        ['gorunum', t('Görünüm')],
       ] as const"
       :key="m"
       type="button"
@@ -120,15 +122,16 @@ onBeforeUnmount(() => {
       :key="os.parla"
       type="button"
       class="c-seri"
+      :title="t('Serin, her gün bir mühür')"
       :class="{ parla: os.parla }"
-      :aria-label="`Seri, ${s.seri} gün`"
+      :aria-label="t('Seri, {0} gün', s.seri)"
       :aria-expanded="os.menu === 'seri'"
       @click="ac($event, 'seri')"
     >
       <Svg :kod="alev(17)" :class="{ sonuk: !s.seri }" />{{ s.seri }}
     </button>
-    <button type="button" aria-label="Ara" title="Ara (⌘K)" @click="os.arama = true"><Simge ad="ara" /></button>
-    <button type="button" class="c-saat" @click="git('/gecmis')">
+    <button type="button" :aria-label="t('Ara')" :title="t('Ara (⌘K)')" @click="os.arama = true"><Simge ad="ara" /></button>
+    <button type="button" class="c-saat" :title="t('Geçmişi aç')" @click="git('/gecmis')">
       <span>{{ simdi.getDate() }} {{ AY_KISA[simdi.getMonth()] }} {{ GUN_KISA[(simdi.getDay() + 6) % 7] }}</span
       ><time>{{ saat(simdi) }}</time>
     </button>
