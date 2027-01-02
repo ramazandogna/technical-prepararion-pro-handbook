@@ -637,6 +637,8 @@ test('künye, öbür uygulamalar ve sürüm notları', async ({ page }) => {
   const dugme = page.getByRole('button', { name: 'Boncuk’u tanı' })
   const boncuk = page.getByRole('link', { name: 'Ürünü incele' })
   await expect(boncuk).toHaveCount(0)
+  // Boncuk asılırken boyu sıfırdan büyür, sallandığı için de hiç durmaz. Asılması bitince zorla basılır.
+  await expect(page.locator('.boncuk:not(.boncuk-enter-active)')).toBeVisible()
   await expect(dugme).toBeInViewport({ ratio: 0.9 })
   await dugme.click({ force: true })
   await expect(boncuk).toHaveAttribute('href', 'https://boncuk.ramazandogna.com')

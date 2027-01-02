@@ -149,6 +149,7 @@
   top: calc(var(--ce-boy) - 1px);
   left: 44px;
   width: 15px;
+  transform-origin: 50% 0;
   translate: 0 var(--asili, 0);
   transition: translate 0.52s cubic-bezier(0.22, 1.24, 0.36, 1);
 }
