@@ -1068,3 +1068,10 @@ button.de {
     min-height: 40px;
   }
 }
+
+.haber-suz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}

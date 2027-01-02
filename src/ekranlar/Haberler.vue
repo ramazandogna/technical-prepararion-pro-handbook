@@ -32,7 +32,10 @@ onMounted(() => void haberleriAl())
         <h1>{{ t('Haberler') }}</h1>
         <p>{{ t('Yapay zekâ, framework’ler, diller ve araçlar. Mülakatta sohbeti açacak son gelişmeler.') }}</p>
       </div>
-      <Secenekler :ad="t('Konu')" :secenekler="SUZGEC" :secili="konu" @sec="konu = $event" />
+      <div class="haber-suz">
+        <Secenekler :ad="t('Konu')" :secenekler="SUZGEC" :secili="konu" @sec="konu = $event" />
+        <small v-if="haber.liste.some((h) => h.asil)">{{ t('Türkçe başlıklar makine çevirisidir.') }}</small>
+      </div>
     </header>
     <p v-if="haber.durum === 'hata' && haber.liste.length" class="soluk" role="status">
       {{ t('Bağlantı yok, son okuduğun liste duruyor.') }}
@@ -40,7 +43,7 @@ onMounted(() => void haberleriAl())
     <div v-if="haber.liste.length" ref="alan" class="haber-alan">
       <ol :style="{ '--n': boy }">
         <li v-for="h in gorunen" :key="h.adres">
-          <a :href="h.adres" target="_blank" rel="noopener noreferrer" :title="h.ozet ? `${h.baslik}\n${h.ozet}` : t('Haberi aç')">
+          <a :href="h.adres" target="_blank" rel="noopener noreferrer" :title="`${h.asil || h.baslik}\n${h.ozet || t('Haberi aç')}`">
             <b>{{ h.baslik }}</b>
             <small><HaberKonulari :konu="h.konu" />{{ h.kaynak }}, {{ neZaman(h.tarih) }}</small>
             <Simge ad="disari" />

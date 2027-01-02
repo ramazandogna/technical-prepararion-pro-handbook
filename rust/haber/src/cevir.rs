@@ -95,10 +95,29 @@ fn ters_mi(asil: &str, ceviri: &str) -> bool {
         .split(|c: char| !c.is_alphabetic())
         .any(|s| SON.iter().any(|x| s.ends_with(x)))
 }
-/// Modelin yazdığı denetlenmeden yayına çıkmaz: tek satır, makul uzunlukta ve sayıları aynı olmalı
+/// Bütün cümleyi saran tırnak ve başlıkta olmayan son nokta atılır
+fn sadelestir<'a>(asil: &str, ceviri: &'a str) -> &'a str {
+    let c = ceviri.trim();
+    let c = c
+        .strip_prefix('"')
+        .and_then(|x| x.strip_suffix('"'))
+        .filter(|x| !x.contains('"'))
+        .unwrap_or(c)
+        .trim();
+    if asil.ends_with('.') || c.ends_with("..") {
+        c
+    } else {
+        c.strip_suffix('.').unwrap_or(c)
+    }
+}
+/// Modelin yazdığı denetlenmeden yayına çıkmaz: tek satır, makul uzunlukta ve sayıları aynı olmalı.
+/// Karşılaştırmalarda ("more than") kimin önde olduğu karışabiliyor, onlar özgün dilinde kalır.
 pub fn kabul(asil: &str, ceviri: &str) -> Option<String> {
-    let c = ceviri.trim().trim_matches('"').trim();
+    let c = sadelestir(asil, ceviri);
     let (a, b) = (asil.chars().count(), c.chars().count());
+    if c.matches('"').count() % 2 == 1 || asil.to_lowercase().contains(" than ") {
+        return None;
+    }
     let bicim = b > 2 && !c.contains(['\n', '<', '>']) && b <= a * 2 + 20 && b * 3 >= a;
     (bicim && sayilar(asil) == sayilar(c) && !ters_mi(asil, c)).then(|| c.to_owned())
 }
@@ -175,5 +194,16 @@ mod testler {
         tasi(&mut ayni, std::slice::from_ref(&eski));
         tasi(&mut degisen, &[eski]);
         assert_eq!((ayni[0].tr.as_deref(), degisen[0].tr.as_deref()), (Some("Rust çıktı"), None));
+    }
+    #[test]
+    fn tirnak_nokta_ve_karsilastirma() {
+        let k = |a, c| kabul(a, c);
+        assert_eq!(
+            k("Show HN in the AI age", "\"Show HN\" yapay zeka çağında.").as_deref(),
+            Some("\"Show HN\" yapay zeka çağında")
+        );
+        assert_eq!(k("Agents lie", "\"Ajanlar yalan söyler\"").as_deref(), Some("Ajanlar yalan söyler"));
+        assert_eq!(k("Good enough inference", "Yeterince iyi\" çıkarım"), None);
+        assert_eq!(k("A lost more money than B", "B, A'dan çok para kaybetti"), None);
     }
 }

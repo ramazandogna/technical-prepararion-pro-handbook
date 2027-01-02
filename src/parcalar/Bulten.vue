@@ -43,6 +43,7 @@ onBeforeUnmount(() => {
           <div v-if="acik === h.adres" class="bulten-balon" role="status">
             <b>{{ h.baslik }}</b>
             <p v-if="h.ozet">{{ h.ozet }}</p>
+            <p v-if="h.asil" class="soluk">{{ t('Özgün başlık: {0}', h.asil) }}</p>
             <small><HaberKonulari :konu="h.konu" />{{ h.kaynak }}, {{ neZaman(h.tarih) }}</small>
             <button type="button" class="bag" :title="t('Haberler penceresini aç')" @click="git('/haberler')">
               {{ t('Haberlerde oku') }}

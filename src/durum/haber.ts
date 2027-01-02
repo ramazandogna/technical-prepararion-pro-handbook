@@ -19,6 +19,8 @@ export interface Haber {
   tarih: number
   /** balonda görünen kısa açıklama */
   ozet: string
+  /** başlık çevrildiyse özgün hali */
+  asil: string
 }
 const ADRES = 'https://raw.githubusercontent.com/ramazandogna/technical-prepararion-pro-handbook/haber/haberler.json'
 const ANAHTAR = 'temrin-haber'
@@ -38,9 +40,11 @@ export function haberOku(x: unknown): { liste: Haber[]; guncel: number } | null 
     if (typeof h?.baslik !== 'string' || typeof h.kaynak !== 'string' || !/^https:\/\//.test(String(h.adres)) || !tarih || !konu.length)
       return []
     const metin = (k: string) => (typeof h[k] === 'string' ? h[k].trim() : '')
+    const tr = DIL === 'tr' ? metin('tr') : ''
     return [
       {
-        baslik: (DIL === 'tr' && metin('tr')) || h.baslik,
+        baslik: tr || h.baslik,
+        asil: tr ? h.baslik : '',
         adres: String(h.adres),
         kaynak: h.kaynak,
         konu,

@@ -1031,4 +1031,6 @@ export const EN: Record<string, string> = {
   Kaldırıldı: 'Removed',
   'Not türü': 'Note type',
   'Notları aç ya da kapat': 'Show or hide the notes',
+  'Özgün başlık: {0}': 'Original title: {0}',
+  'Türkçe başlıklar makine çevirisidir.': 'Turkish headlines are machine translated.',
 }
