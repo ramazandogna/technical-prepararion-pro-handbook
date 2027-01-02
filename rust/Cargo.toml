@@ -1,5 +1,5 @@
 [workspace]
-members = ["haber", "sohbet"]
+members = ["haber"]
 resolver = "3"
 
 [workspace.package]

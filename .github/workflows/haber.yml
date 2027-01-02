@@ -1,10 +1,11 @@
-# Haberler: Rust toplayıcısı üç saatte bir kaynakları okur, son 100 haberi "haber" dalına yazar.
+# Haberler: Rust toplayıcısı altı saatte bir kaynakları okur, başlıkları bu makinede çalışan açık kaynak bir modelle
+# Türkçeye çevirir ve son 100 haberi "haber" dalına yazar. Anahtar, ücret ve dış servis yoktur.
 # Uygulama dosyayı oradan alır, yani yeni haber için site yeniden yayınlanmaz.
 name: Haberler
 
 on:
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
   push:
     paths: ['rust/**', '.github/workflows/haber.yml']
@@ -31,10 +32,16 @@ jobs:
   topla:
     name: Haberleri topla
     needs: rust
-    # Elle ve zamanla çalışınca test adımı atlanır, toplama yine yapılır
-    if: github.ref == 'refs/heads/main' && !cancelled() && needs.rust.result != 'failure'
+    # Elle ve zamanla çalışınca test adımı atlanır, toplama yine yapılır.
+    # Başka daldan elle çalıştırmak denemedir: liste yayınlanmaz, çıktı olarak indirilir.
+    if: (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch') && !cancelled() && needs.rust.result != 'failure'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50
+    env:
+      LLAMA: b13895
+      LLAMA_OZET: 81ceae9d635a396eb11a4e4d57249a70f5a59861aa32b8f43ff191abae753ae3
+      MODEL: https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.Q4_K_M.gguf
+      MODEL_OZET: b7aac4b4be7ab0c49b6556c29c4467e74313df7f1e95d9f9676bb2adf0afa528
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v7
@@ -45,9 +52,23 @@ jobs:
           key: haber-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust/haber/**') }}
       - if: steps.onbellek.outputs.cache-hit != 'true'
         run: cargo build --release --locked -p haber --manifest-path rust/Cargo.toml
-      - name: Topla ve dala yaz
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - id: model
+        uses: actions/cache@v5
+        with:
+          path: ceviri
+          key: ceviri-${{ env.LLAMA }}-${{ env.MODEL_OZET }}
+      - name: Çeviri modelini indir
+        id: indir
+        if: steps.model.outputs.cache-hit != 'true'
+        # Çeviri bir iyileştirmedir, inmezse haberler özgün diliyle çıkar
+        continue-on-error: true
+        run: |
+          mkdir -p ceviri && cd ceviri
+          curl -sfL --retry 3 -o llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA/llama-$LLAMA-bin-ubuntu-x64.tar.gz"
+          curl -sfL --retry 3 -o model.gguf "$MODEL"
+          printf '%s  llama.tar.gz\n%s  model.gguf\n' "$LLAMA_OZET" "$MODEL_OZET" | sha256sum -c
+          mkdir llama && tar xzf llama.tar.gz -C llama --strip-components=1 && rm llama.tar.gz
+      - name: Topla
         run: |
           mkdir veri
           # Dal henüz yoksa ilk listeyle kurulur. Başka bir hata eski haberleri silmesin diye adımı durdurur.
@@ -57,7 +78,19 @@ jobs:
           elif [ $? -ne 2 ]; then
             exit 1
           fi
-          rust/target/release/haber veri/haberler.json
+          if [ "${{ steps.indir.outcome }}" != failure ]; then
+            LD_LIBRARY_PATH=ceviri/llama ceviri/llama/llama-server -m ceviri/model.gguf --port 8090 -c 2048 -t 4 > sunucu.log 2>&1 &
+            timeout 180 sh -c 'until curl -sf localhost:8090/health > /dev/null; do sleep 2; done' || tail -20 sunucu.log
+          fi
+          rust/target/release/haber veri/haberler.json http://localhost:8090
+      - if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with: { name: haberler, path: veri/haberler.json }
+      - name: Dala yaz
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           cd veri
           git init -q -b haber
           git add haberler.json

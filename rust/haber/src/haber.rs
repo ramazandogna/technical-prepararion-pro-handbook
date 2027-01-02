@@ -10,6 +10,8 @@ pub const EN_COK: usize = 100;
 const KAYNAK_BASINA: usize = 14;
 /// Yalnızca yapay zekâyı anlatan haberlerin payı. Gündem ondan ibaretken bile öbür konulara yer kalır.
 const AI_PAYI: usize = 40;
+/// Özetin en uzun hali, balonda üç dört satır
+const OZET: usize = 220;
 /// Az yazan resmî kaynakların haberi uzun kalır, bundan eskisi hiç alınmaz
 const EN_ESKI_GUN: i64 = 90;
 
@@ -23,6 +25,14 @@ pub struct Haber {
     /// Hacker News puanı
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub puan: Option<u32>,
+    /// Akıştaki açıklamanın ilk cümleleri
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ozet: Option<String>,
+    /// Başlığın ve özetin Türkçesi
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tr: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ozet_tr: Option<String>,
 }
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct Dosya {
@@ -79,7 +89,51 @@ pub fn temizle(baslik: &str, adres: &str, kaynak: &str, varsayilan: Option<Konu>
         konu,
         tarih,
         puan,
+        ozet: None,
+        tr: None,
+        ozet_tr: None,
     })
+}
+
+/// Akıştaki HTML açıklamadan düz ve kısa özet. Cümle ortasında kesilirse üç nokta alır.
+pub fn ozetle(ham: &str) -> Option<String> {
+    let (mut duz, mut etiket) = (String::new(), false);
+    for c in ham.chars() {
+        match c {
+            '<' => etiket = true,
+            '>' if etiket => {
+                etiket = false;
+                duz.push(' ');
+            }
+            c if !etiket => duz.push(c),
+            _ => {}
+        }
+    }
+    for (a, b) in [
+        ("&nbsp;", " "),
+        ("&lt;", "<"),
+        ("&gt;", ">"),
+        ("&quot;", "\""),
+        ("&#39;", "'"),
+        ("&#8217;", "’"),
+        ("&#8230;", "…"),
+        ("&amp;", "&"),
+    ] {
+        duz = duz.replace(a, b);
+    }
+    let duz = duz.split_whitespace().collect::<Vec<_>>().join(" ").replace(" .", ".").replace(" ,", ",");
+    // Çözülememiş kod, bağlantı ya da tek sözcük özet sayılmaz
+    if duz.chars().count() < 40 || duz.contains("&#") || duz.contains(['<', '>']) || duz.starts_with("http") {
+        return None;
+    }
+    if duz.chars().count() <= OZET {
+        return Some(duz);
+    }
+    let bas: String = duz.chars().take(OZET).collect();
+    if let Some(i) = bas.rfind(". ").filter(|i| *i > 60) {
+        return Some(bas[..=i].to_owned());
+    }
+    Some(format!("{}…", bas[..bas.rfind(' ')?].trim_end_matches([',', '.', ':', ';'])))
 }
 
 fn anahtar(h: &Haber) -> String {
@@ -150,6 +204,24 @@ mod testler {
             assert!(temizle(kotu, "https://a.dev", "A", None, an(0), None).is_none(), "{kotu}");
         }
         assert!(temizle("Bahçe işleri", "https://a.dev", "A", None, an(0), None).is_none());
+    }
+    #[test]
+    fn ozet_duz_ve_kisadir() {
+        assert_eq!(
+            ozetle("<p>Rust 2.0 is <b>here</b>.</p>\n<p>It brings &amp; fixes many things</p>").as_deref(),
+            Some("Rust 2.0 is here. It brings & fixes many things")
+        );
+        for kotu in [
+            "",
+            "Comments",
+            "https://a.dev/uzun-bir-adres-ve-devami-burada-duruyor",
+            "&#1234; cozulmeyen kod iceren oldukca uzun bir aciklama",
+        ] {
+            assert_eq!(ozetle(kotu), None, "{kotu}");
+        }
+        let uzun = ozetle(&"kelime, ".repeat(60)).unwrap();
+        assert!(uzun.ends_with("kelime…") && uzun.chars().count() <= OZET);
+        assert!(ozetle(&format!("{}. {}", "a".repeat(80), "b ".repeat(100))).unwrap().ends_with("a."));
     }
     #[test]
     fn eskiler_duser_yuz_haber_kalir() {

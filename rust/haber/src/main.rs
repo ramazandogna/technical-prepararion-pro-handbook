@@ -1,9 +1,11 @@
-//! haber <dosya.json>: kaynakları yan yana okur, dosyadaki eskilerle birleştirip geri yazar.
+//! haber <dosya.json> [llama-server adresi]: kaynakları yan yana okur, eskilerle birleştirir,
+//! adres verildiyse eksik çevirileri tamamlar ve dosyayı geri yazar.
+mod cevir;
 mod haber;
 mod kaynak;
 
 use chrono::{DateTime, Duration, Utc};
-use haber::{Dosya, Haber, birlestir, temizle};
+use haber::{Dosya, Haber, birlestir, ozetle, temizle};
 use kaynak::{KAYNAKLAR, Kaynak};
 use serde::Deserialize;
 use std::{error::Error, fs, process::ExitCode, thread};
@@ -24,7 +26,13 @@ fn akis(ag: &ureq::Agent, k: &Kaynak) -> Sonuc<Vec<Haber>> {
                 .or(e.links.first())?
                 .href
                 .clone();
-            temizle(&e.title?.content, &adres, k.ad, k.konu, e.published.or(e.updated)?, None)
+            let ozet = e.summary.as_ref().and_then(|o| ozetle(&o.content));
+            let h = temizle(&e.title?.content, &adres, k.ad, k.konu, e.published.or(e.updated)?, None)?;
+            // Başlığı yineleyen özet bir şey katmaz
+            Some(Haber {
+                ozet: ozet.filter(|o| !o.starts_with(&h.baslik)),
+                ..h
+            })
         })
         .collect())
 }
@@ -59,7 +67,10 @@ fn hacker_news(ag: &ureq::Agent) -> Sonuc<Vec<Haber>> {
         .collect())
 }
 
-fn calis(yol: &str) -> Sonuc<()> {
+/// Bir çalışmada çeviriye ayrılan süre
+const CEVIRI: std::time::Duration = std::time::Duration::from_secs(25 * 60);
+
+fn calis(yol: &str, sunucu: Option<&str>) -> Sonuc<()> {
     let eski: Dosya = match fs::read_to_string(yol) {
         Ok(m) => serde_json::from_str(&m)?,
         Err(_) => Dosya::default(),
@@ -93,10 +104,14 @@ fn calis(yol: &str) -> Sonuc<()> {
         return Err(format!("yalnızca {calisan} kaynak okundu, dosya değişmedi").into());
     }
     let simdi = Utc::now();
-    let d = Dosya {
-        guncel: simdi,
-        haberler: birlestir(yeni, eski.haberler, simdi),
-    };
+    let mut haberler = birlestir(yeni, eski.haberler.clone(), simdi);
+    cevir::tasi(&mut haberler, &eski.haberler);
+    if let Some(s) = sunucu {
+        let n = cevir::cevir(&mut haberler, s, CEVIRI);
+        let kalan = haberler.iter().filter(|h| h.tr.is_none()).count();
+        eprintln!("{n} metin çevrildi, {kalan} başlık özgün kaldı");
+    }
+    let d = Dosya { guncel: simdi, haberler };
     fs::write(yol, serde_json::to_string(&d)?)?;
     eprintln!("{} haber yazıldı, {calisan} kaynak", d.haberler.len());
     Ok(())
@@ -104,10 +119,10 @@ fn calis(yol: &str) -> Sonuc<()> {
 
 fn main() -> ExitCode {
     let Some(yol) = std::env::args().nth(1) else {
-        eprintln!("kullanım: haber <dosya.json>");
+        eprintln!("kullanım: haber <dosya.json> [çeviri sunucusu]");
         return ExitCode::from(2);
     };
-    match calis(&yol) {
+    match calis(&yol, std::env::args().nth(2).as_deref()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{e}");
