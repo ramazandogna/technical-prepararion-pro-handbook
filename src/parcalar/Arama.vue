@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { SIMGE } from '@/alan/simgeler'
-import { KONU, SORULAR } from '@/alan/sorular'
+import { KONU, KONULAR, SORULAR } from '@/alan/sorular'
 import { UYGULAMALAR } from '@/alan/uygulamalar'
 import { useKayit } from '@/durum/kayit'
 import { git, kapat } from '@/durum/komutlar'
@@ -36,6 +36,11 @@ const sonuclar = computed((): Sonuc[] => {
   if (!a) return SABIT.slice(0, 7)
   return [
     ...SABIT.filter((x) => kucuk(x.ad).includes(a)).slice(0, 4),
+    ...KONULAR.filter((k) => kucuk(KONU[k]!).includes(a)).map((k) => ({
+      ad: `${KONU[k]} kitabı`,
+      simge: SIMGE.kitap(),
+      is: () => git(`/kitaplik/${k}`),
+    })),
     ...SORULAR.filter((q) => kucuk(`${q.baslik} ${q.etiket}`).includes(a))
       .slice(0, 8)
       .map((q) => ({ ad: q.baslik, yan: KONU[q.konu], simge: SIMGE.calis(), is: () => git(`/soru/${q.id}`) })),

@@ -31,6 +31,8 @@ export interface Tercih {
   gorunum: keyof typeof GORUNUM
   vakit: keyof typeof VAKIT
   duvar: keyof typeof DUVAR
+  /** arka plandaki küçük hareketler */
+  canli: boolean
   dock: keyof typeof DOCK
   yazi: keyof typeof YAZI
   boy: keyof typeof BOY
@@ -66,6 +68,7 @@ export const bosKayit = (): Kayit => ({
     gorunum: 'sistem',
     vakit: 'oto',
     duvar: 'dag',
+    canli: true,
     dock: 'buyutec',
     yazi: 'sistem',
     boy: 'normal',
@@ -158,6 +161,7 @@ export function kayitOku(x: unknown): Kayit | null {
       gorunum: secenek(t.gorunum, GORUNUM, e.gorunum),
       vakit: secenek(t.vakit, VAKIT, e.vakit),
       duvar: secenek(t.duvar, DUVAR, e.duvar),
+      canli: t.canli !== false,
       dock: secenek(t.dock, DOCK, e.dock),
       yazi: secenek(t.yazi, YAZI, e.yazi),
       boy: secenek(t.boy, BOY, e.boy),

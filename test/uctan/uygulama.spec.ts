@@ -34,7 +34,7 @@ async function adGir(page: Page) {
   await page.getByRole('button', { name: 'Başlayalım' }).click()
   await page.getByLabel('Adın').fill('Ada')
 }
-async function kur(page: Page, bicim = /^Full stack \d/) {
+async function kur(page: Page, bicim = /^Full stack \d/, ogretici = false) {
   await adGir(page)
   await devam(page, 'Merhaba, Ada')
   await page.getByRole('button', { name: 'Hazırlayalım' }).click()
@@ -46,6 +46,8 @@ async function kur(page: Page, bicim = /^Full stack \d/) {
   await page.getByRole('button', { name: bicim }).click()
   await page.getByRole('button', { name: 'Masamı aç' }).click()
   await expect(page.locator('.kurulum')).toHaveCount(0)
+  // İlk kurulumdan sonra öğretici kendiliğinden gelir
+  if (!ogretici) await page.getByRole('button', { name: 'Gerek yok' }).click()
 }
 
 test('kurulumdan mühre kadar bütün akış çalışır ve kayıt kalıcıdır', async ({ page }) => {
@@ -88,7 +90,8 @@ test('kurulumdan mühre kadar bütün akış çalışır ve kayıt kalıcıdır'
   await page.locator('.dock [data-id=gecmis]').click()
   await expect(page.locator('.akis li')).toHaveCount(1)
   await page.locator('.dock [data-id=not]').click()
-  await expect(page.locator('.not-listesi button')).toHaveCount(1)
+  // Yazılan not ile örnek not
+  await expect(page.locator('.not-listesi button')).toHaveCount(2)
 })
 
 test('masaüstü pencerenin arkasında kalır, pencere kapanınca öne gelir', async ({ page }, bilgi) => {
@@ -117,6 +120,7 @@ test('künye ayarların her bölümünde ekranda kalır', async ({ page }) => {
 test('yol düzenlenir, kaydedilmeden değişmez, başka yola geçilir', async ({ page }) => {
   await kur(page)
   await page.locator('.dock [data-id=yol]').click()
+  await page.locator('.atlas .yurunen').click()
   const ozet = page.locator('.ekran-basi p')
   const once = await ozet.innerText()
   await page.getByRole('button', { name: 'Düzenle' }).click()
@@ -127,9 +131,11 @@ test('yol düzenlenir, kaydedilmeden değişmez, başka yola geçilir', async ({
   await page.locator('.seviyeler > div').filter({ hasText: 'React' }).first().getByRole('button').first().click()
   await page.getByRole('button', { name: 'Kaydet' }).click()
   await expect(ozet).not.toHaveText(once)
-  await page.locator('.yollar button').nth(3).click()
+  await page.getByRole('button', { name: 'Geri dön: Yollar' }).click()
+  await page.locator('.atlas button').nth(3).click()
   await page.getByRole('button', { name: 'Bu yolla devam et' }).first().click()
-  await expect(page.locator('.yollar button').nth(3)).toContainText('Bu yoldasın')
+  await page.getByRole('button', { name: 'Geri dön: Yollar' }).click()
+  await expect(page.locator('.atlas button').nth(3)).toContainText('Bu yoldasın')
 })
 
 test('çizim kalemle çizilir ve sayfa yenilenince durur', async ({ page }) => {
@@ -190,7 +196,8 @@ test('ad ve şifre iki cihazı birleştirir, sunucuya yalnızca şifreli metin g
 test('soru bağlantısı kurulumsuz açılır, arama ve koyu görünüm çalışır', async ({ page }) => {
   await page.goto('./kitaplik')
   await hazir(page)
-  await page.locator('.satirlar button').first().click()
+  await page.getByRole('button', { name: /^React, \d+ soru/ }).click()
+  await page.locator('.satirlar .satir').first().click()
   await expect(page.locator('.metin').first()).toBeVisible()
   await page.getByRole('button', { name: 'Ara', exact: true }).click()
   await page.getByRole('combobox').fill('koyu')
@@ -212,6 +219,7 @@ test('hazır sayfa JavaScript olmadan da okunur', async ({ browser, baseURL }, b
 test('yol seçmeden, Kitaplık’tan kurulan listeyle çalışılır', async ({ page }) => {
   await kur(page, /^Kendim seçerim/)
   await expect(page).toHaveURL(/\/kitaplik/)
+  await page.getByRole('button', { name: /^React, \d+ soru/ }).click()
   await page
     .getByRole('button', { name: /^Listeye ekle/ })
     .nth(2)
@@ -225,16 +233,19 @@ test('yol seçmeden, Kitaplık’tan kurulan listeyle çalışılır', async ({ 
   await page.getByRole('button', { name: 'Başla', exact: true }).click()
   await expect(page.locator('.iz')).toContainText('Listem')
   await page.locator('.dock [data-id=yol]').click()
-  await expect(page.locator('.satirlar li')).toHaveCount(2)
+  await page.locator('.atlas button').first().click()
+  await expect(page.locator('.z-yaprak')).toHaveCount(2)
   await page
     .getByRole('button', { name: /^Listeden çıkar/ })
     .first()
     .click()
-  await expect(page.locator('.satirlar li')).toHaveCount(1)
+  await expect(page.locator('.z-yaprak')).toHaveCount(1)
   // Hazır yola geçmek listeyi silmez
-  const kartlar = page.locator('.yollar button')
+  const kartlar = page.locator('.atlas button')
+  await page.getByRole('button', { name: 'Geri dön: Yollar' }).click()
   await kartlar.nth(3).click()
   await page.getByRole('button', { name: 'Bu yolla devam et' }).first().click()
+  await page.getByRole('button', { name: 'Geri dön: Yollar' }).click()
   await expect(kartlar.nth(3)).toContainText('Bu yoldasın')
   await expect(kartlar.first()).toContainText('1 soru')
 })
@@ -255,7 +266,7 @@ test('kurulumda seçilen görünüm anında uygulanır ve kalır', async ({ page
   await expect(kok).toHaveAttribute('data-palette', 'sakura')
   await devam(page, 'Arka planını seç')
   await page.getByRole('button', { name: 'Deniz' }).click()
-  await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
+  await expect(page.locator('.os > .canli .yelken')).toBeAttached()
   await devam(page, 'Dock nasıl tepki versin?')
   await page.getByRole('button', { name: /^Eğilme/ }).click()
   await devam(page, 'Nasıl okumak istersin?')
@@ -269,7 +280,7 @@ test('kurulumda seçilen görünüm anında uygulanır ve kalır', async ({ page
   await expect(page.locator('.os > .dock')).toHaveAttribute('data-efekt', 'egil')
   await expect(kok).toHaveAttribute('data-yazi', 'kitap')
   await expect(kok).toHaveAttribute('data-boy', 'cokbuyuk')
-  await expect(page.locator('.os > .duvar .yelken')).toBeAttached()
+  await expect(page.locator('.os > .canli .yelken')).toBeAttached()
 })
 
 test('dock: her efekt tepki verir, titremez ve imleç gidince eski haline döner', async ({ page }, bilgi) => {
@@ -340,4 +351,107 @@ test('dock: parmak kaydırılıp bırakılınca altındaki uygulama açılır', 
   // Düz dokunuş çalışmayı sürdürür
   await page.locator('.os > .dock [data-id=gecmis]').tap()
   await expect(page).toHaveURL(/\/gecmis/)
+})
+
+test('yer çubuğu: sorudan kitaba, aynı sayfaya ve aynı yere dönülür', async ({ page }) => {
+  await kur(page)
+  await page.goto('./kitaplik')
+  await hazir(page)
+  await page.getByRole('button', { name: /^JavaScript, \d+ soru/ }).click()
+  await page.getByRole('button', { name: /^Orta, \d+ soru/ }).click()
+  await expect(page.locator('.satirlar .dag-karo').first()).toHaveText('Orta')
+  await expect(page.locator('.satirlar li')).toHaveCount(10)
+  await page.getByRole('button', { name: '5', exact: true }).click()
+  await expect(page.locator('.satirlar li')).toHaveCount(5)
+  await page.getByRole('button', { name: '2. sayfa' }).click()
+  await expect(page).toHaveURL(/kitaplik\/javascript\?.*sayfa=2/)
+  const adres = page.url()
+  const satir = page.locator('.satirlar .satir').nth(4)
+  const baslik = await satir.locator('b').innerText()
+  await satir.click()
+  await expect(page.locator('.soru h1')).toHaveText(baslik)
+  const yer = page.getByRole('navigation', { name: 'Bulunduğun yer' })
+  await expect(yer.locator('li')).toHaveText(['Ada', 'Kitaplık', 'JavaScript', baslik])
+  await expect(pencere(page)).toHaveClass(/z-orta/)
+  await page.getByRole('button', { name: 'Geri dön: JavaScript' }).click()
+  await expect(page).toHaveURL(adres)
+  await expect(satir.locator('b')).toHaveText(baslik)
+  await expect(satir).toBeInViewport()
+  // Basamakların her biri tıklanır
+  await yer.getByRole('button', { name: 'Kitaplık', exact: true }).click()
+  await expect(page.locator('.raf')).toHaveCount(5)
+  await yer.getByRole('button', { name: 'Ada', exact: true }).click()
+  await expect(page.locator('.pencere')).toHaveCount(0)
+})
+
+test('harita: duraktan soruya gidilir, aynı durağa dönülür', async ({ page }) => {
+  await kur(page)
+  await page.goto('./yollar/fs')
+  await hazir(page)
+  await expect(page.locator('.durak.simdi')).toHaveCount(1)
+  await page.locator('.durak button').nth(2).click()
+  await expect(page).toHaveURL(/yollar\/fs\/3/)
+  const yaprak = page.locator('.z-yaprak')
+  expect(await page.locator('.zihin > svg path').count()).toBe(await yaprak.count())
+  await yaprak.nth(1).locator('.satir').click()
+  await expect(page).toHaveURL(/\/soru\//)
+  await page.getByRole('button', { name: /^Geri dön/ }).click()
+  await expect(page).toHaveURL(/yollar\/fs\/3/)
+})
+
+test('öğretici örnek soruyla baştan sona yürür ve ilerlemeye karışmaz', async ({ page }) => {
+  test.slow()
+  await kur(page, undefined, true)
+  const kart = page.getByRole('dialog', { name: 'Öğretici' })
+  const bas = (ad: string) => kart.getByRole('button', { name: ad }).click()
+  await bas('Başlayalım')
+  await expect(page).toHaveURL(/\/yollar\/fs$/)
+  await expect(page.locator('.r-isik')).toBeVisible()
+  await bas('Devam')
+  await expect(page).toHaveURL(/\/kitaplik$/)
+  await bas('Örnek soruyu aç')
+  await expect(page.locator('.soru h1')).toHaveText('Hello world')
+  await bas('Devam')
+  await expect(kart).toContainText('Cevabını sen yaz')
+  await page.locator('.not').press('End')
+  await page.locator('.not').pressSequentially('denedim ')
+  await expect(kart).toContainText('Takılırsan ipucu al')
+  await page.getByRole('button', { name: /^İpucu al/ }).click()
+  await expect(kart).toContainText('Cevabın kilidini aç')
+  await page.getByRole('button', { name: 'Cevabın kilidini aç' }).click()
+  await page.getByRole('button', { name: 'Cevabı göster' }).click({ timeout: 9000 })
+  await page.getByRole('button', { name: 'Evet, göster' }).click()
+  await expect(kart).toContainText('mührü bas')
+  await page.getByRole('button', { name: /^Öğrendim/ }).click()
+  await expect(kart).toContainText('Nerede olduğun')
+  await bas('Devam')
+  await expect(page.locator('.akis li')).toHaveCount(1)
+  await bas('Devam')
+  await bas('Bitir')
+  await expect(kart).toHaveCount(0)
+  await expect(page.locator('.c-seri')).toHaveAttribute('aria-label', 'Seri, 0 gün')
+  // Menüden yeniden açılır, kapanır
+  await page.getByRole('button', { name: 'Temrin menüsü' }).click()
+  await page.getByRole('menuitem', { name: 'Öğretici' }).click()
+  await expect(kart).toContainText('1 / 11')
+  await bas('Gerek yok')
+  await expect(kart).toHaveCount(0)
+})
+
+test('canlı arka plan pencere açılınca durur, ayardan kapanır', async ({ page }) => {
+  await kur(page)
+  const oynayan = () =>
+    page.evaluate(
+      () =>
+        document
+          .querySelector('.canli')!
+          .getAnimations({ subtree: true })
+          .filter((a) => a.playState === 'running').length,
+    )
+  expect(await oynayan()).toBeGreaterThan(4)
+  await page.goto('./ayarlar/gorunum')
+  await hazir(page)
+  expect(await oynayan()).toBe(0)
+  await page.getByRole('switch', { name: /^Hafif hareket/ }).click()
+  await expect(page.locator('.canli')).toHaveCount(0)
 })

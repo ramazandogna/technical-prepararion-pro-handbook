@@ -3,6 +3,7 @@
 import { BOY, ciftler, DOCK, DOCK_NOT, DUVAR, GORUNUM, PALET, VAKIT, YAZI, YAZI_NOT, YUZEY } from '@/alan/secenekler'
 import { useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
+import Anahtar from './Anahtar.vue'
 import Dock from './Dock.vue'
 import Duvar from './Duvar.vue'
 import Secenekler from './Secenekler.vue'
@@ -42,6 +43,12 @@ const { koyu } = useGorunum()
           <span><Duvar :tur="k" /></span>{{ a }}
         </button>
       </div>
+      <Anahtar
+        :acik="s.k.tercih.canli"
+        baslik="Hafif hareket"
+        metin="Arka planın ve renginin kendi küçük olayları olur. Pencere açıkken durur."
+        @degis="s.tercih({ canli: !s.k.tercih.canli })"
+      />
       <h2>Günün vakti</h2>
       <Secenekler ad="Günün vakti" :secenekler="ciftler(VAKIT)" :secili="s.k.tercih.vakit" @sec="s.tercih({ vakit: $event })" />
     </template>

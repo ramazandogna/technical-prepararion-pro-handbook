@@ -19,18 +19,31 @@ export interface Iletisim {
   secimler: Secim[]
   geriSayim?: { saniye: number; is: () => void }
 }
+export const SAYFA_BOYLARI = [5, 10, 15, 25, 50] as const
+export type SayfaBoyu = (typeof SAYFA_BOYLARI)[number]
 interface Konum {
   sonYol: string
   soru: string | null
   ipucu: number
   acik: boolean
   arac: { not: boolean; ciz: boolean; kod: boolean }
+  /** açık sorunun hangi ekrandan açıldığı, geri oraya döner */
+  nereden: string | null
+  /** Kitaplıkta bir sayfada görünen soru */
+  sayfaBoyu: SayfaBoyu
 }
 
 const KONUM = 'temrin-konum'
 function konumOku(): Konum {
-  const genis = typeof innerWidth === 'number' && innerWidth > 860
-  const bos: Konum = { sonYol: '/', soru: null, ipucu: 0, acik: false, arac: { not: false, ciz: false, kod: genis } }
+  const bos: Konum = {
+    sonYol: '/',
+    soru: null,
+    ipucu: 0,
+    acik: false,
+    arac: { not: true, ciz: false, kod: false },
+    nereden: null,
+    sayfaBoyu: 10,
+  }
   try {
     const h = JSON.parse(localStorage.getItem(KONUM) ?? '{}') as Partial<Konum>
     return {
@@ -39,6 +52,8 @@ function konumOku(): Konum {
       ipucu: Number(h.ipucu) || 0,
       acik: h.acik === true,
       arac: { ...bos.arac, ...h.arac },
+      nereden: typeof h.nereden === 'string' && h.nereden.startsWith('/') ? h.nereden : null,
+      sayfaBoyu: SAYFA_BOYLARI.includes(h.sayfaBoyu as SayfaBoyu) ? h.sayfaBoyu! : 10,
     }
   } catch {
     return bos
@@ -72,6 +87,11 @@ export const os = reactive({
   /** son basılan yer, pencere buradan büyür */
   basilan: null as { x: number; y: number } | null,
   parla: 0,
+  /** geri dönülüyor: ekran bırakıldığı yere kayar */
+  geri: false,
+  kaydir: null as number | null,
+  /** öğreticinin adımı, kapalıyken null */
+  rehber: null as number | null,
 })
 
 let sayac = 0

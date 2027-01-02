@@ -7,6 +7,7 @@ import { YOL_IDLER, YOLLAR, type YolId } from '@/alan/yollar'
 import { useKayit } from '@/durum/kayit'
 import { git } from '@/durum/komutlar'
 import { os } from '@/durum/os'
+import { rehberAc } from '@/durum/rehber'
 import AdAlani from './AdAlani.vue'
 import Dugme from './Dugme.vue'
 import GorunumSec from './GorunumSec.vue'
@@ -70,6 +71,8 @@ function bitir() {
   else s.yolSec(secim.value)
   kapat()
   if (secim.value === 'serbest' && !s.liste.length) git('/kitaplik')
+  // İlk kurulumda öğretici kendiliğinden başlar, sonra menüden açılır
+  if (!yeniden) rehberAc()
 }
 const kapat = () => (os.kurulum = false)
 </script>

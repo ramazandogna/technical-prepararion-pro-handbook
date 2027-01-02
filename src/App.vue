@@ -8,12 +8,14 @@ import { useKayit } from '@/durum/kayit'
 import { bildir, os, sonEkran } from '@/durum/os'
 import Arama from '@/parcalar/Arama.vue'
 import Dock from '@/parcalar/Dock.vue'
+import CanliDuvar from '@/parcalar/CanliDuvar.vue'
 import Duvar from '@/parcalar/Duvar.vue'
 import Iletisim from '@/parcalar/Iletisim.vue'
 import Kurulum from '@/parcalar/Kurulum.vue'
 import Masaustu from '@/parcalar/Masaustu.vue'
 import MenuCubugu from '@/parcalar/MenuCubugu.vue'
 import Pencere from '@/parcalar/Pencere.vue'
+import Rehber from '@/parcalar/Rehber.vue'
 import Svg from '@/parcalar/Svg.vue'
 
 const s = useKayit()
@@ -92,7 +94,8 @@ onMounted(() => {
     :data-uyg="uyg"
     :inert="!os.hazir || os.kapali"
   >
-    <Duvar :tur="s.k.tercih.duvar" />
+    <Duvar :tur="s.k.tercih.duvar" :canli="s.k.tercih.canli" />
+    <CanliDuvar v-if="s.k.tercih.canli" :duvar="s.k.tercih.duvar" :palet="s.k.tercih.palet" />
     <main>
       <Masaustu v-if="!kurulsun" :class="{ arkada: uyg !== 'masa' }" :inert="uyg !== 'masa'" />
       <div class="pencereler">
@@ -117,6 +120,7 @@ onMounted(() => {
       </div></Transition
     >
   </div>
+  <Rehber v-if="os.rehber !== null && !kurulsun && os.hazir" />
   <Arama v-if="os.arama" />
   <Iletisim v-if="os.iletisim" :key="os.iletisim.baslik" :i="os.iletisim" />
   <div v-if="perde || os.kapali" class="perde" :class="{ gidiyor: os.hazir && !os.kapali }">

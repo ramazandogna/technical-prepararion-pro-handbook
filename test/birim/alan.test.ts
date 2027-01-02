@@ -3,6 +3,10 @@ import { openDB } from 'idb'
 import { describe, expect, it, vi } from 'vitest'
 import { indir, kodUret, sifredenKod, sifreSorunu, yukle } from '@/alan/esitleme'
 import { hedef, it as it_, yaylan } from '@/alan/dock'
+import { haritaKur } from '@/alan/harita'
+import { amblem, RAFLAR } from '@/alan/kimlik'
+import { ORNEK, ORNEK_NOT } from '@/alan/ornek'
+import { sayfaNolari } from '@/alan/sayfa'
 import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
 import { adGecerli, adSuz, birlestir, bosKayit, kayitOku, type Kayit } from '@/alan/kayit'
 import { renklendir, tamamla } from '@/alan/kod'
@@ -224,5 +228,40 @@ describe('dock', () => {
     let [d, h] = [0, 0]
     for (let i = 0; i < 60; i++) [d, h] = yaylan(d, h, 1, i % 7 ? 0.016 : 0.05, 420, 0.42)
     expect(d).toBeCloseTo(1, 2)
+  })
+})
+
+describe('görsel dil', () => {
+  it('her konu tam bir rafta durur ve amblemi vardır', () => {
+    expect(RAFLAR.flatMap(([, k]) => k).sort()).toEqual([...KONULAR].sort())
+    for (const k of KONULAR) expect(amblem(k).length).toBeGreaterThan(220)
+  })
+  it('harita her ende taşmaz, duraklar üst üste binmez', () => {
+    for (const en of [320, 376, 619, 620, 900, 1400])
+      for (const n of [1, 2, 13, 24, 40]) {
+        const h = haritaKur(en, n)
+        expect(h.noktalar).toHaveLength(n + 2)
+        expect(h.parcalar).toHaveLength(n + 1)
+        h.noktalar.forEach((a, i) => {
+          expect(a.x > 60 && a.x < en - 60 && a.y > 50 && a.y < h.boy - 60).toBe(true)
+          for (const b of h.noktalar.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(110)
+        })
+      }
+  })
+  it('sayfa numaraları hep yedi yer tutar ve bulunulan sayfayı içerir', () => {
+    expect(sayfaNolari(1, 3)).toEqual([1, 2, 3])
+    for (let s = 1; s <= 57; s++) {
+      const l = sayfaNolari(s, 57)
+      expect(l).toHaveLength(7)
+      expect(l).toContain(s)
+    }
+  })
+})
+
+describe('örnek soru', () => {
+  it('kitaplıkta listelenmez ama bulunur, notu temizlikten değişmeden geçer', () => {
+    expect(SORULAR.some((q) => q.id === ORNEK)).toBe(false)
+    expect(soru(ORNEK)?.baslik).toBe('Hello world')
+    expect(temizle(ORNEK_NOT)).toBe(ORNEK_NOT)
   })
 })

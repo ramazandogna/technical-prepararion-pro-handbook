@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import type { UygulamaId } from '@/alan/simgeler'
 import { TEKNIK, uygulama } from '@/alan/uygulamalar'
 import { useKayit } from '@/durum/kayit'
 import { masayaDon, teknikKapat } from '@/durum/komutlar'
+import { soru } from '@/alan/sorular'
 import { os } from '@/durum/os'
+import YerCubugu from './YerCubugu.vue'
 
 const p = defineProps<{ id: UygulamaId }>()
 const s = useKayit()
 const kok = ref<HTMLElement>()
+/** yalnızca telefonda: geniş ekranda şerit hep açıktır */
+const teknikAcik = ref(false)
+const rota = useRoute()
+/** Açık sorunun zorluğu pencereyi hafifçe boyar */
+const zorluk = computed(() => (p.id === 'calis' ? soru(String(rota.params.id))?.zorluk : undefined))
 const teknik = computed(() => (s.k.tercih.teknik ? TEKNIK[p.id] : undefined))
 const yer = ref({ x: 0, y: 0 })
 const genis = () => innerWidth > 860
@@ -26,12 +34,18 @@ function tasi(e: PointerEvent) {
   h.addEventListener('pointerup', bit, { once: true })
   h.addEventListener('pointercancel', bit, { once: true })
 }
-onMounted(() => kok.value?.querySelector<HTMLElement>('.govde')?.focus({ preventScroll: true }))
+onMounted(() => {
+  const g = kok.value?.querySelector<HTMLElement>('.govde')
+  g?.focus({ preventScroll: true })
+  if (os.kaydir) g?.scrollTo(0, os.kaydir)
+  os.kaydir = null
+})
 </script>
 <template>
   <section
     ref="kok"
     class="pencere"
+    :class="zorluk && `zorluklu z-${zorluk}`"
     :aria-label="uygulama(id).ad"
     :style="os.tamEkran ? undefined : { translate: `${yer.x}px ${yer.y}px` }"
   >
@@ -60,7 +74,7 @@ onMounted(() => kok.value?.querySelector<HTMLElement>('.govde')?.focus({ prevent
       </button>
     </header>
     <div class="govde" tabindex="-1"><slot /></div>
-    <aside v-if="teknik" class="teknik">
+    <aside v-if="teknik" class="teknik" :class="{ acik: teknikAcik }">
       <b>Nasıl çalışıyor?</b>
       <ul>
         <li v-for="(m, i) in teknik" :key="i">
@@ -81,5 +95,17 @@ onMounted(() => kok.value?.querySelector<HTMLElement>('.govde')?.focus({ prevent
         ><a href="https://github.com/ramazandogna/technical-prepararion-pro-handbook">Kaynak kodu</a>
       </nav>
     </footer>
+    <YerCubugu
+      ><button
+        v-if="teknik"
+        type="button"
+        class="yer-bilgi"
+        aria-label="Nasıl çalışıyor?"
+        :aria-expanded="teknikAcik"
+        @click="teknikAcik = !teknikAcik"
+      >
+        i
+      </button></YerCubugu
+    >
   </section>
 </template>

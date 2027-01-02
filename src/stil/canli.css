@@ -1,0 +1,485 @@
+/* Canlı arka plan. Ölçü birimi --u, duvarın 1440x900 çiziminin bir birimidir: çizimle aynı kırpılır, aynı büyür. */
+.canli {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.sahne {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100cqw, 160cqh);
+  aspect-ratio: 1440 / 900;
+  translate: -50% 0;
+  container-type: size;
+}
+.sp {
+  --u: calc(100cqw / 1440);
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  overflow: visible;
+}
+/* Pencere açıkken, kurulumda ve kapalıyken boşuna çalışmaz */
+.os:not([data-uyg='masa']) .canli :is(.sp, .sp *, .parca) {
+  animation-play-state: paused !important;
+}
+
+/* Her sahnede: bulut, geceleri arada bir kayan yıldız */
+.c-bulut {
+  fill: color-mix(in srgb, var(--isik) 60%, #fff);
+  opacity: 0.3;
+  animation: suruklen calc(70s + var(--n) * 22s) ease-in-out infinite alternate;
+}
+.dark .c-bulut,
+[data-vakit='gece'] .c-bulut {
+  opacity: 0.09;
+}
+@keyframes suruklen {
+  to {
+    transform: translateX(calc(var(--u) * 150));
+  }
+}
+.c-kayan {
+  height: calc(var(--u) * 1.6);
+  border-radius: 9px;
+  background: linear-gradient(90deg, #fff0, #fff);
+  opacity: 0;
+  rotate: 24deg;
+}
+[data-vakit='gece'] .c-kayan {
+  animation: kayan 31s linear infinite;
+}
+@keyframes kayan {
+  0%,
+  95% {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * -160));
+  }
+  96.5% {
+    opacity: 0.9;
+  }
+  99%,
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * 260));
+  }
+}
+
+/* Dağlar: sis, bacası tüten kulübe, gündüz geçen kuşlar */
+.c-sis {
+  height: calc(var(--u) * 90);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--isik) 55%, #fff), transparent);
+  opacity: 0.26;
+  animation: suruklen calc(46s + var(--n) * 17s) ease-in-out infinite alternate;
+}
+.dark .c-sis,
+[data-vakit='gece'] .c-sis {
+  opacity: 0.11;
+}
+.c-kulube .govdesi {
+  fill: color-mix(in srgb, var(--dag) 60%, #1a1210);
+}
+.c-kulube .catisi {
+  fill: color-mix(in srgb, var(--dag) 40%, #0c0a0a);
+}
+.c-kulube .isigi {
+  fill: #ffd27a;
+  animation: ocak 7s linear infinite;
+}
+@keyframes ocak {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.7;
+  }
+}
+.duman circle {
+  fill: color-mix(in srgb, var(--isik) 40%, #fff);
+  opacity: 0;
+  transform-origin: 34px 8px;
+  animation: duman 9s linear infinite;
+}
+.duman circle:nth-child(2) {
+  animation-delay: -3s;
+}
+.duman circle:nth-child(3) {
+  animation-delay: -6s;
+}
+@keyframes duman {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(16px, -46px) scale(3);
+  }
+}
+.c-kuslar {
+  fill: none;
+  stroke: color-mix(in srgb, var(--masa-yazi) 60%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  animation: ucus 64s -50s linear infinite;
+}
+.c-kuslar path {
+  transform-box: fill-box;
+  animation: kanat 1.5s ease-in-out infinite alternate;
+}
+.c-kuslar path:nth-child(even) {
+  animation-duration: 1.8s;
+}
+@keyframes kanat {
+  to {
+    d: path('M0 1q5 2 9 3 4-1 9-3');
+  }
+}
+[data-vakit='gece'] .c-kuslar {
+  display: none;
+}
+@keyframes ucus {
+  0% {
+    transform: none;
+  }
+  45%,
+  100% {
+    transform: translate(calc(var(--u) * 1640), calc(var(--u) * -90));
+  }
+}
+
+/* Deniz: sallanan tekne, pırıltı, arada bir zıplayan yunus */
+.yelken {
+  animation: seyir 120s ease-in-out infinite alternate !important;
+}
+.yelken svg {
+  display: block;
+  transform-origin: 50% 100%;
+  animation: salla 6.5s ease-in-out infinite alternate;
+}
+.yel {
+  fill: color-mix(in srgb, var(--gok2) 14%, #fff);
+}
+.tekne {
+  fill: color-mix(in srgb, var(--dag) 44%, #04121a);
+}
+@keyframes seyir {
+  to {
+    transform: translateX(calc(var(--u) * 130));
+  }
+}
+@keyframes salla {
+  from {
+    transform: rotate(-1.8deg) translateY(1%);
+  }
+  to {
+    transform: rotate(1.8deg) translateY(-1.5%);
+  }
+}
+.c-pirilti {
+  height: calc(var(--u) * 3);
+  border-radius: 9px;
+  background: var(--gunes);
+  opacity: 0.1;
+  animation: pirilti calc(4s + var(--n) * 0.9s) ease-in-out infinite alternate;
+}
+@keyframes pirilti {
+  to {
+    opacity: 0.5;
+    transform: scaleX(0.72);
+  }
+}
+.c-dalga {
+  height: calc(var(--u) * 60);
+  fill: color-mix(in srgb, var(--isik) 40%, #fff);
+  opacity: 0.09;
+  animation: suruklen 19s ease-in-out infinite alternate;
+  margin-left: calc(var(--u) * -75);
+}
+.c-yunus {
+  clip-path: inset(-400% -400% 0 -400%);
+}
+.c-yunus svg {
+  display: block;
+  fill: color-mix(in srgb, var(--dag) 55%, #0a1a22);
+  opacity: 0;
+  transform-origin: 130% 300%;
+  animation: zipla-yunus 27s linear infinite;
+}
+@keyframes zipla-yunus {
+  0%,
+  92% {
+    opacity: 0;
+    transform: rotate(-64deg);
+  }
+  92.6% {
+    opacity: 1;
+  }
+  97.4% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    transform: rotate(64deg);
+  }
+}
+
+/* Şehir: yanıp sönen pencereler, kulenin uyarı ışığı, geçen tren */
+.c-pencere {
+  height: calc(var(--u) * 9);
+  border-radius: 1px;
+  background: #ffd88a;
+  opacity: 0;
+  animation: lamba calc(17s + var(--n) * 2.3s) calc(var(--n) * -3.1s) linear infinite;
+}
+@keyframes lamba {
+  0%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  94% {
+    opacity: 0.85;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+:root:not([data-vakit='gece']):not([data-vakit='aksam']) .c-pencere {
+  background: #ffffffb0;
+}
+.c-uyari {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff5a4a;
+  box-shadow: 0 0 calc(var(--u) * 12) #ff5a4a;
+  animation: uyari 3.4s ease-in-out infinite;
+}
+@keyframes uyari {
+  0%,
+  60%,
+  100% {
+    opacity: 0.12;
+  }
+  30% {
+    opacity: 0.9;
+  }
+}
+.c-tren {
+  animation: tren 34s cubic-bezier(0.3, 0, 0.7, 1) infinite;
+}
+.tr-govde {
+  fill: color-mix(in srgb, var(--dag) 14%, #eef3f5);
+}
+[data-vakit='gece'] .tr-govde {
+  fill: #8fa4b1;
+}
+.tr-serit {
+  fill: color-mix(in srgb, var(--vurgu) 80%, #1b3a6b);
+}
+.tr-cam {
+  fill: #ffe3a1;
+}
+@keyframes tren {
+  0%,
+  72% {
+    transform: none;
+  }
+  94%,
+  100% {
+    transform: translateX(calc(var(--u) * 1800));
+  }
+}
+
+/* Dalgalar: pulların üstünden geçen ışık ve ağır ağır yüzen koi */
+.c-isilti {
+  height: calc(var(--u) * 460);
+  background: radial-gradient(closest-side, #fff, transparent);
+  opacity: 0.16;
+  animation: gecis 36s linear infinite;
+}
+@keyframes gecis {
+  to {
+    transform: translateX(calc(var(--u) * 1900));
+  }
+}
+.c-koi {
+  fill: #fff6ec;
+  opacity: 0.85;
+  animation: koi 74s -40s linear infinite;
+}
+.c-koi .benek {
+  fill: #d9483b;
+}
+.c-koi circle {
+  fill: #20262b;
+}
+.c-koi .kuyruk {
+  transform-origin: 74px 20px;
+  animation: kuyruk 1.7s ease-in-out infinite alternate;
+}
+@keyframes kuyruk {
+  from {
+    transform: scaleY(0.72) skewY(-9deg);
+  }
+  to {
+    transform: scaleY(1) skewY(9deg);
+  }
+}
+@keyframes koi {
+  25% {
+    transform: translate(calc(var(--u) * -400), calc(var(--u) * 26)) rotate(-3deg);
+  }
+  50% {
+    transform: translate(calc(var(--u) * -820), calc(var(--u) * -14)) rotate(3deg);
+  }
+  75% {
+    transform: translate(calc(var(--u) * -1240), calc(var(--u) * 30)) rotate(-2deg);
+  }
+  100% {
+    transform: translate(calc(var(--u) * -1660), 0);
+  }
+}
+
+/* Sade: yavaşça soluyan tek ışık */
+.c-kure {
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--isik), transparent);
+  opacity: 0.2;
+  animation: solu 24s ease-in-out infinite alternate;
+}
+@keyframes solu {
+  to {
+    opacity: 0.42;
+    transform: translate(calc(var(--u) * 180), calc(var(--u) * 60)) scale(1.15);
+  }
+}
+
+/* Paletin parçası */
+.parca {
+  position: absolute;
+  top: -24px;
+  fill: currentColor;
+  color: color-mix(in srgb, var(--vurgu) 45%, #fff);
+  opacity: 0;
+  animation: dus var(--sure) var(--gecikme) linear infinite;
+}
+[data-palette='sakura'] .parca {
+  color: #f6a9c1;
+}
+[data-palette='matcha'] .parca {
+  color: color-mix(in srgb, var(--olumlu) 80%, #fff);
+}
+[data-palette='gruvbox'] .parca {
+  color: #d9752b;
+}
+[data-palette='dracula'] .parca {
+  color: color-mix(in srgb, var(--vurgu) 55%, #1a1426);
+}
+[data-palette='solarized'] .parca,
+[data-palette='rose-pine'] .parca {
+  color: color-mix(in srgb, var(--uyari) 70%, #fff);
+}
+@keyframes dus {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  8%,
+  80% {
+    opacity: 0.8;
+  }
+  33% {
+    transform: translate(var(--yan), 33cqh) rotate(150deg);
+  }
+  66% {
+    transform: translate(calc(var(--yan) * -0.4), 66cqh) rotate(280deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--yan), 104cqh) rotate(460deg);
+  }
+}
+.parca[data-hareket='yuksel'] {
+  top: auto;
+  bottom: -24px;
+  animation-name: yuksel;
+}
+@keyframes yuksel {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  12%,
+  70% {
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(var(--yan), -48cqh) rotate(14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--yan) * 2.2), -98cqh) rotate(-16deg);
+  }
+}
+.parca[data-hareket='gez'] {
+  top: calc(16% + var(--i) * 11%);
+  animation-name: gez;
+}
+@keyframes gez {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  15% {
+    opacity: 0.65;
+  }
+  40% {
+    opacity: 0.2;
+    transform: translate(calc(var(--yan) * 1.6), -6cqh) scale(1.1);
+  }
+  60% {
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.15;
+    transform: translate(calc(var(--yan) * 3), 5cqh) scale(0.9);
+  }
+}
+.parca[data-hareket='yagmur'] {
+  animation-name: yagmur;
+  animation-duration: calc(var(--sure) / 9);
+}
+@keyframes yagmur {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  10%,
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(104cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canli :is(.c-kayan, .c-kuslar, .c-yunus, .c-tren, .c-koi, .c-isilti, .parca) {
+    display: none;
+  }
+}

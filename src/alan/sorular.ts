@@ -1,4 +1,5 @@
 import ham from '@/uretilen/dizin.json'
+import { ORNEK, ORNEK_ICERIK, ORNEK_SORU } from './ornek'
 
 export type Zorluk = 'kolay' | 'orta' | 'zor'
 export type Onem = 'sart' | 'iyi' | 'ek'
@@ -21,7 +22,7 @@ export interface Icerik {
 }
 
 export const SORULAR = ham as Soru[]
-const harita = new Map(SORULAR.map((q) => [q.id, q]))
+const harita = new Map([...SORULAR, ORNEK_SORU].map((q) => [q.id, q]))
 export const soru = (id: string | null | undefined) => (id ? harita.get(id) : undefined)
 
 export const KONU: Record<string, string> = {
@@ -54,11 +55,14 @@ export const KONU: Record<string, string> = {
 }
 export const KONULAR = Object.keys(KONU).filter((k) => SORULAR.some((q) => q.konu === k))
 export const ZORLUK: Record<Zorluk, string> = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' }
+/** Mülakatta ne kadar sorulur */
+export const ONEM: Record<Onem, string> = { sart: 'Sık sorulur', iyi: '', ek: 'Ek bilgi' }
 export const PUAN: Record<Zorluk, number> = { kolay: 2, orta: 3, zor: 5 }
 
 const inen = new Map<string, Promise<Icerik>>()
 /** Sorunun dosyasını indirir, aynı oturumda bir kez. Hata olursa sonraki deneme yeniden indirir. */
 export function icerikAl(id: string): Promise<Icerik> {
+  if (id === ORNEK) return Promise.resolve(ORNEK_ICERIK)
   const var_ = inen.get(id)
   if (var_) return var_
   const taban = import.meta.env.BASE_URL

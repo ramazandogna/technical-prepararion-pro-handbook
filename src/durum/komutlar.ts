@@ -26,10 +26,10 @@ export function devamYolu(): string {
   if (s.k.tercih.serbest) return '/kitaplik'
   return p || !yarim ? '/yollar' : `/soru/${yarim}`
 }
-/** Henüz öğrenilmemiş bir soru açar */
-export function rastgele() {
+/** Henüz öğrenilmemiş bir soru açar, konu verilirse o konudan */
+export function rastgele(konu = '') {
   const s = useKayit()
-  const l = SORULAR.filter((q) => !s.ogrenildi(q.id) && q.id !== konum.soru)
+  const l = SORULAR.filter((q) => (!konu || q.konu === konu) && !s.ogrenildi(q.id) && q.id !== konum.soru)
   const q = l[Math.floor(Math.random() * l.length)]
   git(q ? `/soru/${q.id}` : '/kitaplik')
 }

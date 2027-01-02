@@ -8,6 +8,7 @@ import { simdi, useGorunum } from '@/durum/gorunum'
 import { useKayit } from '@/durum/kayit'
 import { devamEt, duraklat, git, kapat, kurulumuAc, listeyleCalis, teknikKapat } from '@/durum/komutlar'
 import { os } from '@/durum/os'
+import { rehberDegis } from '@/durum/rehber'
 import SeriKart from './SeriKart.vue'
 import Simge from './Simge.vue'
 import Svg from './Svg.vue'
@@ -31,6 +32,7 @@ const MENULER = computed((): Record<string, (Oge | null)[]> => ({
     null,
     { ad: 'Ayarlar', is: () => git('/ayarlar') },
     { ad: 'Eşitleme', is: () => git('/ayarlar/kimlik') },
+    { ad: 'Öğretici', is: rehberDegis, secili: os.rehber !== null },
     { ad: 'Kurulumu yeniden aç', is: kurulumuAc },
     null,
     { ad: 'Temrin’i kapat', is: kapat },

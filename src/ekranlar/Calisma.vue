@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { amblem, daglar, konuAcisi } from '@/alan/kimlik'
 import { muhurSvg } from '@/alan/simgeler'
+import { ORNEK, ORNEK_NOT } from '@/alan/ornek'
 import { icerikAl, KONU, PUAN, soru, SORULAR, ZORLUK, type Icerik } from '@/alan/sorular'
 import { durakAdi } from '@/alan/yollar'
 import { useKayit } from '@/durum/kayit'
@@ -29,6 +31,28 @@ const muhurlu = computed(() => q.value && s.ogrenildi(q.value.id))
 const acik = computed(() => konum.acik || !!muhurlu.value)
 const durak = computed(() => s.aktif?.duraklar.find((d) => d.ids.includes(q.value?.id ?? '')))
 const listede = computed(() => !!s.k.liste[q.value?.id ?? '']?.var)
+const kitaptan = computed(() => !!konum.nereden?.startsWith('/kitaplik'))
+/** Çalışmanın beş adımı. Sıradaki adım ekranda yazar, tamamlananlar boyanır. */
+const yazdi = computed(() => {
+  const id = q.value?.id ?? ''
+  const n = s.k.notlar[id]?.h
+  return (!!n && n !== ORNEK_NOT) || Object.values(s.k.kodlar[id]?.k ?? {}).some((x) => x.trim())
+})
+const simdi = computed(() => (muhurlu.value ? '' : acik.value ? 'muhur' : yazdi.value ? 'cevap' : 'yaz'))
+const adimlar = computed(() => [
+  { id: 'oku', ad: 'Oku', hedef: '.soru-metni', tamam: yazdi.value || acik.value },
+  { id: 'yaz', ad: 'Cevabını yaz', hedef: '.cevabin', tamam: yazdi.value },
+  { id: 'ipucu', ad: 'İpucu al', hedef: '.yardim', tamam: konum.ipucu > 0 },
+  { id: 'cevap', ad: 'Cevaba bak', hedef: '.yardim', tamam: acik.value },
+  { id: 'muhur', ad: 'Mührü bas', hedef: '.son-dugmeler', tamam: !!muhurlu.value },
+])
+const YONERGE: Record<string, string> = {
+  yaz: 'Soruyu oku, sonra cevabını kendi cümlelerinle yaz. Takılırsan ipucu al.',
+  cevap: 'Yazdın. Hazır olunca cevabın kilidini aç ve karşılaştır.',
+  muhur: 'Cevabı okudun. Anlatabilecek kadar öğrendiysen mührü bas.',
+  '': 'Bu soruyu öğrendin. İstersen sıradakine geç.',
+}
+const gotur = (h: string) => document.querySelector(`.govde ${h}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 const ikili = computed(() => konum.arac.not || konum.arac.ciz || konum.arac.kod)
 
 async function yukle() {
@@ -81,35 +105,46 @@ function geriAl() {
   s.muhurGeriAl(q.value!.id)
 }
 function sonraki() {
-  const p = s.aktif
+  // Kitaplıktan açılan sorunun sonrası da aynı konudandır, yola atlamaz
+  const p = kitaptan.value ? null : s.aktif
   const l = p ? s.adimlar(p) : []
   const i = l.indexOf(q.value!.id)
   const n = [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find((x) => !s.bittiMi(p!, x))
   if (n) return git(`/soru/${n}`)
   // Kendi seçenin listesi yoksa ya da bittiyse aynı konudan sürer
   const x = q.value!
-  const ayni = s.k.tercih.serbest ? SORULAR.filter((y) => y.konu === x.konu && y.id !== x.id && !s.ogrenildi(y.id)) : []
+  const ayni = s.k.tercih.serbest || kitaptan.value ? SORULAR.filter((y) => y.konu === x.konu && y.id !== x.id && !s.ogrenildi(y.id)) : []
   const yeni = ayni.find((y) => SORULAR.indexOf(y) > SORULAR.indexOf(x)) ?? ayni[0]
-  git(yeni ? `/soru/${yeni.id}` : '/')
+  git(yeni ? `/soru/${yeni.id}` : (konum.nereden ?? '/'))
 }
 </script>
 <template>
   <template v-if="q">
-    <div class="iz">
-      <template v-if="durak && s.aktif"
-        ><b>{{ durakAdi(durak) }}</b
-        ><span>{{ durak.ids.indexOf(q.id) + 1 }} / {{ durak.ids.length }}</span>
-        <div class="adimlar"><i v-for="i in durak.ids" :key="i" :class="{ tamam: s.bittiMi(s.aktif, i), simdi: i === q.id }" /></div
-      ></template>
-      <template v-else
-        ><b>{{ KONU[q.konu] }}</b
-        ><span>{{ s.aktif && !s.k.tercih.serbest ? 'Kitaplıktan açtın, yolunun dışında' : '' }}</span
-        ><span class="bosluk"
-      /></template>
-      <button type="button" class="iz-liste" :aria-pressed="listede" @click="listeyeKoy(q.id)">
+    <header class="s-kapak" :class="`z-${q.zorluk}`">
+      <span class="kn kapak" :style="{ '--h': konuAcisi(q.konu) }"><Svg :kod="amblem(q.konu)" /></span>
+      <div class="iz">
+        <b>{{ durak && !kitaptan ? durakAdi(durak) : KONU[q.konu] }}</b>
+        <span v-if="durak && !kitaptan">{{ durak.ids.indexOf(q.id) + 1 }} / {{ durak.ids.length }}</span>
+        <div v-if="durak && s.aktif && !kitaptan" class="adimlar">
+          <i v-for="i in durak.ids" :key="i" :class="[`z-${soru(i)!.zorluk}`, { tamam: s.bittiMi(s.aktif, i), simdi: i === q.id }]" />
+        </div>
+      </div>
+      <span class="s-zorluk"
+        ><Svg :kod="daglar(q.zorluk)" />{{ ZORLUK[q.zorluk] }}<small>{{ q.dakika }} dk</small></span
+      >
+      <button v-if="q.id !== ORNEK" type="button" class="iz-liste" :aria-pressed="listede" @click="listeyeKoy(q.id)">
         <Simge :ad="listede ? 'tik' : 'arti'" />{{ listede ? 'Listemde' : 'Listeme ekle' }}
       </button>
-      <span>{{ ZORLUK[q.zorluk] }}, {{ q.dakika }} dk</span>
+    </header>
+    <div v-if="!hata" class="s-adimlar" :class="`z-${q.zorluk}`">
+      <ol>
+        <li v-for="(a, i) in adimlar" :key="a.id" :class="{ tamam: a.tamam, simdi: a.id === simdi }">
+          <button type="button" :aria-current="a.id === simdi ? 'step' : undefined" @click="gotur(a.hedef)">
+            <i>{{ a.tamam ? '' : i + 1 }}<Simge v-if="a.tamam" ad="tik" /></i>{{ a.ad }}
+          </button>
+        </li>
+      </ol>
+      <p aria-live="polite">{{ YONERGE[simdi] }}</p>
     </div>
     <div v-if="hata">
       <h1>Soru inemedi</h1>
@@ -125,10 +160,13 @@ function sonraki() {
         /></template>
         <div v-else class="iskelet" aria-label="Soru iniyor"><i /><i /><i /></div>
       </div>
-      <div class="araclar" role="group" aria-label="Cevap araçları">
-        <Dugme simge="not" :secili="konum.arac.not" @click="konum.arac.not = !konum.arac.not">Not yaz</Dugme>
-        <Dugme simge="ciz" :secili="konum.arac.ciz" @click="konum.arac.ciz = !konum.arac.ciz">Çiz</Dugme>
-        <Dugme simge="kod" :secili="konum.arac.kod" @click="konum.arac.kod = !konum.arac.kod">Kod yaz</Dugme>
+      <div class="cevabin">
+        <h2>Senin cevabın</h2>
+        <div class="araclar" role="group" aria-label="Cevap araçları">
+          <Dugme simge="not" :secili="konum.arac.not" @click="konum.arac.not = !konum.arac.not">Not yaz</Dugme>
+          <Dugme simge="ciz" :secili="konum.arac.ciz" @click="konum.arac.ciz = !konum.arac.ciz">Çiz</Dugme>
+          <Dugme simge="kod" :secili="konum.arac.kod" @click="konum.arac.kod = !konum.arac.kod">Kod yaz</Dugme>
+        </div>
       </div>
       <div v-if="ikili" class="cevaplar">
         <NotEditoru v-if="konum.arac.not" :id="q.id" /><CizimTahtasi v-if="konum.arac.ciz" :id="q.id" /><KodEditoru

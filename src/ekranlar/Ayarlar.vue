@@ -5,9 +5,11 @@ import { adGecerli } from '@/alan/kayit'
 import { isaret } from '@/alan/simgeler'
 import { SORULAR } from '@/alan/sorular'
 import { saat } from '@/alan/zaman'
+import { AYAR_BOLUM as BOLUM } from '@/durum/iz'
 import { useKayit } from '@/durum/kayit'
 import { git, kopyala, kurulumuAc, teknikKapat } from '@/durum/komutlar'
-import { bildir, sor } from '@/durum/os'
+import { bildir, os, sor } from '@/durum/os'
+import { rehberDegis } from '@/durum/rehber'
 import AdAlani from '@/parcalar/AdAlani.vue'
 import Anahtar from '@/parcalar/Anahtar.vue'
 import Dugme from '@/parcalar/Dugme.vue'
@@ -15,7 +17,6 @@ import GorunumSec from '@/parcalar/GorunumSec.vue'
 import KodGir from '@/parcalar/KodGir.vue'
 import SifreGir from '@/parcalar/SifreGir.vue'
 import Svg from '@/parcalar/Svg.vue'
-const BOLUM = { kimlik: 'Kimlik ve eşitleme', gorunum: 'Görünüm', davranis: 'Davranış', veri: 'Verilerim', hakkinda: 'Hakkında' }
 const s = useKayit()
 const rota = useRoute()
 const bolum = computed(() => (String(rota.params.bolum) in BOLUM ? (String(rota.params.bolum) as keyof typeof BOLUM) : 'kimlik'))
@@ -166,6 +167,12 @@ const sil = () =>
         </section>
       </template>
       <section v-else-if="bolum === 'davranis'" class="kutu">
+        <Anahtar
+          :acik="os.rehber !== null"
+          baslik="Öğretici"
+          metin="Örnek bir soruyla Temrin’i baştan sona gezdirir. İki dakika sürer."
+          @degis="rehberDegis"
+        />
         <Anahtar
           :acik="t.teknik"
           baslik="Nasıl çalışıyor?"

@@ -3,10 +3,11 @@ import { computed, reactive, ref, watch } from 'vue'
 import { indir, kodDuzelt, kodUret, sifredenKod, yukle, EN_AZ_KOD } from '@/alan/esitleme'
 import { eskidenCevir, eskiVeriOku } from '@/alan/goc'
 import { birlestir, bosKayit, kayitOku, type Kayit, type Muhur, type Plan, type Tercih } from '@/alan/kayit'
+import { ORNEK, ORNEK_NOT } from '@/alan/ornek'
 import { PUAN, soru } from '@/alan/sorular'
 import { hazirSeviyeler, LISTE, yolKur, type Seviyeler, type YolId } from '@/alan/yollar'
 import { gunAnahtari, hafta, seriHesapla } from '@/alan/zaman'
-import { bildir } from './os'
+import { bildir, os } from './os'
 
 const ANAHTAR = 'temrin'
 const KOD = 'temrin-kod'
@@ -46,11 +47,13 @@ export const useKayit = defineStore('kayit', () => {
   }
 
   // ---- hesaplananlar: hepsi mühür listesinden ----
-  const gecerli = computed(() =>
+  const muhurlu = computed(() =>
     Object.values(k.muhurler)
       .filter((m) => !m.sil)
       .sort((a, b) => a.t - b.t),
   )
+  /** Örnek sorunun mührü yalnızca öğretici sürerken sayılır, böylece ilerleme ekranı boş görünmez */
+  const gecerli = computed(() => (os.rehber === null ? muhurlu.value.filter((m) => m.q !== ORNEK) : muhurlu.value))
   const gunler = computed(() => {
     const g = new Map<string, Muhur[]>()
     for (const m of gecerli.value) {
@@ -61,7 +64,7 @@ export const useKayit = defineStore('kayit', () => {
     }
     return g
   })
-  const sonMuhur = computed(() => new Map(gecerli.value.map((m) => [m.q, m.t])))
+  const sonMuhur = computed(() => new Map(muhurlu.value.map((m) => [m.q, m.t])))
   const gun = (a: string) => gunler.value.get(a) ?? []
   const puan = (a: string) => gun(a).reduce((t, m) => t + PUAN[soru(m.q)!.zorluk], 0)
   const seri = computed(() => seriHesapla((a) => gunler.value.has(a), bugun.value))
@@ -264,6 +267,8 @@ export const useKayit = defineStore('kayit', () => {
       }
       depo.yaz(GOC, '1')
     }
+    // z en eski: kullanıcının değiştirdiği ya da sildiği örnek not geri gelmez
+    k.notlar[ORNEK] ??= { h: ORNEK_NOT, z: 1 }
     watch(
       k,
       () => {

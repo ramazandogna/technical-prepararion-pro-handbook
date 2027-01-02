@@ -3,7 +3,8 @@ import { useId } from 'vue'
 import type { Tercih } from '@/alan/kayit'
 
 /** Arka planlar tek paletten boyanır, günün vaktiyle birlikte değişir. Kurulumdaki küçük resimler de bu bileşendir. */
-defineProps<{ tur: Tercih['duvar'] }>()
+/** canli: tekneyi üstteki canlı katman çizer */
+defineProps<{ tur: Tercih['duvar']; canli?: boolean }>()
 const no = useId()
 const d = (n: number) => `url(#${no}d${n})`
 
@@ -89,7 +90,7 @@ const ISILTI = [
       <g class="isilti"><rect v-for="[y, h, w] in ISILTI" :key="y" :x="1120 - w / 2" :y="520 + y" :width="w" :height="h" :rx="h / 2" /></g>
       <path :fill="d(2)" opacity=".5" d="M0 590c120-16 240 14 360 2s240-18 360 0 240 14 360 0 240-16 360 0v310H0z" />
       <path :fill="d(4)" opacity=".75" d="M0 672c160-24 300 18 480 4s300-26 480-4 320 18 480-4v232H0z" />
-      <g class="yelken">
+      <g v-if="!canli">
         <path :fill="d(1)" d="M744 548V440l58 92zM736 548V462l-38 72z" />
         <path :fill="d(5)" d="M686 554h126l-22 22h-84z" />
       </g>
