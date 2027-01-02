@@ -1,0 +1,17 @@
+name: Hata bildir / Report a bug
+description: Bir şey beklediğin gibi çalışmıyor / Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: ne
+    attributes:
+      label: Ne oldu? / What happened?
+      description: Adımlar ve beklediğin sonuç. Eşitleme şifreni yazma. / Steps and what you expected. Leave out your sync password.
+    validations:
+      required: true
+  - type: input
+    id: cihaz
+    attributes:
+      label: Cihaz ve tarayıcı / Device and browser
+    validations:
+      required: true

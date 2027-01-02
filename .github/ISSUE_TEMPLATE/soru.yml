@@ -1,0 +1,20 @@
+name: Soru öner / Suggest a question
+description: Mülakatta sana sorulan bir soru / A question you were asked
+labels: [soru]
+body:
+  - type: textarea
+    id: soru
+    attributes:
+      label: Soru / Question
+    validations:
+      required: true
+  - type: input
+    id: konu
+    attributes:
+      label: Konu / Topic
+      placeholder: React, Java, sistem tasarımı
+  - type: textarea
+    id: cevap
+    attributes:
+      label: Beklenen cevap / Expected answer
+      description: Biliyorsan kısaca / Briefly, if you know it
